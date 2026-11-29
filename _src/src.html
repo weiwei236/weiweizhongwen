@@ -1770,6 +1770,7 @@ body.has-mini{--stick:56px}
 .cul-rot{display:none;text-align:center;color:#cfcfe0;font-size:13px;padding:6px}
 @media(max-width:640px) and (orientation:portrait){.cul-rot{display:block}}
 /* CUL_CSS_END */
+.kt-vi.zh{font-size:22px;line-height:1.6;font-weight:500}
 </style>
 
 <section id="scrWelcome" class="screen welcome" hidden>
@@ -15648,6 +15649,7 @@ function ktImg(src){ if(!src) return ""; if(src.startsWith("ex:")) return (typeo
 function ktFmt(ms){ ms = Math.max(0, ms); const s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
 function ktQs(T){ const out = []; (T.sections || []).forEach((sec, si) => (sec.parts || []).forEach(p => (p.qs || []).forEach(q => out.push({ q, p, sec, si })))); return out; }
 const KT_SEC = ["Nghe", "Đọc", "Viết", "Dịch"];
+function ktSec(T, si){ const s = (T.sections || [])[si] || {}; return s.skill || KT_SEC[si] || s.vi || ""; }
 
 const KT = {
   list: [], T: null, id: "", ans: {}, plays: {}, endsAt: 0, skew: 0, tick: null, dirty: false, saveT: null, evq: [], evT: null, warnN: 0, running: false, armed: false,
@@ -15669,7 +15671,7 @@ const KT = {
     const B = $("#ktBody");
     B.innerHTML = this.shell(this.list.length ? `<div class="kt-list">${this.list.map(t => { const m = t.mine, st = m && m.submitted ? "done" : m && m.started ? "doing" : t.open ? "open" : "closed";
       return `<div class="kt-card kt-item" data-id="${esc(t.id)}"><div class="kt-item-h"><h3>${esc(t.title)}</h3><span class="kt-chip ${st}">${{ done: "Đã nộp bài", doing: "Đang làm dở", open: "Đang mở", closed: "Chưa mở" }[st]}</span></div>
-        <p class="muted">Thời gian: ${t.minutes} phút · 4 kỹ năng Nghe – Đọc – Viết – Dịch</p>
+        <p class="muted">Thời gian: ${t.minutes} phút</p>
         ${st === "done" ? `<button class="btn" data-res="${esc(t.id)}">${t.released ? "Xem kết quả" : "Kết quả chưa được công bố"}</button>`
           : st === "doing" ? `<button class="btn primary" data-go="${esc(t.id)}">Tiếp tục làm bài</button>`
           : t.open ? `<form class="kt-pass" data-id="${esc(t.id)}"><label>Mật khẩu bài kiểm tra<input class="inp" type="password" autocomplete="off" placeholder="Giáo viên sẽ đọc mật khẩu khi bắt đầu"></label><button class="btn primary">Bắt đầu làm bài</button><p class="err" hidden></p></form>`
@@ -15716,13 +15718,13 @@ const KT = {
   /* ---------- giao diện làm bài ---------- */
   render(){
     const T = this.T, all = ktQs(T), B = $("#ktBody");
-    const nav = T.sections.map((sec, si) => `<div class="kt-navg"><small>${KT_SEC[si] || sec.vi}</small><div>${all.filter(x => x.si === si).map(x => `<button type="button" class="kt-dot" data-n="${x.q.n}" title="Câu ${x.q.n}">${x.q.n}</button>`).join("")}</div></div>`).join("");
+    const nav = T.sections.map((sec, si) => `<div class="kt-navg"><small>${ktSec(T, si)}</small><div>${all.filter(x => x.si === si).map(x => `<button type="button" class="kt-dot" data-n="${x.q.n}" title="Câu ${x.q.n}">${x.q.n}</button>`).join("")}</div></div>`).join("");
     B.innerHTML = `<div class="kt-run exam">
       <div class="kt-bar"><div class="kt-bar-top"><div class="kt-bar-t"><b class="han">测试</b> ${esc(T.title)}</div>
         <div class="kt-time"><span>Còn lại</span><b id="ktTimer">--:--</b></div><div class="kt-prog">Đã làm <b id="ktCount">0/0</b><small id="ktSaved"></small></div><button type="button" class="btn sm kt-navbtn" id="ktNavBtn">Danh sách câu ▾</button></div>
         <div class="kt-nav">${nav}</div></div>
       <div class="kt-rules"><b>Lưu ý:</b> Không rời khỏi trang, không mở tab hoặc ứng dụng khác, không sao chép / dán. Mọi lần rời trang đều được ghi lại và gửi cho giáo viên. Bài được lưu tự động; hết giờ bài sẽ tự nộp.</div>
-      ${T.sections.map(sec => `<section class="ex-sec"><h3 class="zh">${esc(sec.zh)}<small>${esc(sec.vi)}</small></h3>${sec.parts.map(p => this.part(p, sec)).join("")}</section>`).join("")}
+      ${T.sections.map((sec, si) => `<section class="ex-sec"><h3 class="zh">${esc(sec.zh)}<small>${esc(sec.vi)}</small></h3>${sec.file ? this.audioBox("sa_" + si, sec.file, "Audio toàn bộ phần " + (sec.zh || "Nghe")) : ""}${sec.parts.map(p => this.part(p, sec)).join("")}</section>`).join("")}
       <div class="ex-submit" id="ktSubWrap"></div></div>`;
     this.subBtn(); this.bind(); this.updateBar();
   },
@@ -15739,22 +15741,17 @@ const KT = {
   part(p, sec){
     const L6 = "ABCDEF";
     let h = `<div class="ex-part">${p.zh ? `<h4 class="zh">${esc(p.zh)}</h4>` : ""}<p class="ex-instr"><i></i>${esc(p.vi)}</p>`;
-    if(p.audio){ const ak = "pa_" + this.T.sections.indexOf(sec) + "_" + p.no, st = this.ans[ak] || {};
-      h += `<div class="ex-audio kt-aud" data-ak="${ak}"><span class="ex-audio-ic">${ICON.sound}</span><div class="ex-audio-body"><b>Audio ${esc(p.zh || "phần này")}</b>
-        <audio preload="auto" data-aud="${esc(p.audio)}"></audio>
-        <div class="kt-arow"><button type="button" class="btn primary kt-aplay" ${st.done ? "disabled" : ""}>${st.done ? "Đã phát xong" : st.t ? `▶ Phát tiếp (từ ${ktFmt(st.t * 1000)})` : "▶ Phát audio"}</button>
-          <i class="kt-abar"><b style="width:0%"></b></i><span class="kt-atime">${st.done ? "Hết" : ""}</span></div>
-        <small>Audio chỉ phát <b>1 lần</b>, không dừng và không tua lại được. Đeo tai nghe và sẵn sàng rồi hãy bấm phát.</small></div></div>`; }
+    if(p.audio) h += this.audioBox("pa_" + this.T.sections.indexOf(sec) + "_" + p.no, p.audio, "Audio " + (p.zh || "phần này"));
     if(p.type === "poolpics") h += `<div class="ex-pool kt-pool6">${p.pool.map((src, k) => `<figure><span>${L6[k]}</span><img src="${ktImg(src)}" alt="Hình ${L6[k]}"></figure>`).join("")}</div>`;
     if(p.type === "pooltext") h += `<div class="ex-pooltext ${p.inline ? "inline" : ""}">${p.pool.map((t, k) => `<div><b>${L6[k]}</b> <span class="zh">${esc(t)}</span></div>`).join("")}</div>`;
     if(p.example){ const e = p.example; let o = "";
       if(p.type === "pics3") o = `<div class="ex-pics3">${e.imgs.map((src, k) => `<div class="ex-pic ${"ABC"[k] === e.ans ? "is-ex" : ""}"><img src="${ktImg(src)}" alt=""><span>${"ABC"[k]}${"ABC"[k] === e.ans ? " ✓" : ""}</span></div>`).join("")}</div>`;
       else if(p.type === "choice") o = `<div class="ex-choice">${e.opts.map(([z, v], k) => `<div class="ex-copt ${"ABC"[k] === e.ans ? "is-ex" : ""}"><b>${"ABC"[k]}</b> <span class="zh">${esc(z)}</span>${"ABC"[k] === e.ans ? " ✓" : ""}<small>${esc(v || "")}</small></div>`).join("")}</div>`;
       else o = `<div class="ex-box is-ex">${esc(e.ans)}</div>`;
-      h += `<div class="ex-example"><span class="ex-tag">Ví dụ</span><div class="ex-ex-body">${sec.audio && e.script && !p.audio ? this.audioBtn("ex" + sec.zh + p.no, e.script, 0) : ""}<div class="zh">${this.lines(e.lines)}</div><div class="ex-gloss">${esc(e.gloss || "")}</div>${o}</div></div>`; }
+      h += `<div class="ex-example"><span class="ex-tag">Ví dụ</span><div class="ex-ex-body">${sec.audio && e.script && !p.audio && !sec.file ? this.audioBtn("ex" + sec.zh + p.no, e.script, 0) : ""}<div class="zh">${this.lines(e.lines)}</div><div class="ex-gloss">${esc(e.gloss || "")}</div>${o}</div></div>`; }
     const letters = (p.pool ? L6.slice(0, p.pool.length) : "ABC").split("");
     p.qs.forEach(q => { const n = q.n; let body = "", opts = "";
-      if(sec.audio && !p.audio) body += this.audioBtn("q" + n, q.script, 2);
+      if(sec.audio && !p.audio && !sec.file) body += this.audioBtn("q" + n, q.script, 2);
       if(q.text) body += `<div class="zh ex-q-text">${esc(q.text)}</div>`;
       if(q.lines) body += `<div class="zh ex-q-text">${this.lines(q.lines)}</div>`;
       if(p.type === "pics3") opts = `<div class="ex-pics3">${q.imgs.map((src, k) => { const L = "ABC"[k]; return `<button type="button" class="ex-opt ex-pic ${this.st(n, L)}" data-n="${n}" data-l="${L}"><img src="${ktImg(src)}" alt="Câu ${n} hình ${L}"><span>${L}</span></button>`; }).join("")}</div>`;
@@ -15762,11 +15759,18 @@ const KT = {
       else if(p.type === "poolpics" || p.type === "pooltext") opts = `<div class="ex-letters">${letters.map((L, k) => `<button type="button" class="ex-opt ex-letter ${this.st(n, L)}" data-n="${n}" data-l="${L}" ${p.example && p.example.ans === L ? "disabled title='Đã dùng cho ví dụ'" : ""}>${L}</button>`).join("")}</div>`;
       else if(p.type === "order") opts = this.orderUI(q);
       else if(p.type === "compose") body += `<div class="kt-word">Từ cho sẵn: <b class="han">${esc(q.word)}</b>${q.note ? ` <small>(${esc(q.note)})</small>` : ""}</div>`, opts = `<input class="inp kt-txt han" data-tn="${n}" value="${esc(this.ans[n] || "")}" placeholder="Gõ câu bằng chữ Hán…" autocomplete="off" spellcheck="false">`;
+      else if(p.type === "translate" && p.dir === "zv") body += `<div class="kt-vi zh han">${esc(q.zh)}</div>`, opts = `<textarea class="inp kt-txt" rows="2" data-tn="${n}" placeholder="Gõ câu tiếng Việt…" autocomplete="off" spellcheck="false">${esc(this.ans[n] || "")}</textarea>`;
       else if(p.type === "translate") body += `<div class="kt-vi">${esc(q.vi)}</div>`, opts = `<input class="inp kt-txt han" data-tn="${n}" value="${esc(this.ans[n] || "")}" placeholder="Gõ câu tiếng Trung…" autocomplete="off" spellcheck="false">`;
       const row = p.type === "poolpics" || p.type === "pooltext";
       h += `<div class="ex-q ${row ? "row" : ""} kt-q" id="ktq${n}"><div class="ex-num">${n}.</div><div class="ex-q-body">${body}${opts}</div></div>`; });
     return h + `</div>`;
   },
+  audioBox(ak, src, title){ const st = this.ans[ak] || {};
+    return `<div class="ex-audio kt-aud" data-ak="${ak}"><span class="ex-audio-ic">${ICON.sound}</span><div class="ex-audio-body"><b>${esc(title)}</b>
+        <audio preload="auto" data-aud="${esc(src)}"></audio>
+        <div class="kt-arow"><button type="button" class="btn primary kt-aplay" ${st.done ? "disabled" : ""}>${st.done ? "Đã phát xong" : st.t ? `▶ Phát tiếp (từ ${ktFmt(st.t * 1000)})` : "▶ Phát audio"}</button>
+          <i class="kt-abar"><b style="width:0%"></b></i><span class="kt-atime">${st.done ? "Hết" : ""}</span></div>
+        <small>Audio chỉ phát <b>1 lần</b>, không dừng và không tua lại được. Đeo tai nghe và sẵn sàng rồi hãy bấm phát.</small></div></div>`; },
   /* audio phần nghe: chỉ phát 1 lần, không dừng, không tua; tải lại trang thì phát tiếp từ chỗ đã nghe tới */
   audioOnce(box){
     const el = box.querySelector("audio"), btn = box.querySelector(".kt-aplay"), bar = box.querySelector(".kt-abar b"), tm = box.querySelector(".kt-atime"), ak = box.dataset.ak;
@@ -15863,11 +15867,11 @@ function ktReport(T, ans, auto, manual, teacher){
     const key = p.type === "order" ? q.ans : p.type === "translate" ? (q.ans || [])[0] : p.type === "compose" ? q.sample : q.ans;
     const yours = p.type === "order" ? (ans[q.n] || "") : (ans[q.n] || "");
     const open = p.type === "compose" || p.type === "translate";
-    return `<tr class="${sc == null ? "pend" : sc >= pts ? "ok" : sc > 0 ? "mid" : "no"}"><td>${q.n}</td><td>${KT_SEC[si]}</td>
-      <td class="han">${esc(p.type === "translate" ? q.vi : p.type === "compose" ? "Từ: " + q.word : "")}${open ? "<br>" : ""}<b>${esc(yours || "—")}</b></td><td class="han">${esc(key || "")}</td>
+    return `<tr class="${sc == null ? "pend" : sc >= pts ? "ok" : sc > 0 ? "mid" : "no"}"><td>${q.n}</td><td>${ktSec(T, si)}</td>
+      <td class="han">${esc(p.type === "translate" ? (p.dir === "zv" ? q.zh : q.vi) : p.type === "compose" ? "Từ: " + q.word : "")}${open ? "<br>" : ""}<b>${esc(yours || "—")}</b></td><td class="han">${esc(key || "")}</td>
       <td>${teacher ? `<input class="inp kt-sc" type="number" step="0.5" min="0" max="${pts}" data-n="${q.n}" value="${m != null && m !== "" ? m : a == null ? "" : a}" placeholder="?">` : (sc == null ? "Chờ chấm" : sc)} / ${pts}</td></tr>`; }).join("");
   return `<div class="kt-card kt-report"><div class="kt-score"><span class="big">${Math.round(tot * 10) / 10}</span><small>/ ${max} điểm</small></div>
-    <div class="kt-secs">${T.sections.map((s, i) => `<span>${KT_SEC[i]}: <b>${Math.round(secSum[i][0] * 10) / 10}</b>/${secSum[i][1]}</span>`).join("")}</div>
+    <div class="kt-secs">${T.sections.map((s, i) => `<span>${ktSec(T, i)}: <b>${Math.round(secSum[i][0] * 10) / 10}</b>/${secSum[i][1]}</span>`).join("")}</div>
     <div class="tbl-wrap"><table class="syl kt-rtab"><thead><tr><th>Câu</th><th>Phần</th><th>Bài làm</th><th>Đáp án</th><th>Điểm</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 
@@ -15965,6 +15969,7 @@ const KTA = {
     let h = Teacher.topbar("Sửa nội dung đề", "Sửa xong bấm “Lưu đề”. Đề đã lưu áp dụng cho học viên vào làm sau đó.") + `<div class="panel ke">
       <div class="grid2"><label>Tên bài kiểm tra${inp("title", T.title)}</label><label>Thời gian (phút)${inp("minutes", T.minutes)}</label></div>`;
     T.sections.forEach((sec, si) => { h += `<h3 class="han">${esc(sec.zh)} ${esc(sec.vi)}</h3>`;
+      if("file" in sec) h += `<div class="ke-part"><label>File nghe cho cả phần ${esc(sec.zh)} (phát 1 lần, không tua)${inp(`sections.${si}.file`, sec.file || "")}</label><label class="btn">⬆ Tải file nghe lên (mp3)<input type="file" accept="audio/*" data-upa="sections.${si}.file" hidden></label> <small class="muted" data-upam="sections.${si}.file">${sec.file ? "Đã có file." : "Chưa có file – học viên sẽ không nghe được."}</small></div>`;
       sec.parts.forEach((p, pi) => { const P = `sections.${si}.parts.${pi}`;
         h += `<div class="ke-part"><b>${esc(p.zh || "")}</b><label>Hướng dẫn${inp(P + ".vi", p.vi)}</label><label>Điểm mỗi câu${inp(P + ".pts", p.pts, "sm")}</label>`;
         if(sec.audio) h += `<label>File nghe cho cả phần (tuỳ chọn – để trống thì trang tự đọc lời đoạn nghe, mỗi câu nghe 2 lần)${inp(P + ".audio", p.audio || "")}</label>`;
@@ -15980,7 +15985,8 @@ const KTA = {
           if(["pics3", "choice", "poolpics", "pooltext"].includes(p.type)) h += `<label class="ke-inl">Đáp án ${ansSel(Q + ".ans", q.ans, p.pool ? p.pool.length : 3)}</label>`;
           if(p.type === "order") h += `<label>Các thẻ từ (cách nhau bằng dấu /)<input class="inp han" data-tiles="${Q}" value="${esc(q.tiles.join(" / "))}"></label><label>Đáp án${inp(Q + ".ans", q.ans, "han")}</label><label>Đáp án khác cũng đúng (mỗi dòng một câu)<textarea class="inp han" rows="1" data-arr="${Q}.alt">${esc((q.alt || []).join("\n"))}</textarea></label>`;
           if(p.type === "compose") h += `<label>Từ cho sẵn${inp(Q + ".word", q.word, "han")}</label><label>Ghi chú${inp(Q + ".note", q.note)}</label><label>Câu mẫu${inp(Q + ".sample", q.sample, "han")}</label>`;
-          if(p.type === "translate") h += `<label>Câu tiếng Việt${inp(Q + ".vi", q.vi)}</label><label>Các đáp án được chấp nhận (mỗi dòng một câu)<textarea class="inp han" rows="3" data-arr="${Q}.ans">${esc((q.ans || []).join("\n"))}</textarea></label>`;
+          if(p.type === "translate" && p.dir === "zv") h += `<label>Câu tiếng Trung${inp(Q + ".zh", q.zh, "han")}</label><label>Các bản dịch được chấp nhận (mỗi dòng một câu)<textarea class="inp" rows="3" data-arr="${Q}.ans">${esc((q.ans || []).join("\n"))}</textarea></label>`;
+          else if(p.type === "translate") h += `<label>Câu tiếng Việt${inp(Q + ".vi", q.vi)}</label><label>Các đáp án được chấp nhận (mỗi dòng một câu)<textarea class="inp han" rows="3" data-arr="${Q}.ans">${esc((q.ans || []).join("\n"))}</textarea></label>`;
           h += `</div></div>`; });
         h += `</div>`; }); });
     h += `<p class="err" id="keErr" hidden></p><div class="login-acts"><button class="btn" id="keCancel">Huỷ</button><button class="btn primary big" id="keSave">Lưu đề</button></div></div>`;
@@ -15996,6 +16002,13 @@ const KTA = {
       const data = await shrinkImage(file, 1000); const r = data ? await Auth.call("uploadAudio", { key: Teacher.key, name: file.name.replace(/\.\w+$/, "") + ".jpg", mime: "image/jpeg", data }, 180000) : { ok: false, error: "Không đọc được hình" };
       if(!r.ok){ lab.firstChild.textContent = "Đổi hình"; return toast("Không tải được hình: " + r.error); }
       setP(f.dataset.up, "drive:" + r.id); this.renderEditor(); });
+    B.querySelectorAll("[data-upa]").forEach(f => f.onchange = async () => { const file = f.files[0]; if(!file) return; sync(); const msg = B.querySelector(`[data-upam="${f.dataset.upa}"]`);
+      if(file.size > 25e6){ msg.textContent = "File quá lớn (tối đa ~25 MB)."; return; }
+      msg.textContent = "Đang tải file lên… (file vài MB có thể mất 1–2 phút, đừng đóng trang)";
+      const data = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1] || ""); fr.onerror = () => res(""); fr.readAsDataURL(file); });
+      const r = data ? await Auth.call("uploadAudio", { key: Teacher.key, name: file.name, mime: file.type || "audio/mpeg", data }, 300000) : { ok: false, error: "Không đọc được file" };
+      if(!r.ok){ msg.textContent = "Chưa tải được: " + r.error; return; }
+      setP(f.dataset.upa, "drive:" + r.id); this.renderEditor(); toast("Đã tải file nghe lên – nhớ bấm “Lưu đề”."); });
     $("#keCancel").onclick = () => { this.editing = null; this.render(); };
     $("#keSave").onclick = async () => { sync(); const b = $("#keSave"); b.disabled = true; b.textContent = "Đang lưu…";
       const r = await Auth.call("testDef", { key: Teacher.key, test: T }); b.disabled = false; b.textContent = "Lưu đề";
