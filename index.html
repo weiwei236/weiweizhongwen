@@ -1772,6 +1772,8 @@ body.has-mini{--stick:56px}
 @media(max-width:640px) and (orientation:portrait){.cul-rot{display:block}}
 /* CUL_CSS_END */
 .kt-vi.zh{font-size:22px;line-height:1.6;font-weight:500}
+.kt-prt{display:flex;justify-content:flex-end;margin:0 0 8px}
+.kt-note{display:grid;gap:4px;margin-top:10px;font-size:14px}
 </style>
 
 </head>
@@ -15831,7 +15833,8 @@ const KT = {
     const a = Auth.get(), B = $("#ktBody"); B.innerHTML = this.shell(`<p class="muted">Đang tải kết quả…</p>`); this.bindShell();
     const r = await Auth.call("testResult", { id, u: a.u, token: a.token });
     if(!r.ok || !r.released){ B.innerHTML = this.shell(`<div class="kt-card"><h3>Bạn đã nộp bài</h3><p class="muted">Giáo viên chưa công bố điểm. Bạn quay lại sau nhé.</p><button class="btn" id="ktList">Về danh sách</button></div>`); this.bindShell(); $("#ktList").onclick = () => this.open(); return; }
-    B.innerHTML = this.shell(ktReport(r.test, r.answers, r.auto, r.manual, false)); this.bindShell();
+    B.innerHTML = this.shell(`<div class="kt-prt"><button class="btn" id="ktPrint">🖨 In / Lưu PDF</button></div>` + ktReport(r.test, r.answers, r.auto, r.manual, false)); this.bindShell();
+    $("#ktPrint").onclick = () => ktPrint(r.test, r.answers, r.auto, r.manual, { name: (Profile.get() || {}).name || a.u, u: a.u });
   },
   /* ---------- chống gian lận ---------- */
   ev(type, detail){ if(!this.running) return; this.evq.push({ t: Date.now(), type, detail: detail || "" });
@@ -15877,6 +15880,44 @@ function ktReport(T, ans, auto, manual, teacher){
   return `<div class="kt-card kt-report"><div class="kt-score"><span class="big">${Math.round(tot * 10) / 10}</span><small>/ ${max} điểm</small></div>
     <div class="kt-secs">${T.sections.map((s, i) => `<span>${ktSec(T, i)}: <b>${Math.round(secSum[i][0] * 10) / 10}</b>/${secSum[i][1]}</span>`).join("")}</div>
     <div class="tbl-wrap"><table class="syl kt-rtab"><thead><tr><th>Câu</th><th>Phần</th><th>Bài làm</th><th>Đáp án</th><th>Điểm</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+
+/* in / lưu PDF kết quả bài kiểm tra (dùng iframe ẩn để không bị chặn cửa sổ bật lên) */
+function ktPrint(T, ans, auto, manual, info){
+  ans = ans || {}; auto = auto || {}; manual = manual || {}; info = info || {};
+  const e = x => esc(x == null ? "" : String(x)), secSum = T.sections.map(() => [0, 0]); let tot = 0, max = 0;
+  const qtext = (q, p) => q.text || (q.lines ? q.lines.map(([w, t]) => (w ? w + (w === "★" ? " " : "：") : "") + t).join(" / ") : "") ||
+    (p.type === "translate" ? (p.dir === "zv" ? q.zh : q.vi) : p.type === "compose" ? "Từ: " + q.word : p.type === "pics3" ? "(chọn hình)" : p.type === "poolpics" ? "(chọn hình A–F)" : "(nghe)");
+  const body = T.sections.map((sec, si) => `<h2>${e(sec.zh)} · ${e(ktSec(T, si))}</h2>` + sec.parts.map(p => {
+    const rows = p.qs.map(q => { const pts = +p.pts || 1, m = manual[q.n], a = auto[q.n], sc = m != null && m !== "" ? +m : a == null ? null : +a;
+      tot += sc || 0; max += pts; secSum[si][0] += sc || 0; secSum[si][1] += pts;
+      const key = p.type === "translate" ? (q.ans || [])[0] : p.type === "compose" ? q.sample : q.ans, yours = ans[q.n] || "";
+      const cls = sc == null ? "pend" : sc >= pts ? "ok" : sc > 0 ? "mid" : "no";
+      return `<tr class="${cls}"><td class="n">${q.n}</td><td>${e(qtext(q, p))}</td><td class="y">${e(yours || "—")}</td><td>${e(key || "")}</td><td class="s">${sc == null ? "–" : Math.round(sc * 10) / 10}/${pts}</td></tr>`; }).join("");
+    return `<h3>${e(p.zh || "")} <small>${e(p.vi || "")}</small></h3><table><thead><tr><th>Câu</th><th>Đề</th><th>Bài làm</th><th>Đáp án</th><th>Điểm</th></tr></thead><tbody>${rows}</tbody></table>`; }).join("")).join("");
+  const r1 = x => Math.round(x * 10) / 10;
+  const html = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>${e(T.title)} – ${e(info.name || info.u || "")}</title><style>
+    @page{size:A4;margin:14mm 12mm}*{box-sizing:border-box}body{font:12.5px/1.45 "Noto Sans SC","Segoe UI",Arial,sans-serif;color:#1d2b24;margin:0}
+    .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #2C6E52;padding-bottom:8px;margin-bottom:10px}
+    .brand{font-size:20px;font-weight:700;color:#2C6E52}.brand small{display:block;font-size:11px;color:#667;font-weight:400}
+    h1{font-size:17px;margin:0 0 2px}.meta{color:#556;font-size:12px}
+    .sum{display:flex;gap:10px;margin:10px 0 6px}.box{flex:1;border:1px solid #cfe0d6;border-radius:8px;padding:8px 10px;text-align:center}
+    .box b{display:block;font-size:22px;color:#2C6E52}.box.tot{background:#E6F2EC}
+    h2{font-size:15px;margin:16px 0 4px;color:#2C6E52;break-after:avoid}h3{font-size:13px;margin:10px 0 4px;break-after:avoid}h3 small{color:#667;font-weight:400}
+    table{width:100%;border-collapse:collapse;margin-bottom:6px}th,td{border:1px solid #d8e2dc;padding:4px 6px;text-align:left;vertical-align:top}th{background:#f3f7f5;font-size:11.5px}
+    tr{break-inside:avoid}td.n{width:34px;text-align:center}td.s{width:56px;text-align:center;white-space:nowrap}td.y{font-weight:600}
+    tr.ok td.s{color:#2C6E52;font-weight:700}tr.no td.s,tr.no td.y{color:#B42318}tr.mid td.s{color:#9A5B00}
+    .cm{margin-top:12px;border:1px dashed #bbb;border-radius:8px;padding:8px 10px;min-height:60px}.ft{margin-top:14px;color:#889;font-size:10.5px;text-align:right}
+  </style></head><body>
+    <div class="hd"><div><div class="brand">薇薇中文 <small>Weiweizhongwen</small></div></div><div style="text-align:right"><h1>${e(T.title)}</h1>
+      <div class="meta">Học viên: <b>${e(info.name || info.u || "")}</b>${info.u ? ` (@${e(info.u)})` : ""}${info.at ? ` · Nộp bài: ${e(new Date(info.at).toLocaleString("vi-VN"))}` : ""}</div></div></div>
+    <div class="sum">${T.sections.map((sec, i) => `<div class="box">${e(ktSec(T, i))}<b>${r1(secSum[i][0])}</b>/ ${secSum[i][1]}</div>`).join("")}<div class="box tot">Tổng điểm<b>${r1(tot)}</b>/ ${max}</div></div>
+    ${body}
+    ${info.note ? `<div class="cm"><b>Nhận xét của giáo viên:</b><br>${e(info.note).replace(/\n/g, "<br>")}</div>` : ""}
+    <div class="ft">© 薇薇中文 Weiweizhongwen · In ngày ${new Date().toLocaleDateString("vi-VN")}</div></body></html>`;
+  const f = document.createElement("iframe"); f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden"; document.body.appendChild(f);
+  const d = f.contentWindow.document; d.open(); d.write(html); d.close();
+  setTimeout(() => { try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(err){ toast("Trình duyệt chặn in – thử mở trang bằng Chrome."); } setTimeout(() => f.remove(), 60000); }, 400);
 }
 
 /* ---------- Khu giáo viên: quản lý bài kiểm tra ---------- */
@@ -15954,10 +15995,14 @@ const KTA = {
   grade(u, keep){
     const t = this.data.tests.find(x => x.id === this.sel), a = this.data.attempts.find(x => x.id === this.sel && x.u === u); if(!t || !a) return;
     this.gradeU = u; const box = $("#kaGrade");
-    box.innerHTML = `<div class="panel"><div class="t-top"><h3>Bài làm của ${esc(a.name || a.u)}</h3><div class="t-acts"><button class="btn primary" id="kaSave">Lưu điểm</button><button class="btn" id="kaClose">Đóng</button></div></div>
-      <p class="muted">Ô điểm trống = chờ chấm. Máy đã chấm sẵn trắc nghiệm, sắp xếp và các câu dịch trùng đáp án mẫu; bạn sửa được mọi ô.</p>${ktReport(t.test, a.answers, a.auto, a.manual, true)}</div>`;
+    box.innerHTML = `<div class="panel"><div class="t-top"><h3>Bài làm của ${esc(a.name || a.u)}</h3><div class="t-acts"><button class="btn" id="kaPrint" title="In hoặc chọn “Lưu dưới dạng PDF” để gửi cho học viên">🖨 In / Lưu PDF</button><button class="btn primary" id="kaSave">Lưu điểm</button><button class="btn" id="kaClose">Đóng</button></div></div>
+      <p class="muted">Ô điểm trống = chờ chấm. Máy đã chấm sẵn trắc nghiệm, sắp xếp và các câu dịch trùng đáp án mẫu; bạn sửa được mọi ô.</p>${ktReport(t.test, a.answers, a.auto, a.manual, true)}
+      <label class="kt-note">Nhận xét in kèm PDF (không bắt buộc)<textarea class="inp" id="kaNote" rows="2" placeholder="VD: Phần Nghe tốt, cần luyện thêm dịch câu dài…"></textarea></label></div>`;
     if(!keep) box.scrollIntoView({ behavior: "smooth", block: "start" });
     $("#kaClose").onclick = () => { this.gradeU = null; box.innerHTML = ""; };
+    $("#kaPrint").onclick = () => { const manual = Object.assign({}, a.manual || {}); /* dùng cả điểm đang sửa chưa lưu */
+      box.querySelectorAll(".kt-sc").forEach(i => { const v = i.value.trim(); if(v !== "") manual[i.dataset.n] = +v; });
+      ktPrint(t.test, a.answers, a.auto, manual, { name: a.name, u: a.u, at: a.submit ? new Date(a.submit).getTime() : 0, note: ($("#kaNote") || {}).value || "" }); };
     $("#kaSave").onclick = async () => { const manual = {};
       box.querySelectorAll(".kt-sc").forEach(i => { const n = i.dataset.n, v = i.value.trim(), au = a.auto[n]; if(v !== "" && (au == null || +v !== +au)) manual[n] = +v; });
       const r = await Auth.call("testGrade", { key: Teacher.key, id: t.id, user: u, manual }); this.gradeU = null;
