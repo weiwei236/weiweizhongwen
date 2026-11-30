@@ -333,10 +333,16 @@ function testAction_(act, b, ac) {
     const allAtt = rowsOf_(sheet_(ATT, A_HEAD), A_HEAD.length);
     const atts = user ? allAtt.filter(r => String(r[2]).toLowerCase() === user) : [];
     /* bảng vinh danh: chỉ bài đã công bố điểm, chỉ học viên điểm cao nhất (đồng hạng thì hiện cả) */
+    let accRows = null; const avOf_ = u => { /* nhân vật học viên tự tạo (lưu trong dữ liệu đồng bộ) */
+      if (!accRows) accRows = rowsOf_(ac, C.data); u = String(u).toLowerCase();
+      for (let i = 0; i < accRows.length; i++) if (String(accRows[i][C.user - 1]).toLowerCase() === u) { const d = dataOf_(accRows[i]), pf = d.ww_profile || {}; return pf.avatar || null; }
+      return null; };
     const honor_ = (id, T) => { let best = -1, who = [], at = 0;
       allAtt.forEach(x => { if (x[1] !== id || !x[6] || x[10] === '' || x[10] == null) return; const t = Number(x[10]); if (isNaN(t)) return;
-        if (t > best) { best = t; who = [String(x[3] || x[2])]; } else if (t === best) who.push(String(x[3] || x[2])); at = Math.max(at, new Date(x[6]).getTime()); });
-      return best < 0 ? null : { names: who, score: best, max: gradeTest_(T, {}).max, at: at }; };
+        const p = { name: String(x[3] || x[2]), u: String(x[2]) };
+        if (t > best) { best = t; who = [p]; } else if (t === best) who.push(p); at = Math.max(at, new Date(x[6]).getTime()); });
+      if (best < 0) return null;
+      return { names: who.map(p => p.name), people: who.map(p => ({ name: p.name, av: avOf_(p.u) })), score: best, max: gradeTest_(T, {}).max, at: at }; };
     return { ok: true, tests: rowsOf_(sheet_(TESTS, T_HEAD), T_HEAD.length).map(r => { const T = testDef_(r) || {}, a = atts.filter(x => x[1] === r[0])[0];
       return { id: r[0], title: r[1], open: r[2] === true, released: r[3] === true, minutes: T.minutes || 60, level: T.level || '',
         honor: r[3] === true && T.honor !== false ? honor_(r[0], T) : null,
