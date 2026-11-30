@@ -330,9 +330,16 @@ function testAction_(act, b, ac) {
   const now = new Date();
   if (act === 'testList') {
     const user = b.u && b.token ? (authRow_(ac, b.u, b.token) ? String(b.u).toLowerCase() : '') : '';
-    const atts = user ? rowsOf_(sheet_(ATT, A_HEAD), A_HEAD.length).filter(r => String(r[2]).toLowerCase() === user) : [];
+    const allAtt = rowsOf_(sheet_(ATT, A_HEAD), A_HEAD.length);
+    const atts = user ? allAtt.filter(r => String(r[2]).toLowerCase() === user) : [];
+    /* bảng vinh danh: chỉ bài đã công bố điểm, chỉ học viên điểm cao nhất (đồng hạng thì hiện cả) */
+    const honor_ = (id, T) => { let best = -1, who = [], at = 0;
+      allAtt.forEach(x => { if (x[1] !== id || !x[6] || x[10] === '' || x[10] == null) return; const t = Number(x[10]); if (isNaN(t)) return;
+        if (t > best) { best = t; who = [String(x[3] || x[2])]; } else if (t === best) who.push(String(x[3] || x[2])); at = Math.max(at, new Date(x[6]).getTime()); });
+      return best < 0 ? null : { names: who, score: best, max: gradeTest_(T, {}).max, at: at }; };
     return { ok: true, tests: rowsOf_(sheet_(TESTS, T_HEAD), T_HEAD.length).map(r => { const T = testDef_(r) || {}, a = atts.filter(x => x[1] === r[0])[0];
       return { id: r[0], title: r[1], open: r[2] === true, released: r[3] === true, minutes: T.minutes || 60, level: T.level || '',
+        honor: r[3] === true && T.honor !== false ? honor_(r[0], T) : null,
         mine: a ? { started: a[4] ? new Date(a[4]).getTime() : 0, submitted: a[6] ? new Date(a[6]).getTime() : 0 } : null }; }) };
   }
   if (act === 'testStart' || act === 'testSave' || act === 'testSubmit' || act === 'testEvent' || act === 'testResult') {
