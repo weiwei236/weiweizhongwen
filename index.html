@@ -1772,9 +1772,9 @@ body.has-mini{--stick:56px}
 @media(max-width:640px) and (orientation:portrait){.cul-rot{display:block}}
 /* CUL_CSS_END */
 .kt-vi.zh{font-size:22px;line-height:1.6;font-weight:500}
-.kt-prt{display:flex;justify-content:flex-end;margin:0 0 8px}
+.kt-prt{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px;font-size:13.5px}
 .kt-note{display:grid;gap:4px;margin-top:10px;font-size:14px}
-.kt-nt{width:100%;min-width:180px;min-height:34px;resize:vertical;font-size:13.5px;padding:6px 8px}.kt-ntv{margin-top:6px;background:#FFF8DC;border-left:3px solid #E8B400;border-radius:4px;padding:4px 8px;font-weight:400;font-family:inherit;font-size:13.5px}.kt-ovn{background:#EEF6F1;border-radius:10px;padding:10px 14px;margin:8px 0 12px}.kt-ovn p{margin:4px 0 0;white-space:pre-wrap}
+.kt-nt{width:100%;min-width:180px;min-height:34px;resize:vertical;font-size:13.5px;padding:6px 8px}.kt-ntv{font-family:"Be Vietnam Pro",system-ui,sans-serif!important;margin-top:6px;background:#FFF8DC;border-left:3px solid #E8B400;border-radius:4px;padding:4px 8px;font-weight:400;font-family:inherit;font-size:13.5px}.kt-ovn{background:#EEF6F1;border-radius:10px;padding:10px 14px;margin:8px 0 12px}.kt-ovn p{margin:4px 0 0;white-space:pre-wrap}
 </style>
 
 </head>
@@ -15834,7 +15834,7 @@ const KT = {
     const a = Auth.get(), B = $("#ktBody"); B.innerHTML = this.shell(`<p class="muted">Đang tải kết quả…</p>`); this.bindShell();
     const r = await Auth.call("testResult", { id, u: a.u, token: a.token });
     if(!r.ok || !r.released){ B.innerHTML = this.shell(`<div class="kt-card"><h3>Bạn đã nộp bài</h3><p class="muted">Giáo viên chưa công bố điểm. Bạn quay lại sau nhé.</p><button class="btn" id="ktList">Về danh sách</button></div>`); this.bindShell(); $("#ktList").onclick = () => this.open(); return; }
-    B.innerHTML = this.shell(`<div class="kt-prt"><button class="btn" id="ktPrint">🖨 In / Lưu PDF</button></div>` + ktReport(r.test, r.answers, r.auto, r.manual, false)); this.bindShell();
+    B.innerHTML = this.shell(`<div class="kt-prt"><span class="muted">Bấm nút bên phải → chọn <b>Lưu dưới dạng PDF</b> để tải phiếu về máy.</span><button class="btn primary" id="ktPrint">⬇ Tải phiếu kết quả (PDF)</button></div>` + ktReport(r.test, r.answers, r.auto, r.manual, false)); this.bindShell();
     $("#ktPrint").onclick = () => ktPrint(r.test, r.answers, r.auto, r.manual, { name: (Profile.get() || {}).name || a.u, u: a.u });
   },
   /* ---------- chống gian lận ---------- */
