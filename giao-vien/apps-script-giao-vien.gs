@@ -321,8 +321,23 @@ function gradeTest_(T, ans) {
     if (p.type === 'order') auto[q.n] = a && [q.ans].concat(q.alt || []).some(x => normZh_(x) === normZh_(a)) ? pts : 0;
     else if (p.type === 'translate') auto[q.n] = a && (q.ans || []).some(x => normZh_(x) === normZh_(a)) ? pts : null;
     else if (p.type === 'compose') auto[q.n] = null;
+    else if (p.type === 'hanzi') auto[q.n] = a && normZh_(a) === normZh_(q.ans) ? pts : 0;
     else auto[q.n] = a === q.ans ? pts : 0; });
-  return { auto: auto, max: max };
+  return { auto: auto, max: Math.round(max * 100) / 100 };
+}
+/* đề chia giờ theo phần: phần đã hết giờ (quá 60 giây) thì giữ nguyên đáp án đã lưu, không nhận sửa nữa */
+function secWins_(T, start, adv) { let t = start; adv = adv || {};
+  return (T.sections || []).map((sec, i) => { const s = t, nom = s + (Number(sec.minutes) || 0) * 60000, a = Number(adv[i]); const e = a > 0 && a < nom ? Math.max(s, a) : nom; t = e; return { s: s, e: e }; }); }
+function lockTimed_(T, start, old, ans, now) {
+  if (!T.timed) return ans;
+  const oa = old._adv || {}, na = ans._adv || {}, adv = {};
+  Object.keys(oa).concat(Object.keys(na)).forEach(k => { const v = [oa[k], na[k]].map(Number).filter(x => x > 0).map(x => Math.min(x, now)); if (v.length) adv[k] = Math.min.apply(null, v); });
+  const w = secWins_(T, start, adv), out = Object.assign({}, ans);
+  if (Object.keys(adv).length) out._adv = adv; else delete out._adv;
+  (T.sections || []).forEach((sec, i) => { if (now <= w[i].e + 60000) return;
+    (sec.parts || []).forEach(p => (p.qs || []).forEach(q => [String(q.n), 'o' + q.n].forEach(k => { if (k in old) out[k] = old[k]; else delete out[k]; })));
+    if ('sa_' + i in old) out['sa_' + i] = old['sa_' + i]; });
+  return out;
 }
 function totalOf_(auto, manual) { let t = 0; Object.keys(auto).forEach(n => { const m = manual[n]; t += Number(m != null && m !== '' ? m : (auto[n] || 0)) || 0; }); return Math.round(t * 10) / 10; }
 function publicTest_(T) { const c = JSON.parse(JSON.stringify(T)); eachQ_(c, q => { delete q.ans; delete q.alt; delete q.sample; }); return c; }
@@ -352,7 +367,7 @@ function testAction_(act, b, ac) {
     const r = authRow_(ac, b.u, b.token); if (!r) return { ok: false, error: 'auth' };
     const name = String(ac.getRange(r, C.name).getValue()), u = String(ac.getRange(r, C.user).getValue()).toLowerCase();
     const tr = testRow_(b.id); if (!tr.r) return { ok: false, error: 'no_test' };
-    const T = testDef_(tr.row), mins = Number(T.minutes) || 60; let at = attRow_(b.id, u);
+    const T = testDef_(tr.row), mins = T.timed ? (T.sections || []).reduce((t, x) => t + (Number(x.minutes) || 0), 0) || Number(T.minutes) || 60 : Number(T.minutes) || 60; let at = attRow_(b.id, u);
     if (act === 'testEvent') {
       const ev = (Array.isArray(b.events) ? b.events : []).slice(0, 30), sh = sheet_(TEV, E_HEAD);
       if (ev.length) sh.getRange(sh.getLastRow() + 1, 1, ev.length, E_HEAD.length).setValues(ev.map(x => [new Date(x.t || now), b.id, u, name, str_(x.type, 30), str_(x.detail, 300)]));
@@ -378,7 +393,7 @@ function testAction_(act, b, ac) {
     }
     if (!at.r) return { ok: false, error: 'not_started' };
     if (at.row[6]) return { ok: false, error: 'submitted' };
-    const ans = b.answers && typeof b.answers === 'object' ? b.answers : {}, js = JSON.stringify(ans);
+    const ans = lockTimed_(T, new Date(at.row[4]).getTime(), pj_(at.row[7], {}), b.answers && typeof b.answers === 'object' ? b.answers : {}, now.getTime()), js = JSON.stringify(ans);
     if (js.length > MAX_DATA) return { ok: false, error: 'too_large' };
     const late = now.getTime() > new Date(at.row[4]).getTime() + mins * 60000 + 90000;
     if (act === 'testSave') { if (late) return { ok: false, error: 'time_up' }; at.sh.getRange(at.r, 6, 1, 3).setValues([[now, '', js]]); return { ok: true }; }
