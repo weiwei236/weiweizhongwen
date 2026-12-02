@@ -683,6 +683,160 @@ body.has-mini{--stick:56px}
 .kt-word,.kt-vi{font-size:16px}.kt-word b{font-size:24px;color:#D2432F}.kt-vi{font-weight:600}
 .kt-txt{font-size:22px;font-family:var(--f-song,"SimSun","Songti SC",serif)}
 .kt-order{display:grid;gap:10px}
+/* ===== giao diện thi kiểu máy (đề có ui:"cbt") ===== */
+.cbt{display:grid;grid-template-columns:272px minmax(0,1fr);gap:16px;max-width:1280px;margin:0 auto;padding:12px 0 24px;--cq:19px}
+.cbt .han,.cbt-han{font-family:"Noto Serif SC","Songti SC","SimSun","STSong",serif}
+.cbt-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.cbt-side{position:sticky;top:12px;align-self:start;display:grid;gap:12px;max-height:calc(100vh - 24px);overflow:auto;padding-bottom:4px}
+.cbt-who{display:flex;gap:10px;align-items:center;padding:12px 14px}
+.cbt-who .av{width:42px;height:42px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;overflow:hidden;flex:none;color:var(--accent);font-weight:700;font-size:20px}
+.cbt-who .av svg{width:100%;height:100%}
+.cbt-who b{display:block;font-size:14px;line-height:1.3}.cbt-who small{color:var(--muted);font-size:12px;display:block;line-height:1.35}
+.cbt-clock{padding:14px 16px;display:grid;gap:6px}
+.cbt-clock .ph{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted)}
+.cbt-clock .ph .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.cbt-clock.play .ph .dot{animation:cbtPulse 1.2s infinite}
+@keyframes cbtPulse{50%{opacity:.25}}
+.cbt-clock .t{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;color:var(--ink)}
+.cbt-clock.low .t{color:var(--bad)}
+.cbt-clock .bar,.cbt-clock .kt-abar{display:block;height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.cbt-clock .bar i,.cbt-clock .kt-abar b{display:block;height:100%;background:var(--accent);width:0}
+.cbt-clock .note{font-size:12px;color:var(--muted)}
+.cbt-clock .kt-aplay{width:100%;justify-content:center}
+.cbt-clock .kt-atime{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cbt-clock .kt-aud{display:grid;gap:6px}
+.cbt-track{overflow:hidden}
+.cbt-tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
+.cbt-tabs span{padding:10px 4px;text-align:center;font-size:16px;font-weight:700;color:var(--muted)}
+.cbt-tabs span.on{color:#fff;background:var(--accent)}
+.cbt-tabs span.past{text-decoration:line-through;opacity:.6}.cbt-tabs span.fut{opacity:.55}
+.cbt-tabs span small{font-size:10px;font-family:var(--f-body);margin-left:2px}
+.cbt-parts{padding:8px 12px 14px;display:grid;gap:6px}
+.cbt-ph{display:flex;align-items:center;gap:6px;border:0;background:none;padding:6px 0 2px;font-weight:700;font-size:14px;color:var(--ink);cursor:pointer}
+.cbt-ph .car{font-size:10px;color:var(--muted);transition:transform .15s}
+.cbt-ph[aria-expanded="false"] .car{transform:rotate(-90deg)}
+.cbt-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cbt-qb{position:relative;border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 0;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer;color:var(--ink)}
+.cbt-qb:hover{border-color:var(--accent)}
+.cbt-qb.ex{background:var(--surface-2);color:var(--muted)}
+.cbt-qb.done{background:var(--leaf-soft);border-color:#9fcf8c;color:var(--accent)}
+.cbt-qb.cur{border-color:#E2A33C;box-shadow:0 0 0 2px #E2A33C;background:#FFF4DC;color:var(--ink)}
+.cbt-qb.flag::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--bad)}
+.cbt-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--muted);padding:0 12px 12px}
+.cbt-legend span{display:inline-flex;align-items:center;gap:5px}
+.cbt-legend i{width:12px;height:12px;border-radius:3px;border:1.5px solid var(--line);display:inline-block}
+.cbt-legend i.d{background:var(--leaf-soft);border-color:#9fcf8c}.cbt-legend i.c{background:#FFF4DC;border-color:#E2A33C}.cbt-legend i.f{border:0;width:8px;height:8px;border-radius:50%;background:var(--bad)}
+.cbt-mt{display:none}
+.cbt-main{display:grid;grid-template-rows:auto 1fr auto;min-width:0;min-height:calc(100vh - 36px)}
+.cbt-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface);z-index:5;border-radius:14px 14px 0 0}
+.cbt-top .where{font-weight:700;font-size:17px;margin-right:auto}
+.cbt-top .where small{font-family:var(--f-body);font-weight:500;color:var(--muted);font-size:13px;margin-left:6px}
+.cbt-fs{display:inline-flex;align-items:center;gap:2px;font-size:13px;color:var(--muted)}
+.cbt-fs button{border:0;background:none;padding:4px 5px;font-weight:700;color:var(--muted);border-radius:6px;cursor:pointer}
+.cbt-fs button.on{color:var(--accent);background:var(--surface-2)}
+.cbt-mark{border:0;background:none;font-size:13px;font-weight:600;color:var(--muted);padding:6px 8px;border-radius:8px;cursor:pointer}
+.cbt-mark.on{color:var(--bad);background:#FBE9E4}
+.cbt-page{padding:22px clamp(16px,3vw,34px) 28px;min-width:0}
+.cbt-instr{font-size:calc(var(--cq) - 1px);margin:0 0 14px}
+.cbt-tab{display:inline-block;border:1.5px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;padding:4px 16px;font-weight:700;background:var(--surface);position:relative;top:1px;font-variant-numeric:tabular-nums}
+.cbt-wrap{border-top:1.5px solid var(--line);padding-top:16px}
+.cbt-qblk+.cbt-qblk{margin-top:18px}
+.cbt-qh{background:var(--surface-2);color:var(--accent);font-weight:700;padding:6px 12px;border-radius:8px;margin-bottom:10px}
+.cbt-qt{font-size:var(--cq);line-height:1.8;margin:0 0 12px}
+.cbt-qt .cbt-sp,.cbt-sp{display:inline;color:var(--muted);margin-right:6px}
+.cbt-hint svg{width:18px;height:18px;flex:none}
+.cbt-opt.key .rd{border-color:var(--accent)}.cbt-opt.key .rd::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.cbt-pass{font-size:var(--cq);line-height:1.9;background:#FFFDF7;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:0 0 16px}
+.cbt-pass.ind{text-indent:2em}
+.cbt-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.cbt-opt{display:flex;align-items:center;gap:10px;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;font-size:var(--cq);min-width:0;cursor:pointer;color:var(--ink)}
+.cbt-opt:hover{border-color:var(--accent)}
+.cbt-opt .rd{width:18px;height:18px;border-radius:50%;border:2px solid #9DB8A7;flex:none;display:grid;place-items:center}
+.cbt-opt .l{font-family:var(--f-body);font-weight:700;font-size:15px;color:var(--muted)}
+.cbt-opt.on,.cbt-opt.key{border-color:var(--accent);background:var(--leaf-soft)}
+.cbt-opt.on .rd{border-color:var(--accent)}.cbt-opt.on .rd::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.cbt-opt[disabled]{cursor:default}
+.cbt-ex{background:var(--surface-2);border-radius:12px;padding:14px 16px;margin-bottom:6px}
+.cbt-ex .tag{display:inline-block;font-size:12px;font-weight:700;color:var(--accent);border:1.5px solid var(--accent);border-radius:99px;padding:0 9px;margin-bottom:8px}
+.cbt-hint{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px;margin:0 0 14px}
+.cbt-start{background:#FFF4DC;border:2px solid #E2B33C;border-radius:12px;padding:14px 16px;margin:0 0 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.cbt-start p{margin:0;flex:1 1 240px}
+.cbt-pool{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:var(--cq);background:#FFFDF7;border:1px dashed #C9DCCF;border-radius:12px;padding:10px 16px;margin-bottom:14px}
+.cbt-pool b{font-family:var(--f-body);color:var(--accent);margin-right:4px}
+.cbt-pool span.used{color:#A4B5AA;text-decoration:line-through}
+.cbt-fill{padding:12px 0;border-bottom:1px dashed var(--line)}.cbt-fill:last-child{border-bottom:0}
+.cbt-fill .n{font-family:var(--f-body);font-weight:700;color:var(--muted);margin-right:6px;font-size:16px}
+.cbt-blank{display:inline-block;min-width:3.6em;text-align:center;border-bottom:2px solid var(--accent);color:var(--accent);padding:0 4px;font-weight:600}
+.cbt-lets{display:flex;flex-wrap:wrap;gap:6px}
+.cbt-let{min-width:38px;border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 8px;font-weight:700;cursor:pointer;color:var(--ink)}
+.cbt-let:hover{border-color:var(--accent)}
+.cbt-let.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.cbt-let.taken{color:#A4B5AA}
+.cbt-let[disabled]{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.cbt-dd{font-size:var(--cq);line-height:2.3;background:#FFFDF7;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:0 0 16px;text-indent:2em}
+.cbt-slot{display:inline-flex;align-items:center;gap:6px;min-width:9em;min-height:1.9em;vertical-align:middle;border:2px dashed #9DB8A7;border-radius:8px;padding:0 8px;line-height:1.5;text-indent:0;background:var(--surface);margin:2px;cursor:pointer}
+.cbt-slot .sn{font-family:var(--f-body);font-size:13px;font-weight:700;color:var(--muted)}
+.cbt-slot.hot{border-color:#E2A33C;background:#FFF4DC}
+.cbt-slot.filled{border-style:solid;border-color:var(--accent);background:var(--leaf-soft)}
+.cbt-slot.ready{border-color:#E2A33C}
+.cbt-slot .x{border:0;background:none;color:var(--muted);font-size:16px;padding:0 2px;line-height:1;cursor:pointer}
+.cbt-tray{display:grid;gap:8px}
+.cbt-trayh{font-size:13px;color:var(--muted);margin:0 0 4px}
+.cbt-chip{display:flex;align-items:center;gap:10px;border:1.5px solid var(--accent);background:var(--surface);border-radius:10px;padding:9px 12px;font-size:var(--cq);touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab;text-align:left;color:var(--ink)}
+.cbt-chip b{font-family:var(--f-body);color:var(--accent);font-size:15px}
+.cbt-chip.used{border-color:var(--line);color:#A4B5AA;background:var(--bg)}.cbt-chip.used b{color:#A4B5AA}
+.cbt-chip.sel{box-shadow:0 0 0 3px #E2A33C;border-color:#E2A33C}
+.cbt-slot .cbt-chip{display:inline-flex;padding:2px 8px;border-width:0;background:transparent;font-size:inherit}
+.cbt-ghost{position:fixed;z-index:9999;pointer-events:none;box-shadow:0 10px 24px rgba(23,51,42,.25);transform:translate(-50%,-60%) rotate(-1.5deg);background:var(--surface)}
+.cbt-pic{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:22px;align-items:start}
+.cbt-pic img{width:100%;border-radius:12px;border:1px solid var(--line);display:block}
+.cbt-word{display:inline-block;font-size:26px;font-weight:700;color:var(--accent);background:var(--leaf-soft);border-radius:10px;padding:4px 16px;margin:4px 0 14px}
+.cbt-sent{width:100%;min-height:96px;resize:vertical;border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-size:22px;line-height:1.6;color:var(--ink);background:var(--surface)}
+.cbt-sent:focus{outline:none;border-color:var(--accent)}
+.cbt-cnt{font-size:13px;color:var(--muted);margin-top:6px}
+.cbt-ew{overflow-x:auto;padding-bottom:4px}
+.cbt-essay{position:relative;min-width:560px;border:2px solid #6F8E7C;padding:10px;background:var(--surface);cursor:text}
+.cbt-essay.focus{border-color:var(--accent)}
+.cbt-erow{display:grid;grid-template-columns:repeat(20,1fr);border:1.5px solid #8FAA99;margin-bottom:12px;position:relative}
+.cbt-erow:last-child{margin-bottom:0}
+.cbt-cell{aspect-ratio:1/1;border-right:1px solid #B5C9BC;display:grid;place-items:center;font-size:clamp(14px,1.9vw,22px);position:relative;line-height:1}
+.cbt-cell:last-child{border-right:0}
+.cbt-cell.caret::before{content:"";position:absolute;left:2px;top:18%;bottom:18%;width:2px;background:var(--bad);animation:cbtBlink 1s steps(1) infinite}
+@keyframes cbtBlink{50%{opacity:0}}
+.cbt-erow .mk{position:absolute;right:0;bottom:-15px;font-size:10px;color:var(--muted)}
+.cbt-essay textarea{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;resize:none;border:0;padding:0;font-size:16px;pointer-events:none;color:transparent;background:transparent}
+.cbt-ebar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 10px;font-size:14px}
+.cbt-ebar .need{margin-left:auto;color:var(--muted);font-size:13px}
+.cbt-prog{flex:1 1 160px;height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden;max-width:260px}
+.cbt-prog i{display:block;height:100%;background:var(--warn);width:0}.cbt-prog.ok i{background:var(--accent)}
+.cbt-foot{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:14px 16px 18px;border-top:1px solid var(--line)}
+.cbt-foot .pg{font-size:13px;color:var(--muted);min-width:90px;text-align:center}
+.cbt-fin{margin-top:26px;border:2px dashed var(--accent);border-radius:14px;padding:16px;text-align:center;background:var(--leaf-soft)}
+.cbt-fin p{margin:0 0 10px}
+.cbt-modal{position:fixed;inset:0;background:rgba(18,40,32,.45);display:grid;place-items:center;z-index:9000;padding:16px}
+.cbt-modal[hidden]{display:none}
+.cbt-dlg{background:var(--surface);border-radius:16px;max-width:460px;width:100%;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.cbt-dlg h3{margin:0 0 8px;font-size:19px}
+.cbt-dlg p{margin:0 0 12px;color:var(--muted)}
+.cbt-dlg table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:14px}
+.cbt-dlg td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.cbt-dlg td.miss{color:var(--bad);font-weight:600}
+.cbt-dlg .acts{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.btn.cbt-danger{background:var(--bad);border-color:var(--bad);color:#fff}
+@media (max-width:900px){
+  .cbt{grid-template-columns:1fr;gap:10px;padding-top:4px}
+  .cbt-side{position:sticky;top:0;z-index:8;max-height:none;overflow:visible;gap:8px;background:var(--bg);padding:6px 0}
+  .cbt-who{display:none}
+  .cbt-clock{grid-template-columns:1fr auto;align-items:center;padding:10px 14px;gap:2px 12px}
+  .cbt-clock .t{font-size:28px;grid-row:1/3;grid-column:2}
+  .cbt-clock > :not(.t){grid-column:1}
+  .cbt-mt{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:var(--surface);padding:10px 14px;font-weight:600;font-size:14px;border-radius:14px;cursor:pointer;color:var(--ink)}
+  .cbt-track.closed .cbt-tabs,.cbt-track.closed .cbt-parts,.cbt-track.closed .cbt-legend{display:none}
+  .cbt-grid{grid-template-columns:repeat(6,1fr)}
+  .cbt-main{min-height:0}.cbt-top{position:static}
+  .cbt-opts{grid-template-columns:1fr}.cbt-pic{grid-template-columns:1fr}
+  .cbt-essay{min-width:0;padding:6px}.cbt-erow{margin-bottom:8px}.cbt-cell{font-size:clamp(10px,3.3vw,22px)}
+}
 .kt-hz{display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom;margin:0 4px;line-height:1.1}
 .kt-hz .py{font-family:var(--f-sans,system-ui),sans-serif;font-size:15px;color:#2C6E52;font-weight:600;margin-bottom:2px}
 .kt-hzbox{width:56px;height:56px;padding:0;text-align:center;font-size:34px;border:2px solid #2C6E52;border-radius:4px;color:#1f2a24;caret-color:#D2432F;
@@ -15688,7 +15842,7 @@ function ktHanzi(q, n, val){
   const t = String(q.text || "{}"); return t.indexOf("{}") >= 0 ? esc(t.slice(0, t.indexOf("{}"))) + box + esc(t.slice(t.indexOf("{}") + 2)) : esc(t) + box;
 }
 function ktPts(x){ return Math.round((+x || 0) * 100) / 100; }
-function ktQText(q, p){ return p.type === "hanzi" ? String(q.text || "").replace("{}", "（" + (q.py || "") + "）") : p.type === "translate" ? (p.dir === "zv" ? q.zh : q.vi) : p.type === "compose" ? "Từ: " + q.word : ""; }
+function ktQText(q, p){ return p.type === "essay" ? (q.task || "Viết đoạn văn") : p.type === "dragtext" ? "Ô trống (" + q.n + ")" : p.type === "pooltext" && q.text ? String(q.text).replace("{}", "（　　）") : p.type === "hanzi" ? String(q.text || "").replace("{}", "（" + (q.py || "") + "）") : p.type === "translate" ? (p.dir === "zv" ? q.zh : q.vi) : p.type === "compose" ? "Từ: " + q.word : ""; }
 function ktFmt(ms){ ms = Math.max(0, ms); const s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
 function ktQs(T){ const out = []; (T.sections || []).forEach((sec, si) => (sec.parts || []).forEach(p => (p.qs || []).forEach(q => out.push({ q, p, sec, si })))); return out; }
 const KT_SEC = ["Nghe", "Đọc", "Viết", "Dịch"];
@@ -15764,6 +15918,7 @@ const KT = {
     if(this.sec >= this.T.sections.length) return this.submit(false);
     this.render(); window.scrollTo(0, 0); this.onTick(); toast(`Đã chuyển sang phần ${ktSec(this.T, this.sec)}.`); },
   onTick(){
+    if(this.cbt && this.cbt()) return this.running && $("#cbtClock") ? this.cbtTick() : undefined;
     const el = $("#ktTimer"); if(!el || !this.running) return;
     const l = this.left(); el.textContent = ktFmt(l); el.parentElement.classList.toggle("low", l < 5 * 60000);
     if(l <= 0) return this.submit(true);
@@ -15785,12 +15940,14 @@ const KT = {
   },
   done(n){ const v = this.ans[n]; return v != null && String(v).trim() !== ""; },
   updateBar(){
+    if(this.cbt && this.cbt()) return this.cbtPaint();
     const all = ktQs(this.T).filter(x => !this.timed() || x.si === this.sec), d = all.filter(x => this.done(x.q.n)).length;
     const c = $("#ktCount"); if(c) c.textContent = `${d}/${all.length}`;
     document.querySelectorAll(".kt-dot").forEach(b => b.classList.toggle("on", this.done(+b.dataset.n)));
   },
   /* ---------- giao diện làm bài ---------- */
   render(){
+    if(this.cbt && this.cbt()) return this.cbtRender();
     const T = this.T, timed = this.timed(), cur = this.sec, show = si => !timed || si === cur, all = ktQs(T).filter(x => show(x.si)), B = $("#ktBody");
     const sbar = timed ? `<div class="kt-sbar"><div class="kt-steps">${T.sections.map((s, i) => `<span class="${i === cur ? "cur" : i < cur ? "past" : ""}">${i + 1}. ${esc(ktSec(T, i))} · ${+s.minutes || 0}′</span>`).join("")}</div>
         <div class="kt-stime">Thời gian phần này: <b id="ktSecT">--:--</b></div></div>
@@ -15869,7 +16026,7 @@ const KT = {
       if(Date.now() - lastSave > 3000){ lastSave = Date.now(); st().t = Math.floor(max); this.persist(); } });
     el.addEventListener("seeking", () => { if(Math.abs(el.currentTime - max) > 1.5) el.currentTime = max; });
     el.addEventListener("pause", () => { if(playing && !el.ended && !el.dataset.stop) el.play().catch(() => {}); });
-    el.addEventListener("ended", () => { playing = false; st().t = Math.floor(el.duration || max); st().done = true; this.persist(); btn.disabled = true; btn.textContent = "Đã phát xong"; tm.textContent = "Hết"; });
+    el.addEventListener("ended", () => { playing = false; st().t = Math.floor(el.duration || max); st().done = true; st().end = this.now(); this.persist(); btn.disabled = true; btn.textContent = "Đã phát xong"; tm.textContent = "Hết"; });
     btn.onclick = async () => { if(st().done || playing) return;
       document.querySelectorAll(".kt-aud audio").forEach(a => { if(a !== el && !a.paused) a.pause(); });
       btn.disabled = true; btn.textContent = "Đang tải…";
@@ -15945,6 +16102,239 @@ const KT = {
   }
 };
 
+/* ===== giao diện thi kiểu máy (T.ui === "cbt"): bảng câu bên trái, mỗi lần hiện 1 trang câu hỏi ===== */
+const KT_CBT = {
+  cbt(){ return !!(this.T && this.T.ui === "cbt"); },
+  cbtIsL(si){ const s = this.T.sections[si] || {}; return !!s.file || /听力|Nghe/.test((s.zh || "") + (s.skill || "")); },
+  cbtPages(si){
+    const sec = this.T.sections[si], out = []; let hz = "";
+    (sec.parts || []).forEach((p, pi) => { if(p.zh) hz = p.zh; const b = { p, pi, hz };
+      const whole = p.type === "pooltext" || p.type === "dragtext" || !!p.lines;
+      if(p.example && !whole) out.push(Object.assign({ ex: true, qs: [] }, b));
+      if(whole) out.push(Object.assign({ qs: p.qs }, b));
+      else if(p.groups) p.groups.forEach(g => out.push(Object.assign({ qs: p.qs.filter(q => g.includes(q.n)) }, b)));
+      else p.qs.forEach(q => out.push(Object.assign({ qs: [q] }, b))); });
+    return out;
+  },
+  cbtRender(){
+    const T = this.T, si = this.sec, B = $("#ktBody");
+    if(this.cpSec !== si){ this.cpSec = si; this.cpage = 0; this.csel = null; }
+    this.cflags = this.cflags || {}; this.cfs = this.cfs || 19; this.cclosed = this.cclosed || {};
+    this.cpages = this.cbtPages(si); this.cph = null;
+    const pf = (typeof Profile !== "undefined" && Profile.get && Profile.get()) || {}, a = Auth.get() || {};
+    let av = esc(((pf.name || a.u || "?").trim()[0] || "?").toUpperCase());
+    try{ if(pf.avatar && typeof avatarSVG === "function") av = avatarSVG(pf.avatar, { view: "head" }); }catch(e){}
+    const sec = T.sections[si], isL = this.cbtIsL(si);
+    B.innerHTML = `<div class="cbt" style="--cq:${this.cfs}px">
+      <aside class="cbt-side">
+        <div class="cbt-card cbt-who"><div class="av">${av}</div><div><b>${esc(pf.name || a.u || "")}</b><small class="han">${esc(T.title)}</small><small id="ktSaved"></small></div></div>
+        <div class="cbt-card cbt-clock" id="cbtClock"><div class="ph"><span class="dot"></span><span class="han" id="cbtPh"></span><span id="cbtPv"></span></div><div class="t" id="cbtT">--:--</div>
+          ${isL && sec.file ? this.cbtAudio(si) : `<span class="bar"><i id="cbtBar"></i></span>`}<div class="note" id="cbtNote"></div></div>
+        <div class="cbt-card cbt-track ${this.cOpen ? "" : "closed"}" id="cbtTrack"></div>
+      </aside>
+      <section class="cbt-card cbt-main"><div class="cbt-top" id="cbtTop"></div><div class="cbt-page" id="cbtPage"></div><div class="cbt-foot" id="cbtFoot"></div></section>
+      <div class="cbt-modal" id="cbtModal" hidden><div class="cbt-dlg" id="cbtDlg" role="dialog" aria-modal="true"></div></div></div>`;
+    const box = B.querySelector(".cbt .kt-aud"); if(box) this.audioOnce(box);
+    this.cbtBind(); this.cbtTrack(); this.cbtPage(); this.cbtTick();
+  },
+  cbtAudio(si){ const ak = "sa_" + si, st = this.ans[ak] || {};
+    return `<div class="kt-aud" data-ak="${ak}"><audio preload="auto" data-aud="${esc(this.T.sections[si].file)}"></audio>
+      <button type="button" class="btn primary kt-aplay" ${st.done ? "disabled" : ""}>${st.done ? "Đã phát xong" : st.t ? `▶ Phát tiếp (từ ${ktFmt(st.t * 1000)})` : "▶ 开始听力 · Phát audio"}</button>
+      <i class="kt-abar"><b style="width:0%"></b></i><span class="kt-atime">${st.done ? "Audio đã phát xong" : "Audio phát 1 lần, không dừng, không tua."}</span></div>`; },
+  /* đồng hồ: phần nghe = audio + 5 phút kiểm tra lại; đọc / viết = giờ của phần */
+  cbtTick(){
+    const l = this.left(); if(l <= 0) return this.submit(true);
+    const c = this.curSec(); if(c >= this.T.sections.length) return this.submit(true);
+    if(c !== this.sec){ const old = this.sec; this.sec = c; this.armed = false; this.stopAudio(); this.saveNow(); this.render(); window.scrollTo(0, 0);
+      return toast(`Hết thời gian phần ${ktSec(this.T, old)} – đã chuyển sang phần ${ktSec(this.T, c)}.`); }
+    const sec = this.T.sections[c], w = this.wins()[c], nw = this.now(), rev = (+sec.review || 5) * 60000;
+    let ph = "sec", end = w.e, label = [(sec.zh || "").replace(/^[一二三四五六]、/, ""), ktSec(this.T, c)], note = "";
+    if(this.cbtIsL(c) && sec.file){ const st = this.ans["sa_" + c] || {}, el = document.querySelector(".cbt .kt-aud audio");
+      if(st.done){ const re = (st.end || nw) + rev; end = Math.min(w.e, re); ph = "rev"; label = ["听力回顾", "Kiểm tra lại đáp án"]; note = "Hết giờ tự chuyển sang phần Đọc.";
+        if(nw >= re && re < w.e - 1000) return this.cbtEnd(true); }
+      else if(el && !el.paused){ ph = "play"; label = ["录音播放中", "Đang phát audio"]; note = `Hết audio có ${rev / 60000} phút kiểm tra lại.`;
+        const d = el.duration || 0; if(d) end = nw + (d - el.currentTime) * 1000; }
+      else { ph = "wait"; label = ["听力", "Chưa phát audio"]; note = "Bấm nút phát để bắt đầu nghe. Thời gian phần Nghe vẫn đang chạy."; } }
+    else note = c === this.T.sections.length - 1 ? "Hết giờ bài sẽ tự nộp." : "Không có thời gian kiểm tra thêm.";
+    const left = end - nw, ck = $("#cbtClock"); if(!ck) return;
+    ck.classList.toggle("play", ph === "play"); ck.classList.toggle("low", ph !== "play" && left < (ph === "rev" ? 60000 : 5 * 60000));
+    $("#cbtT").textContent = ktFmt(left); $("#cbtPh").textContent = label[0]; $("#cbtPv").textContent = "· " + label[1]; $("#cbtNote").textContent = note;
+    const bar = $("#cbtBar"); if(bar) bar.style.width = Math.min(100, (nw - w.s) / Math.max(1, w.e - w.s) * 100) + "%";
+    if(ph !== this.cph){ this.cph = ph; this.cbtPage(); }
+    if(this.dirty && !this.saveT) this.saveT = setTimeout(() => this.save(), 2500);
+  },
+  cbtEnd(){ this.cbtClose(); this.next(); },
+  /* ---------- bảng theo dõi ---------- */
+  cbtTrack(){
+    const T = this.T, si = this.sec, t = $("#cbtTrack"), qs = this.cpages.flatMap(p => p.qs.map(q => q.n));
+    let h = `<button type="button" class="cbt-mt" id="cbtMt"><span id="cbtMtT"></span><span>${this.cOpen ? "▴" : "▾"}</span></button>
+      <div class="cbt-tabs">${T.sections.map((s, i) => `<span class="han ${i === si ? "on" : i < si ? "past" : "fut"}">${esc((s.zh || "").replace(/^[一二三四五六]、/, ""))}${i > si ? "<small>🔒</small>" : ""}</span>`).join("")}</div><div class="cbt-parts">`;
+    let cur = null, exN = 0;
+    this.cpages.forEach((pg, idx) => {
+      if(pg.hz !== cur){ if(cur !== null) h += `</div>`; cur = pg.hz; exN = 0; const k = si + "_" + pg.hz, cl = this.cclosed[k];
+        h += `<button type="button" class="cbt-ph han" data-cph="${esc(k)}" aria-expanded="${!cl}"><span class="car">▼</span>${esc(pg.hz || "")}</button><div class="cbt-grid" ${cl ? "hidden" : ""}>`; }
+      if(pg.ex) h += `<button type="button" class="cbt-qb ex han" data-cgo="${idx}">例${++exN}</button>`;
+      else pg.qs.forEach(q => h += `<button type="button" class="cbt-qb" data-cgo="${idx}" data-q="${q.n}">${q.n}</button>`); });
+    h += `</div></div><div class="cbt-legend"><span><i class="c"></i>Đang xem</span><span><i class="d"></i>Đã làm</span><span><i></i>Chưa làm</span><span><i class="f"></i>Đánh dấu</span></div>`;
+    t.innerHTML = h; this.cbtPaint();
+  },
+  cbtPaint(){
+    if(!$("#cbtTrack")) return; const si = this.sec;
+    document.querySelectorAll(".cbt-qb").forEach(b => { const idx = +b.dataset.cgo, n = +b.dataset.q; b.classList.toggle("cur", idx === this.cpage);
+      if(n){ b.classList.toggle("done", this.done(n)); b.classList.toggle("flag", !!this.cflags[si + "_" + idx]); } });
+    const qs = this.cpages.flatMap(p => p.qs.map(q => q.n)), m = $("#cbtMtT"); if(m) m.textContent = `Bảng câu hỏi · ${qs.filter(n => this.done(n)).length}/${qs.length} câu đã làm`;
+  },
+  /* ---------- trang câu hỏi ---------- */
+  cbtLines(ls){ return (ls || []).map(([sp, t]) => `<div>${sp ? `<span class="cbt-sp">${esc(sp)}${sp === "★" ? "" : "："}</span>` : ""}${esc(t)}</div>`).join(""); },
+  cbtOpts(n, opts, key){ return `<div class="cbt-opts">${opts.map((o, k) => { const l = "ABCDEF"[k], z = Array.isArray(o) ? o[0] : o, on = key ? key === l : this.ans[n] === l;
+    return `<button type="button" class="cbt-opt ${on ? (key ? "key" : "on") : ""}" ${key ? "disabled" : `data-cn="${n}" data-cl="${l}"`}><span class="rd"></span><span class="l">${l}</span><span class="han">${esc(z)}${key && on ? " ✓" : ""}</span></button>`; }).join("")}</div>`; },
+  cbtLabel(pg){ return pg.p.label || (pg.qs.length > 1 ? `${pg.qs[0].n}—${pg.qs[pg.qs.length - 1].n}` : pg.qs[0].n) + "."; },
+  cbtPage(){
+    const pg = this.cpages[this.cpage], p = pg.p, P = $("#cbtPage"), isL = this.cbtIsL(this.sec), last = this.cpage === this.cpages.length - 1;
+    let h = `<div id="cbtStart"></div><p class="cbt-instr han">${esc(p.instr || p.vi || "")}</p>`;
+    if(pg.ex){ const e = p.example;
+      h += `<div class="cbt-ex"><span class="tag han">例如</span><div class="cbt-qt han">${this.cbtLines(e.lines)}</div>${e.opts ? this.cbtOpts(0, e.opts, e.ans) : ""}`;
+      (e.subs || []).forEach(sq => h += `<p class="cbt-qt han" style="margin-top:14px"><span class="cbt-sp">问：</span>${esc(sq.q)}</p>${this.cbtOpts(0, sq.opts, sq.ans)}`);
+      h += `</div><p class="cbt-hint">Đây là câu ví dụ, không cần trả lời.</p>`; }
+    else if(p.type === "pooltext") h += this.cbtFill(pg);
+    else if(p.type === "dragtext") h += this.cbtDrag(pg);
+    else if(p.type === "compose"){ const q = pg.qs[0];
+      h += `<span class="cbt-tab">${q.n}.</span><div class="cbt-wrap"><div class="cbt-pic">${q.img ? `<img src="${ktImg(q.img)}" alt="Hình câu ${q.n}">` : "<div></div>"}<div>
+        <div>Từ cho sẵn:</div><div class="cbt-word han">${esc(q.word)}</div>
+        <label for="cbtS${q.n}" style="display:block;font-size:13px;color:var(--muted);margin-bottom:6px">Nhìn hình, dùng từ trên đặt 1 câu bằng chữ Hán:</label>
+        <textarea class="cbt-sent han" id="cbtS${q.n}" data-cs="${q.n}" placeholder="在这里写句子……" spellcheck="false" autocomplete="off">${esc(this.ans[q.n] || "")}</textarea><div class="cbt-cnt" id="cbtC${q.n}"></div></div></div></div>`; }
+    else if(p.type === "essay"){ const q = pg.qs[0], min = +p.min || 80;
+      h += `<span class="cbt-tab">${q.n}.</span><div class="cbt-wrap"><div class="cbt-ebar"><span>Đã viết <b id="cbtEc">0</b> chữ</span><span class="cbt-prog" id="cbtEp"><i></i></span><span class="need">Ít nhất ${min} chữ · đầu đoạn để trống 2 ô (gõ 2 dấu cách)</span></div>
+        <div class="cbt-ew"><div class="cbt-essay" id="cbtEssay"><div id="cbtEg"></div><textarea id="cbtEta" data-en="${q.n}" aria-label="Bài viết câu ${q.n}" spellcheck="false" autocomplete="off">${esc(this.ans[q.n] || "")}</textarea></div></div></div>`; }
+    else {
+      if(isL) h += `<p class="cbt-hint">${ICON.sound}Nghe audio và chọn đáp án đúng.</p>`;
+      h += `<span class="cbt-tab">${this.cbtLabel(pg)}</span><div class="cbt-wrap">${p.lines ? `<div class="cbt-pass han ind">${p.lines.map(([, t]) => esc(t)).join("<br>")}</div>` : ""}`;
+      pg.qs.forEach(q => h += `<div class="cbt-qblk">${pg.qs.length > 1 ? `<div class="cbt-qh">${q.n}.</div>` : ""}${q.passage ? `<div class="cbt-pass han ind">${esc(q.passage)}</div>` : ""}${q.lines ? `<div class="cbt-qt han">${this.cbtLines(q.lines)}</div>` : ""}${this.cbtOpts(q.n, q.opts)}</div>`);
+      h += `</div>`; }
+    const si = this.sec, n = this.T.sections.length;
+    if(last && si < n - 1 && !(isL && this.cph !== "rev" && this.T.sections[si].file)) h += `<div class="cbt-fin"><p>Đã làm xong phần ${esc(ktSec(this.T, si))}?</p><button type="button" class="btn primary" data-cact="end"><span class="han">${isL ? "结束听力回顾" : "结束阅读"}</span></button></div>`;
+    if(last && si === n - 1) h += `<div class="cbt-fin"><p>Đã làm xong toàn bài? Kiểm tra lại rồi nộp bài.</p><button type="button" class="btn primary big" data-cact="submit"><span class="han">提交试卷</span></button></div>`;
+    P.innerHTML = h; this.cbtTop(); this.cbtFoot(); this.cbtPaint(); this.cbtStartBox();
+    if(p.type === "compose") this.cbtCount(pg.qs[0].n);
+    if(p.type === "essay") this.cbtEssay();
+  },
+  cbtStartBox(){ const b = $("#cbtStart"); if(!b) return;
+    b.innerHTML = this.cph === "wait" ? `<div class="cbt-start"><p><b>Đeo tai nghe và sẵn sàng.</b> Audio chỉ phát 1 lần, không dừng và không tua lại được.</p><button type="button" class="btn primary" data-cact="play"><span class="han">开始听力</span> · Phát audio</button></div>` : ""; },
+  cbtTop(){ const t = $("#cbtTop"); if(!t || !this.cpages) return;
+    const pg = this.cpages[this.cpage], si = this.sec, sec = this.T.sections[si], n = this.T.sections.length, real = !pg.ex, isL = this.cbtIsL(si);
+    const qs = this.cpages.flatMap(x => x.qs.map(q => q.n)), first = real ? qs.indexOf(pg.qs[0].n) + 1 : 0;
+    const endBtn = si < n - 1 && (!isL || !sec.file || this.cph === "rev") ? `<button type="button" class="btn" data-cact="end"><span class="han">${isL ? "结束听力回顾" : "结束" + esc((sec.zh || "").replace(/^[一二三四五六]、/, ""))}</span></button>` : "";
+    t.innerHTML = `<div class="where han">${esc((sec.zh || "").replace(/^[一二三四五六]、/, ""))} · ${esc(pg.hz || "")}<small>${real ? `Câu ${pg.qs.map(q => q.n).join(", ")} · ${first}/${qs.length}` : "Ví dụ"}</small></div>
+      <span class="cbt-fs">文字：${[[22, "大"], [19, "中"], [17, "小"]].map(([v, l]) => `<button type="button" data-cfs="${v}" class="han ${this.cfs === v ? "on" : ""}">${l}</button>`).join("")}</span>
+      ${real ? `<button type="button" class="cbt-mark ${this.cflags[si + "_" + this.cpage] ? "on" : ""}" data-cact="flag">! 标记</button>` : ""}${endBtn}
+      <button type="button" class="btn primary" data-cact="submit"><span class="han">提交试卷</span></button>`; },
+  cbtFoot(){ const n = this.cpages.length;
+    $("#cbtFoot").innerHTML = `<button type="button" class="btn" data-cact="prev" ${this.cpage === 0 ? "disabled" : ""}>« <span class="han">上一题</span></button><span class="pg">Trang ${this.cpage + 1}/${n}</span><button type="button" class="btn" data-cact="next" ${this.cpage === n - 1 ? "disabled" : ""}><span class="han">下一题</span> »</button>`; },
+  cbtGo(i){ this.cpage = i; this.csel = null; this.cbtPage();
+    if(innerWidth <= 900 && this.cOpen){ this.cOpen = false; this.cbtTrack(); $("#cbtTrack").classList.add("closed"); }
+    const m = $(".cbt-main"), sd = $(".cbt-side"); if(m){ const off = innerWidth <= 900 && sd ? sd.offsetHeight : 0; window.scrollTo(0, Math.max(0, m.getBoundingClientRect().top + scrollY - off - 6)); } },
+  /* điền từ */
+  cbtFill(pg){ const p = pg.p, L = "ABCDEF", used = new Set(pg.qs.map(q => this.ans[q.n]).filter(Boolean)), exk = p.example ? p.example.ans : "";
+    let h = `<span class="cbt-tab">${this.cbtLabel(pg)}</span><div class="cbt-wrap"><div class="cbt-pool han">${p.pool.map((w, k) => `<span class="${L[k] === exk || used.has(L[k]) ? "used" : ""}"><b>${L[k]}</b>${esc(w)}</span>`).join("")}</div>`;
+    if(p.example) h += `<div class="cbt-ex"><span class="tag han">例如</span><div class="cbt-qt han">${this.cbtLines(p.example.lines)}</div></div>`;
+    pg.qs.forEach(q => { const a = this.ans[q.n], word = a ? p.pool[L.indexOf(a)] : "", bl = `（<span class="cbt-blank">${word ? esc(word) : "&nbsp;"}</span>）`;
+      const ls = (q.lines || [["", q.text]]).map(([sp, t]) => `<div>${sp ? `<span class="cbt-sp">${esc(sp)}：</span>` : ""}${esc(t).replace("{}", bl)}</div>`).join("");
+      h += `<div class="cbt-fill"><div class="cbt-qt han" style="display:flex;gap:4px"><span class="n">${q.n}.</span><div>${ls}</div></div>
+        <div class="cbt-lets">${p.pool.map((w, k) => { const l = L[k]; return `<button type="button" class="cbt-let ${a === l ? "on" : used.has(l) ? "taken" : ""}" ${l === exk ? "disabled" : ""} data-fn="${q.n}" data-fl="${l}" title="${esc(w)}">${l}</button>`; }).join("")}</div></div>`; });
+    return h + `</div>`; },
+  /* kéo thả */
+  cbtDrag(pg){ const p = pg.p, L = "ABCDEF", used = {}; pg.qs.forEach(q => { if(this.ans[q.n]) used[this.ans[q.n]] = q.n; });
+    const chip = (l, from) => `<span class="cbt-chip" data-dl="${l}" data-from="${from}"><b>${l}</b>${esc(p.opts[L.indexOf(l)])}</span>`;
+    const txt = esc(p.text).replace(/\{(\d+)\}/g, (m, n) => { const a = this.ans[n];
+      return `<span class="cbt-slot han ${a ? "filled" : ""} ${this.csel && !a ? "ready" : ""}" data-slot="${n}" tabindex="0" role="button" aria-label="Ô trống câu ${n}"><span class="sn">(${n})</span>${a ? chip(a, n) + `<button type="button" class="x" data-dclear="${n}" aria-label="Bỏ đáp án câu ${n}">×</button>` : ""}</span>`; });
+    return `<span class="cbt-tab">${this.cbtLabel(pg)}</span><div class="cbt-wrap"><div class="cbt-dd han">${txt}</div>
+      <p class="cbt-trayh">Kéo thả câu vào ô trống (hoặc bấm chọn câu rồi bấm vào ô trống):</p>
+      <div class="cbt-tray han">${p.opts.map((o, k) => { const l = L[k]; return `<button type="button" class="cbt-chip ${used[l] ? "used" : ""} ${this.csel === l ? "sel" : ""}" data-dl="${l}" data-from=""><b>${l}</b>${esc(o)}${used[l] ? ` <small style="font-family:var(--f-body);font-size:12px">→ (${used[l]})</small>` : ""}</button>`; }).join("")}</div></div>`; },
+  cbtPlace(l, n, from){ const pg = this.cpages[this.cpage]; n = +n; from = +from || 0; const prev = this.ans[n];
+    pg.qs.forEach(q => { if(this.ans[q.n] === l) delete this.ans[q.n]; });
+    this.ans[n] = l; if(from && from !== n && prev) this.ans[from] = prev;
+    this.csel = null; this.persist(); this.cbtPage(); },
+  cbtCount(n){ const c = $("#cbtC" + n); if(c) c.innerHTML = `Số chữ: <b>${String(this.ans[n] || "").replace(/\s/g, "").length}</b>`; },
+  /* đoạn văn ô vuông */
+  cbtLayout(t){ const C = 20, cells = [], map = []; let pos = 0;
+    for(let i = 0; i < t.length; i++){ const ch = t[i];
+      if(ch === "\n"){ map[i] = pos; pos = (pos % C === 0 && i > 0 && t[i - 1] !== "\n") ? pos : (Math.floor(pos / C) + 1) * C; continue; }
+      map[i] = pos; cells[pos] = (ch === " " || ch === "　") ? "" : ch; pos++; }
+    map[t.length] = pos; return { cells, map, end: pos }; },
+  cbtEssay(){ const ta = $("#cbtEta"), g = $("#cbtEg"); if(!ta || !g) return;
+    const t = ta.value, Lo = this.cbtLayout(t), rows = Math.max(10, Math.ceil((Lo.end + 1) / 20)), foc = document.activeElement === ta, cur = Lo.map[Math.min(ta.selectionStart, t.length)];
+    let h = ""; for(let r = 0; r < rows; r++){ h += `<div class="cbt-erow">`;
+      for(let c = 0; c < 20; c++){ const i = r * 20 + c; h += `<div class="cbt-cell han ${foc && i === cur ? "caret" : ""}" data-cell="${i}">${esc(Lo.cells[i] || "")}</div>`; }
+      if(((r + 1) * 20) % 100 === 0) h += `<span class="mk">${(r + 1) * 20}</span>`; h += `</div>`; }
+    g.innerHTML = h; const n = t.replace(/\s/g, "").length, min = +(this.cpages[this.cpage].p.min) || 80;
+    $("#cbtEc").textContent = n; const pr = $("#cbtEp"); pr.classList.toggle("ok", n >= min); pr.firstElementChild.style.width = Math.min(100, n / min * 100) + "%";
+    $("#cbtEssay").classList.toggle("focus", foc); },
+  /* ---------- hộp xác nhận ---------- */
+  cbtModal(h){ $("#cbtDlg").innerHTML = h; $("#cbtModal").hidden = false; },
+  cbtClose(){ const m = $("#cbtModal"); if(m) m.hidden = true; },
+  cbtAskEnd(){ const si = this.sec, sec = this.T.sections[si], isL = this.cbtIsL(si), nx = this.T.sections[si + 1] || {};
+    const left = this.cpages.flatMap(p => p.qs.map(q => q.n)).filter(n => !this.done(n)).length;
+    this.cbtModal(`<h3><span class="han">${isL ? "结束听力回顾" : "结束" + esc((sec.zh || "").replace(/^[一二三四五六]、/, ""))}</span> · Kết thúc phần ${esc(ktSec(this.T, si))}?</h3>
+      <p>${left ? `Phần này bạn còn <b>${left} câu</b> chưa làm. ` : ""}Sau khi sang phần <span class="han">${esc((nx.zh || "").replace(/^[一二三四五六]、/, ""))}</span> bạn sẽ <b>không quay lại</b> phần ${esc(ktSec(this.T, si))} được nữa.</p>
+      <div class="acts"><button type="button" class="btn" data-cact="close"><span class="han">取消</span> · Quay lại</button><button type="button" class="btn primary" data-cact="doend"><span class="han">确认结束</span></button></div>`); },
+  cbtAskSubmit(){ const si = this.sec, T = this.T;
+    const rows = T.sections.map((s, i) => { const q = ktQs(T).filter(x => x.si === i).map(x => x.q.n), d = q.filter(n => this.done(n)).length;
+      return `<tr><td class="han">${esc((s.zh || "").replace(/^[一二三四五六]、/, ""))}</td><td>${i < si ? "Đã kết thúc" : i > si ? "Chưa làm tới" : "Đang làm"}</td><td class="${d < q.length && i <= si ? "miss" : ""}">${d}/${q.length} câu</td></tr>`; }).join("");
+    const fl = Object.keys(this.cflags).filter(k => this.cflags[k] && k.startsWith(si + "_")).length;
+    this.cbtModal(`<h3><span class="han">提交试卷</span> · Nộp bài?</h3><p>Sau khi bấm <b class="han">提交</b>, bài làm được gửi cho giáo viên và không sửa được nữa.${si < T.sections.length - 1 ? " Các phần chưa làm tới sẽ bị tính 0 điểm." : ""}${fl ? ` Bạn còn ${fl} trang đang đánh dấu.` : ""}</p>
+      <table>${rows}</table><div class="acts"><button type="button" class="btn" data-cact="close"><span class="han">返回检查</span> · Kiểm tra lại</button><button type="button" class="btn cbt-danger" data-cact="dosubmit"><span class="han">提交</span> · Nộp bài</button></div>`); },
+  /* ---------- sự kiện ---------- */
+  cbtBind(){
+    const R = $("#ktBody .cbt");
+    R.addEventListener("click", e => { const t = e.target;
+      const g = t.closest("[data-cgo]"); if(g) return this.cbtGo(+g.dataset.cgo);
+      const ph = t.closest("[data-cph]"); if(ph){ const k = ph.dataset.cph; this.cclosed[k] = !this.cclosed[k]; return this.cbtTrack(); }
+      if(t.closest("#cbtMt")){ this.cOpen = !this.cOpen; this.cbtTrack(); $("#cbtTrack").classList.toggle("closed", !this.cOpen); return; }
+      const op = t.closest("[data-cn]"); if(op){ this.ans[op.dataset.cn] = op.dataset.cl;
+        op.parentElement.querySelectorAll(".cbt-opt").forEach(b => b.classList.toggle("on", b === op)); return this.persist(); }
+      const fl = t.closest("[data-fl]"); if(fl){ const n = fl.dataset.fn; if(this.ans[n] === fl.dataset.fl) delete this.ans[n]; else this.ans[n] = fl.dataset.fl; this.persist(); return this.cbtPage(); }
+      const dc = t.closest("[data-dclear]"); if(dc){ delete this.ans[dc.dataset.dclear]; this.persist(); return this.cbtPage(); }
+      const ch = t.closest(".cbt-chip"); if(ch){ if(ch.dataset.dragged){ delete ch.dataset.dragged; return; } const l = ch.dataset.dl; this.csel = this.csel === l ? null : l; return this.cbtPage(); }
+      const sl = t.closest(".cbt-slot"); if(sl && this.csel){ const pg = this.cpages[this.cpage], from = (pg.qs.find(q => this.ans[q.n] === this.csel) || {}).n; return this.cbtPlace(this.csel, sl.dataset.slot, from); }
+      const es = t.closest("#cbtEssay"); if(es){ const ta = $("#cbtEta"); ta.focus(); const c = t.closest("[data-cell]");
+        if(c){ const ci = +c.dataset.cell, Lo = this.cbtLayout(ta.value); let k = ta.value.length; if(ci < Lo.end){ k = 0; for(let i = 0; i <= ta.value.length; i++) if(Lo.map[i] <= ci) k = i; } ta.setSelectionRange(k, k); }
+        return this.cbtEssay(); }
+      const fs = t.closest("[data-cfs]"); if(fs){ this.cfs = +fs.dataset.cfs; R.style.setProperty("--cq", this.cfs + "px"); return this.cbtTop(); }
+      const a = t.closest("[data-cact]"); if(!a) return; const act = a.dataset.cact;
+      if(act === "prev" && this.cpage > 0) this.cbtGo(this.cpage - 1);
+      if(act === "next" && this.cpage < this.cpages.length - 1) this.cbtGo(this.cpage + 1);
+      if(act === "flag"){ const k = this.sec + "_" + this.cpage; this.cflags[k] = !this.cflags[k]; this.cbtTop(); this.cbtPaint(); }
+      if(act === "play"){ const b = R.querySelector(".kt-aplay"); if(b) b.click(); setTimeout(() => this.cbtTick(), 400); }
+      if(act === "end") this.cbtAskEnd();
+      if(act === "submit") this.cbtAskSubmit();
+      if(act === "close") this.cbtClose();
+      if(act === "doend") this.cbtEnd(false);
+      if(act === "dosubmit"){ this.cbtClose(); this.submit(false); }
+    });
+    R.addEventListener("input", e => { const t = e.target;
+      if(t.dataset.cs){ this.ans[t.dataset.cs] = t.value; this.persist(); this.cbtCount(t.dataset.cs); }
+      if(t.id === "cbtEta"){ this.ans[t.dataset.en] = t.value; this.persist(); this.cbtEssay(); } });
+    R.addEventListener("keydown", e => { const sl = e.target.closest && e.target.closest(".cbt-slot"); if(sl && (e.key === "Enter" || e.key === " ") && this.csel){ e.preventDefault(); sl.click(); } });
+    R.addEventListener("focusout", e => { if(e.target.id === "cbtEta") setTimeout(() => this.cbtEssay(), 0); });
+    if(!KT._cbtDoc){ KT._cbtDoc = true; let d = null;
+      document.addEventListener("selectionchange", () => { const a = document.activeElement; if(a && a.id === "cbtEta") KT.cbtEssay(); });
+      document.addEventListener("pointerdown", e => { const c = e.target.closest && e.target.closest(".cbt .cbt-chip"); if(!c) return; d = { l: c.dataset.dl, from: c.dataset.from, x: e.clientX, y: e.clientY, el: c, moved: false }; });
+      document.addEventListener("pointermove", e => { if(!d) return; if(!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return;
+        if(!d.moved){ d.moved = true; const g = document.createElement("div"); g.className = "cbt-chip cbt-ghost han"; g.innerHTML = d.el.innerHTML; document.body.appendChild(g); d.g = g; }
+        e.preventDefault(); d.g.style.left = e.clientX + "px"; d.g.style.top = e.clientY + "px";
+        document.querySelectorAll(".cbt-slot.hot").forEach(s => s.classList.remove("hot"));
+        const t = document.elementFromPoint(e.clientX, e.clientY), s = t && t.closest(".cbt-slot"); if(s) s.classList.add("hot"); }, { passive: false });
+      document.addEventListener("pointerup", e => { if(!d) return; const x = d; d = null; if(!x.moved) return;
+        x.g.remove(); x.el.dataset.dragged = "1"; setTimeout(() => { delete x.el.dataset.dragged; }, 60);
+        const t = document.elementFromPoint(e.clientX, e.clientY), s = t && t.closest(".cbt-slot");
+        if(s) KT.cbtPlace(x.l, s.dataset.slot, x.from);
+        else if(x.from){ delete KT.ans[x.from]; KT.csel = null; KT.persist(); KT.cbtPage(); }
+        else document.querySelectorAll(".cbt-slot.hot").forEach(z => z.classList.remove("hot")); });
+      document.addEventListener("pointercancel", () => { if(d && d.g) d.g.remove(); d = null; }); }
+  }
+};
+Object.assign(KT, KT_CBT);
+
 /* bảng kết quả (dùng chung cho học viên khi đã công bố và cho giáo viên khi chấm) */
 /* hiển thị đáp án dạng “A. 超市” */
 function ktOptText(p, q, v){
@@ -15952,6 +16342,7 @@ function ktOptText(p, q, v){
   const k = "ABCDEF".indexOf(String(v).trim().toUpperCase());
   if(p.type === "choice" && k >= 0 && q.opts){ const o = q.opts[k]; return v + ". " + (Array.isArray(o) ? o[0] : o); }
   if(p.type === "pooltext" && k >= 0 && p.pool){ const o = p.pool[k]; return v + ". " + (Array.isArray(o) ? o[0] : o); }
+  if(p.type === "dragtext" && k >= 0 && p.opts) return v + ". " + p.opts[k];
   return String(v);
 }
 function ktReport(T, ans, auto, manual, teacher){
@@ -15960,8 +16351,8 @@ function ktReport(T, ans, auto, manual, teacher){
   const rows = all.map(({ q, p, si }) => { const pts = +p.pts || 1, m = manual[q.n], a = auto[q.n], sc = m != null && m !== "" ? +m : a == null ? null : +a;
     tot += sc || 0; max += pts; secSum[si][0] += sc || 0; secSum[si][1] += pts;
     const key = p.type === "order" ? q.ans : p.type === "translate" ? (q.ans || [])[0] : p.type === "compose" ? q.sample : ktOptText(p, q, q.ans);
-    const yours = ["choice", "pooltext"].includes(p.type) ? ktOptText(p, q, ans[q.n]) : (ans[q.n] || "");
-    const open = p.type === "compose" || p.type === "translate" || p.type === "hanzi";
+    const yours = ["choice", "pooltext", "dragtext"].includes(p.type) ? ktOptText(p, q, ans[q.n]) : (ans[q.n] || "");
+    const open = p.type === "compose" || p.type === "translate" || p.type === "hanzi" || p.type === "essay";
     return `<tr class="${sc == null ? "pend" : sc >= pts ? "ok" : sc > 0 ? "mid" : "no"}"><td>${q.n}</td><td>${ktSec(T, si)}</td>
       <td class="han">${esc(ktQText(q, p))}${open ? "<br>" : ""}<b>${esc(yours || "—")}</b>${!teacher && notes[q.n] ? `<div class="kt-ntv">💬 ${esc(notes[q.n])}</div>` : ""}</td><td class="han">${esc(key || "")}</td>
       <td>${teacher ? `<input class="inp kt-sc" type="number" step="any" min="0" max="${pts}" data-n="${q.n}" value="${m != null && m !== "" ? m : a == null ? "" : a}" placeholder="?">` : (sc == null ? "Chờ chấm" : ktPts(sc))} / ${ktPts(pts)}</td>
@@ -15977,15 +16368,15 @@ function ktPrint(T, ans, auto, manual, info){
   ans = ans || {}; auto = auto || {}; manual = manual || {}; info = info || {};
   const notes = manual._notes || {}, overall = info.note != null ? info.note : (manual._overall || "");
   const e = x => esc(x == null ? "" : String(x)), r1 = x => Math.round(x * 10) / 10, secSum = T.sections.map(() => [0, 0]); let tot = 0, max = 0;
-  const qtext = (q, p) => p.type === "hanzi" ? ktQText(q, p) : q.text || (q.lines ? q.lines.map(([w, t]) => (w ? w + (w === "★" ? " " : "：") : "") + t).join("　") : "") ||
-    ktQText(q, p);
+  const qtext = (q, p) => String(["hanzi", "essay", "dragtext", "pooltext"].includes(p.type) && ktQText(q, p) ? ktQText(q, p) : q.text || (q.lines ? q.lines.map(([w, t]) => (w ? w + (w === "★" ? " " : "：") : "") + t).join("　") : "") ||
+    ktQText(q, p)).replace("{}", "（　　）");
   const secHtml = T.sections.map((sec, si) => {
     let sSum = 0, sMax = 0;
     const rows = sec.parts.map(p => p.qs.map(q => {
       const pts = +p.pts || 1, m = manual[q.n], a = auto[q.n], sc = m != null && m !== "" ? +m : a == null ? null : +a;
       sSum += sc || 0; sMax += pts;
       const key = p.type === "translate" ? (q.ans || [])[0] : p.type === "compose" ? q.sample : ktOptText(p, q, q.ans);
-      const raw = ans[q.n] || "", yours = ["choice", "pooltext"].includes(p.type) ? ktOptText(p, q, raw) : raw;
+      const raw = ans[q.n] || "", yours = ["choice", "pooltext", "dragtext"].includes(p.type) ? ktOptText(p, q, raw) : raw;
       const full = sc != null && sc >= pts, zero = sc != null && sc <= 0, open = p.type === "translate" || p.type === "compose";
       const mark = sc == null ? `<i class="pe">?</i>` : full ? `<i class="ok">✓</i>` : zero ? `<i class="no">✗</i>` : `<i class="mid">◐</i>`;
       const qt = qtext(q, p);
@@ -16150,14 +16541,16 @@ const KTA = {
         if(sec.audio) h += `<label>File nghe cho cả phần (tuỳ chọn – để trống thì trang tự đọc lời đoạn nghe, mỗi câu nghe 2 lần)${inp(P + ".audio", p.audio || "")}</label>`;
         if(p.type === "poolpics") h += `<div class="ke-pool">${p.pool.map((s, k) => `<div><b>${L6[k]}</b>${img(P + ".pool." + k, s)}</div>`).join("")}</div>`;
         if(p.type === "pooltext") h += `<div class="ke-pool">${p.pool.map((s, k) => `<label><b>${L6[k]}</b>${inp(P + ".pool." + k, s, "han")}</label>`).join("")}</div>`;
+        if(p.type === "dragtext") h += `<label>Đoạn văn (ô trống viết dạng {58})${inp(P + ".text", p.text, "han")}</label><div class="ke-pool">${p.opts.map((s, k) => `<label><b>${L6[k]}</b>${inp(P + ".opts." + k, s, "han")}</label>`).join("")}</div>`;
         p.qs.forEach((q, qi) => { const Q = `${P}.qs.${qi}`;
           h += `<div class="ke-q"><b class="ke-n">${q.n}</b><div class="ke-f">`;
           if(q.script != null) h += `<label>Lời đoạn nghe${inp(Q + ".script", q.script, "han")}</label>`;
           if(q.text != null && p.type !== "hanzi") h += `<label>Câu${inp(Q + ".text", q.text, "han")}</label>`;
           if(q.lines) h += `<label>Các dòng (mỗi dòng một câu, dạng “男：…”, “★：…”)<textarea class="inp han" rows="2" data-lines="${Q}.lines">${esc(linesTxt(q.lines))}</textarea></label>`;
           if(q.imgs) h += `<div class="ke-pool">${q.imgs.map((s, k) => `<div><b>${"ABC"[k]}</b>${img(Q + ".imgs." + k, s)}</div>`).join("")}</div>`;
-          if(q.opts) h += `<div class="ke-opts">${q.opts.map((o, k) => `<label><b>${"ABC"[k]}</b>${inp(Q + ".opts." + k, o, "han")}</label>`).join("")}</div>`;
-          if(["pics3", "choice", "poolpics", "pooltext"].includes(p.type)) h += `<label class="ke-inl">Đáp án ${ansSel(Q + ".ans", q.ans, p.pool ? p.pool.length : 3)}</label>`;
+          if(q.passage != null) h += `<label>Đoạn văn${inp(Q + ".passage", q.passage, "han")}</label>`;
+          if(q.opts) h += `<div class="ke-opts">${q.opts.map((o, k) => `<label><b>${"ABCDEF"[k]}</b>${inp(Q + ".opts." + k, o, "han")}</label>`).join("")}</div>`;
+          if(["pics3", "choice", "poolpics", "pooltext", "dragtext"].includes(p.type)) h += `<label class="ke-inl">Đáp án ${ansSel(Q + ".ans", q.ans, p.pool ? p.pool.length : p.opts ? p.opts.length : q.opts ? q.opts.length : 3)}</label>`;
           if(p.type === "order") h += `<label>Các thẻ từ (cách nhau bằng dấu /)<input class="inp han" data-tiles="${Q}" value="${esc(q.tiles.join(" / "))}"></label><label>Đáp án${inp(Q + ".ans", q.ans, "han")}</label><label>Đáp án khác cũng đúng (mỗi dòng một câu)<textarea class="inp han" rows="1" data-arr="${Q}.alt">${esc((q.alt || []).join("\n"))}</textarea></label>`;
           if(p.type === "hanzi") h += `<label>Câu (dùng {} cho ô điền)${inp(Q + ".text", q.text, "han")}</label><label>Pinyin trên ô${inp(Q + ".py", q.py)}</label><label>Đáp án (chữ Hán)${inp(Q + ".ans", q.ans, "han sm")}</label>`;
           if(p.type === "compose" && "img" in q) h += `<div class="ke-pool"><div>${img(Q + ".img", q.img)}</div></div>`;

@@ -320,7 +320,7 @@ function gradeTest_(T, ans) {
   eachQ_(T, (q, p) => { const pts = Number(p.pts) || 1, a = ans[q.n]; max += pts;
     if (p.type === 'order') auto[q.n] = a && [q.ans].concat(q.alt || []).some(x => normZh_(x) === normZh_(a)) ? pts : 0;
     else if (p.type === 'translate') auto[q.n] = a && (q.ans || []).some(x => normZh_(x) === normZh_(a)) ? pts : null;
-    else if (p.type === 'compose') auto[q.n] = null;
+    else if (p.type === 'compose' || p.type === 'essay') auto[q.n] = null;
     else if (p.type === 'hanzi') auto[q.n] = a && normZh_(a) === normZh_(q.ans) ? pts : 0;
     else auto[q.n] = a === q.ans ? pts : 0; });
   return { auto: auto, max: Math.round(max * 100) / 100 };
