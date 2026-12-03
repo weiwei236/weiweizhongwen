@@ -762,6 +762,16 @@ body.has-mini{--stick:56px}
 .cbt-start p{margin:0;flex:1 1 240px}
 .cbt-pool{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:var(--cq);background:#FFFDF7;border:1px dashed #C9DCCF;border-radius:12px;padding:10px 16px;margin-bottom:14px}
 .cbt-pool b{font-family:var(--f-body);color:var(--accent);margin-right:4px}
+.cbt-pool.col{flex-direction:column;gap:6px}
+.cbt-pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cbt-pic1{position:relative;border:2px solid var(--line);background:#fff;border-radius:12px;padding:26px 8px 8px;cursor:pointer;display:grid;place-items:center;min-width:0}
+.cbt-pic1 img{max-width:100%;max-height:170px;object-fit:contain}
+.cbt-pic1 b{position:absolute;top:6px;left:10px;font-size:15px;color:var(--muted)}
+.cbt-pic1:hover{border-color:var(--accent)}
+.cbt-pic1.on{border-color:var(--accent);background:var(--leaf-soft);box-shadow:0 0 0 2px var(--accent)}
+.cbt-pic1.on b{color:var(--accent)}
+.cbt-pic1[disabled]{cursor:default;opacity:.55}.cbt-pic1.on[disabled]{opacity:1}
+.cbt-pic1 .ok{position:absolute;top:4px;right:10px;color:var(--accent);font-weight:700}
 .cbt-pool span.used{color:#A4B5AA;text-decoration:line-through}
 .cbt-fill{padding:12px 0;border-bottom:1px dashed var(--line)}.cbt-fill:last-child{border-bottom:0}
 .cbt-fill .n{font-family:var(--f-body);font-weight:700;color:var(--muted);margin-right:6px;font-size:16px}
@@ -788,7 +798,7 @@ body.has-mini{--stick:56px}
 .cbt-slot .cbt-chip{display:inline-flex;padding:2px 8px;border-width:0;background:transparent;font-size:inherit}
 .cbt-ghost{position:fixed;z-index:9999;pointer-events:none;box-shadow:0 10px 24px rgba(23,51,42,.25);transform:translate(-50%,-60%) rotate(-1.5deg);background:var(--surface)}
 .cbt-pic{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:22px;align-items:start}
-.cbt-pic img{width:100%;border-radius:12px;border:1px solid var(--line);display:block}
+.cbt-pic img{width:100%;max-height:320px;object-fit:contain;background:#fff;border-radius:12px;border:1px solid var(--line);display:block}
 .cbt-word{display:inline-block;font-size:26px;font-weight:700;color:var(--accent);background:var(--leaf-soft);border-radius:10px;padding:4px 16px;margin:4px 0 14px}
 .cbt-sent{width:100%;min-height:96px;resize:vertical;border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-size:22px;line-height:1.6;color:var(--ink);background:var(--surface)}
 .cbt-sent:focus{outline:none;border-color:var(--accent)}
@@ -833,7 +843,7 @@ body.has-mini{--stick:56px}
   .cbt-track.closed .cbt-tabs,.cbt-track.closed .cbt-parts,.cbt-track.closed .cbt-legend{display:none}
   .cbt-grid{grid-template-columns:repeat(6,1fr)}
   .cbt-main{min-height:0}.cbt-top{position:static}
-  .cbt-opts{grid-template-columns:1fr}.cbt-pic{grid-template-columns:1fr}
+  .cbt-opts{grid-template-columns:1fr}.cbt-pic{grid-template-columns:1fr}.cbt-pics{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cbt-essay{min-width:0;padding:6px}.cbt-erow{margin-bottom:8px}.cbt-cell{font-size:clamp(10px,3.3vw,22px)}
 }
 .kt-hz{display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom;margin:0 4px;line-height:1.1}
@@ -16106,7 +16116,7 @@ const KT_CBT = {
     const sec = this.T.sections[si], out = []; let hz = "";
     (sec.parts || []).forEach((p, pi) => { if(p.zh) hz = p.zh; const b = { p, pi, hz };
       const whole = p.type === "pooltext" || p.type === "dragtext" || !!p.lines;
-      if(p.example && !whole) out.push(Object.assign({ ex: true, qs: [] }, b));
+      if(p.example && !whole) out.push(Object.assign({ ex: true, qs: [] }, b));   /* ví dụ là trang riêng (例) */
       if(whole) out.push(Object.assign({ qs: p.qs }, b));
       else if(p.groups) p.groups.forEach(g => out.push(Object.assign({ qs: p.qs.filter(q => g.includes(q.n)) }, b)));
       else p.qs.forEach(q => out.push(Object.assign({ qs: [q] }, b))); });
@@ -16184,16 +16194,27 @@ const KT_CBT = {
   cbtLines(ls){ return (ls || []).map(([sp, t]) => `<div>${sp ? `<span class="cbt-sp">${esc(sp)}${sp === "★" ? "" : "："}</span>` : ""}${esc(t)}</div>`).join(""); },
   cbtOpts(n, opts, key){ return `<div class="cbt-opts">${opts.map((o, k) => { const l = "ABCDEF"[k], z = Array.isArray(o) ? o[0] : o, on = key ? key === l : this.ans[n] === l;
     return `<button type="button" class="cbt-opt ${on ? (key ? "key" : "on") : ""}" ${key ? "disabled" : `data-cn="${n}" data-cl="${l}"`}><span class="rd"></span><span class="l">${l}</span><span class="han">${esc(z)}${key && on ? " ✓" : ""}</span></button>`; }).join("")}</div>`; },
+  /* chọn hình A–F: bấm vào hình */
+  cbtPics(p, n, key){ const exk = p.example ? p.example.ans : "";
+    return `<div class="cbt-pics">${p.pool.map((src, k) => { const l = "ABCDEF"[k], on = key ? key === l : this.ans[n] === l, dis = key ? true : l === exk;
+      return `<button type="button" class="cbt-pic1 ${on ? "on" : ""}" ${dis ? "disabled" : `data-cn="${n}" data-cl="${l}"`}><b>${l}</b><img src="${ktImg(src)}" alt="Hình ${l}">${key && on ? '<span class="ok">✓</span>' : ""}</button>`; }).join("")}</div>`; },
   cbtLabel(pg){ return pg.p.label || (pg.qs.length > 1 ? `${pg.qs[0].n}—${pg.qs[pg.qs.length - 1].n}` : pg.qs[0].n) + "."; },
   cbtPage(){
     const pg = this.cpages[this.cpage], p = pg.p, P = $("#cbtPage"), isL = this.cbtIsL(this.sec), last = this.cpage === this.cpages.length - 1;
     let h = `<div id="cbtStart"></div><p class="cbt-instr han">${esc(p.instr || p.vi || "")}</p>`;
     if(pg.ex){ const e = p.example;
-      h += `<div class="cbt-ex"><span class="tag han">例如</span><div class="cbt-qt han">${this.cbtLines(e.lines)}</div>${e.opts ? this.cbtOpts(0, e.opts, e.ans) : ""}`;
+      h += `<div class="cbt-ex"><span class="tag han">例如</span>${p.type === "poolpics" ? this.cbtPics(p, 0, e.ans) : ""}${e.lines ? `<div class="cbt-qt han">${this.cbtLines(e.lines)}</div>` : ""}${e.opts ? this.cbtOpts(0, e.opts, e.ans) : ""}`;
+      if(p.type === "hanzi") h += `<div class="cbt-qt han">${ktHanzi(e, null, e.ans)}</div>`;
+      if(p.type === "compose") h += `<div class="cbt-pic">${e.img ? `<img src="${ktImg(e.img)}" alt="">` : "<div></div>"}<div><div>Từ cho sẵn:</div><div class="cbt-word han">${esc(e.word || "")}</div><div class="cbt-qt han" style="border-bottom:2px solid var(--accent);display:inline-block">${esc(e.ans || "")}</div></div></div>`;
       (e.subs || []).forEach(sq => h += `<p class="cbt-qt han" style="margin-top:14px"><span class="cbt-sp">问：</span>${esc(sq.q)}</p>${this.cbtOpts(0, sq.opts, sq.ans)}`);
       h += `</div><p class="cbt-hint">Đây là câu ví dụ, không cần trả lời.</p>`; }
     else if(p.type === "pooltext") h += this.cbtFill(pg);
     else if(p.type === "dragtext") h += this.cbtDrag(pg);
+    else if(p.type === "hanzi"){ const q = pg.qs[0];
+      h += `<span class="cbt-tab">${q.n}.</span><div class="cbt-wrap"><div class="cbt-qt han" style="font-size:calc(var(--cq) + 3px)">${ktHanzi(q, q.n, this.ans[q.n] || "")}</div></div>`; }
+    else if(p.type === "poolpics"){ const q = pg.qs[0];
+      if(isL) h += `<p class="cbt-hint">${ICON.sound}Nghe audio và chọn hình phù hợp.</p>`;
+      h += `<span class="cbt-tab">${q.n}.</span><div class="cbt-wrap">${this.cbtPics(p, q.n)}</div>`; }
     else if(p.type === "compose"){ const q = pg.qs[0];
       h += `<span class="cbt-tab">${q.n}.</span><div class="cbt-wrap"><div class="cbt-pic">${q.img ? `<img src="${ktImg(q.img)}" alt="Hình câu ${q.n}">` : "<div></div>"}<div>
         <div>Từ cho sẵn:</div><div class="cbt-word han">${esc(q.word)}</div>
@@ -16205,14 +16226,14 @@ const KT_CBT = {
     else {
       if(isL) h += `<p class="cbt-hint">${ICON.sound}Nghe audio và chọn đáp án đúng.</p>`;
       h += `<span class="cbt-tab">${this.cbtLabel(pg)}</span><div class="cbt-wrap">${p.lines ? `<div class="cbt-pass han ind">${p.lines.map(([, t]) => esc(t)).join("<br>")}</div>` : ""}`;
-      pg.qs.forEach(q => h += `<div class="cbt-qblk">${pg.qs.length > 1 ? `<div class="cbt-qh">${q.n}.</div>` : ""}${q.passage ? `<div class="cbt-pass han ind">${esc(q.passage)}</div>` : ""}${q.lines ? `<div class="cbt-qt han">${this.cbtLines(q.lines)}</div>` : ""}${this.cbtOpts(q.n, q.opts)}</div>`);
+      pg.qs.forEach(q => h += `<div class="cbt-qblk">${pg.qs.length > 1 ? `<div class="cbt-qh">${q.n}.</div>` : ""}${q.passage ? `<div class="cbt-pass han ind">${esc(q.passage)}</div>` : ""}${q.lines ? (q.lines.length > 1 && !q.lines[0][0] && !isL ? `<div class="cbt-pass han ind">${esc(q.lines[0][1])}</div><div class="cbt-qt han">${this.cbtLines(q.lines.slice(1))}</div>` : `<div class="cbt-qt han">${this.cbtLines(q.lines)}</div>`) : ""}${this.cbtOpts(q.n, q.opts)}</div>`);
       h += `</div>`; }
     const si = this.sec, n = this.T.sections.length;
     if(last && si < n - 1 && !(isL && this.cph !== "rev" && this.T.sections[si].file)) h += `<div class="cbt-fin"><p>Đã làm xong phần ${esc(ktSec(this.T, si))}?</p><button type="button" class="btn primary" data-cact="end"><span class="han">${isL ? "结束听力回顾" : "结束阅读"}</span></button></div>`;
     if(last && si === n - 1) h += `<div class="cbt-fin"><p>Đã làm xong toàn bài? Kiểm tra lại rồi nộp bài.</p><button type="button" class="btn primary big" data-cact="submit"><span class="han">提交试卷</span></button></div>`;
     P.innerHTML = h; this.cbtTop(); this.cbtFoot(); this.cbtPaint(); this.cbtStartBox();
-    if(p.type === "compose") this.cbtCount(pg.qs[0].n);
-    if(p.type === "essay") this.cbtEssay();
+    if(p.type === "compose" && !pg.ex) this.cbtCount(pg.qs[0].n);
+    if(p.type === "essay" && !pg.ex) this.cbtEssay();
   },
   cbtStartBox(){ const b = $("#cbtStart"); if(!b) return;
     b.innerHTML = this.cph === "wait" ? `<div class="cbt-start"><p><b>Đeo tai nghe và sẵn sàng.</b> Audio chỉ phát 1 lần, không dừng và không tua lại được.</p><button type="button" class="btn primary" data-cact="play"><span class="han">开始听力</span> · Phát audio</button></div>` : ""; },
@@ -16231,10 +16252,10 @@ const KT_CBT = {
     const m = $(".cbt-main"), sd = $(".cbt-side"); if(m){ const off = innerWidth <= 900 && sd ? sd.offsetHeight : 0; window.scrollTo(0, Math.max(0, m.getBoundingClientRect().top + scrollY - off - 6)); } },
   /* điền từ */
   cbtFill(pg){ const p = pg.p, L = "ABCDEF", used = new Set(pg.qs.map(q => this.ans[q.n]).filter(Boolean)), exk = p.example ? p.example.ans : "";
-    let h = `<span class="cbt-tab">${this.cbtLabel(pg)}</span><div class="cbt-wrap"><div class="cbt-pool han">${p.pool.map((w, k) => `<span class="${L[k] === exk || used.has(L[k]) ? "used" : ""}"><b>${L[k]}</b>${esc(w)}</span>`).join("")}</div>`;
-    if(p.example) h += `<div class="cbt-ex"><span class="tag han">例如</span><div class="cbt-qt han">${this.cbtLines(p.example.lines)}</div></div>`;
+    let h = `<span class="cbt-tab">${this.cbtLabel(pg)}</span><div class="cbt-wrap"><div class="cbt-pool han ${p.inline ? "" : "col"}">${p.pool.map((w, k) => `<span class="${L[k] === exk || used.has(L[k]) ? "used" : ""}"><b>${L[k]}</b>${esc(w)}</span>`).join("")}</div>`;
+    if(p.example) h += `<div class="cbt-ex"><span class="tag han">例如</span><div class="cbt-qt han">${this.cbtLines(p.example.lines)}${p.inline ? "" : ` <span class="cbt-blank">${esc(p.example.ans)}</span>`}</div></div>`;
     pg.qs.forEach(q => { const a = this.ans[q.n], word = a ? p.pool[L.indexOf(a)] : "", bl = `（<span class="cbt-blank">${word ? esc(word) : "&nbsp;"}</span>）`;
-      const ls = (q.lines || [["", q.text]]).map(([sp, t]) => `<div>${sp ? `<span class="cbt-sp">${esc(sp)}：</span>` : ""}${esc(t).replace("{}", bl)}</div>`).join("");
+      const ls = (q.lines || [["", q.text]]).map(([sp, t]) => `<div>${sp ? `<span class="cbt-sp">${esc(sp)}：</span>` : ""}${p.inline ? esc(t).replace(/\{\}|（[\s　]*）/, bl) : esc(t) + (a ? ` <span class="cbt-blank">${a}</span>` : "")}</div>`).join("");
       h += `<div class="cbt-fill"><div class="cbt-qt han" style="display:flex;gap:4px"><span class="n">${q.n}.</span><div>${ls}</div></div>
         <div class="cbt-lets">${p.pool.map((w, k) => { const l = L[k]; return `<button type="button" class="cbt-let ${a === l ? "on" : used.has(l) ? "taken" : ""}" ${l === exk ? "disabled" : ""} data-fn="${q.n}" data-fl="${l}" title="${esc(w)}">${l}</button>`; }).join("")}</div></div>`; });
     return h + `</div>`; },
@@ -16287,7 +16308,7 @@ const KT_CBT = {
       const ph = t.closest("[data-cph]"); if(ph){ const k = ph.dataset.cph; this.cclosed[k] = !this.cclosed[k]; return this.cbtTrack(); }
       if(t.closest("#cbtMt")){ this.cOpen = !this.cOpen; this.cbtTrack(); $("#cbtTrack").classList.toggle("closed", !this.cOpen); return; }
       const op = t.closest("[data-cn]"); if(op){ this.ans[op.dataset.cn] = op.dataset.cl;
-        op.parentElement.querySelectorAll(".cbt-opt").forEach(b => b.classList.toggle("on", b === op)); return this.persist(); }
+        op.parentElement.querySelectorAll(".cbt-opt,.cbt-pic1").forEach(b => b.classList.toggle("on", b === op)); return this.persist(); }
       const fl = t.closest("[data-fl]"); if(fl){ const n = fl.dataset.fn; if(this.ans[n] === fl.dataset.fl) delete this.ans[n]; else this.ans[n] = fl.dataset.fl; this.persist(); return this.cbtPage(); }
       const dc = t.closest("[data-dclear]"); if(dc){ delete this.ans[dc.dataset.dclear]; this.persist(); return this.cbtPage(); }
       const ch = t.closest(".cbt-chip"); if(ch){ if(ch.dataset.dragged){ delete ch.dataset.dragged; return; } const l = ch.dataset.dl; this.csel = this.csel === l ? null : l; return this.cbtPage(); }
@@ -16309,6 +16330,7 @@ const KT_CBT = {
     });
     R.addEventListener("input", e => { const t = e.target;
       if(t.dataset.cs){ this.ans[t.dataset.cs] = t.value; this.persist(); this.cbtCount(t.dataset.cs); }
+      if(t.dataset.tn){ this.ans[t.dataset.tn] = t.value.trim(); this.persist(); }
       if(t.id === "cbtEta"){ this.ans[t.dataset.en] = t.value; this.persist(); this.cbtEssay(); } });
     R.addEventListener("keydown", e => { const sl = e.target.closest && e.target.closest(".cbt-slot"); if(sl && (e.key === "Enter" || e.key === " ") && this.csel){ e.preventDefault(); sl.click(); } });
     R.addEventListener("focusout", e => { if(e.target.id === "cbtEta") setTimeout(() => this.cbtEssay(), 0); });
@@ -16528,9 +16550,10 @@ const KTA = {
     const linesTxt = l => (l || []).map(([w, t]) => (w ? w + "：" : "") + t).join("\n");
     let h = Teacher.topbar("Sửa nội dung đề", "Sửa xong bấm “Lưu đề”. Đề đã lưu áp dụng cho học viên vào làm sau đó.") + `<div class="panel ke">
       <div class="grid2"><label>Tên bài kiểm tra${inp("title", T.title)}</label><label>Thời gian (phút)${inp("minutes", T.minutes)}</label></div>`;
-    if(T.timed) h += `<p class="muted">Đề này chia giờ theo từng phần: hết giờ phần nào học viên tự chuyển sang phần sau, không quay lại được. Tổng thời gian = tổng các phần.</p>`;
+    if(T.timed) h += `<p class="muted">Đề này chia giờ theo từng phần: hết giờ phần nào học viên tự chuyển sang phần sau, không quay lại được. Tổng thời gian = tổng các phần.</p>
+      <div class="ke-part"><label>Giao diện làm bài <select class="inp" data-k="ui"><option value="" ${T.ui === "cbt" ? "" : "selected"}>Giao diện thường (cả phần trên một trang)</option><option value="cbt" ${T.ui === "cbt" ? "selected" : ""}>Giao diện thi kiểu máy (bảng câu bên trái, mỗi câu một trang)</option></select></label></div>`;
     T.sections.forEach((sec, si) => { h += `<h3 class="han">${esc(sec.zh)} ${esc(sec.vi)}</h3>`;
-      if(T.timed) h += `<div class="ke-part"><label>Thời gian phần này (phút)${inp(`sections.${si}.minutes`, sec.minutes, "sm")}</label></div>`;
+      if(T.timed) h += `<div class="ke-part"><label>Thời gian phần này (phút)${inp(`sections.${si}.minutes`, sec.minutes, "sm")}</label>${T.ui === "cbt" && ("file" in sec || /听力|Nghe/.test((sec.zh || "") + (sec.skill || ""))) ? `<label>Phút kiểm tra lại sau khi hết audio${inp(`sections.${si}.review`, sec.review == null ? 5 : sec.review, "sm")}</label><small class="muted">Thời gian phần Nghe nên = độ dài audio + phút kiểm tra lại + khoảng 1 phút dự phòng.</small>` : ""}</div>`;
       if("file" in sec || sec.audio || /听力|Nghe/.test((sec.zh || "") + (sec.vi || "") + (sec.skill || ""))) h += `<div class="ke-part"><label>File nghe cho cả phần ${esc(sec.zh)} (phát 1 lần, không tua)${inp(`sections.${si}.file`, sec.file || "")}</label><label class="btn">⬆ Tải file nghe lên (mp3)<input type="file" accept="audio/*" data-upa="sections.${si}.file" hidden></label> <small class="muted" data-upam="sections.${si}.file">${sec.file ? "Đã có file." : "Chưa có file – học viên sẽ không nghe được."}</small></div>`;
       sec.parts.forEach((p, pi) => { const P = `sections.${si}.parts.${pi}`;
         h += `<div class="ke-part"><b>${esc(p.zh || "")}</b><label>Hướng dẫn${inp(P + ".vi", p.vi)}</label><label>Điểm mỗi câu${inp(P + ".pts", p.pts, "sm")}</label>`;
@@ -16559,7 +16582,7 @@ const KTA = {
     B.innerHTML = h; Teacher.bindTop();
     const setP = (path, v) => { const ks = path.split("."); let o = T; ks.slice(0, -1).forEach(k => o = o[k]); o[ks[ks.length - 1]] = v; };
     const sync = () => {
-      B.querySelectorAll("[data-k]").forEach(i => { let v = i.value; if(/\.(pts|minutes)$/.test(i.dataset.k) || i.dataset.k === "minutes") v = +v || 0; if(/\.audio$/.test(i.dataset.k) && !v){ const ks = i.dataset.k.split("."); let o = T; ks.slice(0, -1).forEach(k => o = o[k]); delete o.audio; return; } setP(i.dataset.k, v); });
+      B.querySelectorAll("[data-k]").forEach(i => { let v = i.value; if(/\.(pts|minutes|review)$/.test(i.dataset.k) || i.dataset.k === "minutes") v = +v || 0; if(/\.audio$/.test(i.dataset.k) && !v){ const ks = i.dataset.k.split("."); let o = T; ks.slice(0, -1).forEach(k => o = o[k]); delete o.audio; return; } setP(i.dataset.k, v); });
       B.querySelectorAll("[data-lines]").forEach(i => setP(i.dataset.lines, i.value.split("\n").map(x => x.trim()).filter(Boolean).map(x => { const m = /^(.{1,4}?)[：:](.*)$/.exec(x); return m ? [m[1] === "" ? "" : m[1], m[2].trim()] : ["", x]; })));
       B.querySelectorAll("[data-arr]").forEach(i => setP(i.dataset.arr, i.value.split("\n").map(x => x.trim()).filter(Boolean)));
       B.querySelectorAll("[data-tiles]").forEach(i => setP(i.dataset.tiles + ".tiles", i.value.split("/").map(x => x.trim()).filter(Boolean)));
