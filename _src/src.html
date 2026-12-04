@@ -10551,6 +10551,7 @@ function renderHello(){
   $("#hiOut").onclick=e=>{ const b=e.currentTarget; if(b.dataset.armed){ logoutAll(); } else { b.dataset.armed=1; b.textContent="Bấm lần nữa để đăng xuất"; b.classList.add("bad"); } };
   $("#hiGo").onclick=()=>scrollToLesson();
   renderMini(p, gt, srsN); HW.paint();
+  try{ localStorage.setItem("av_svg_cache", avatarSVG(p.avatar, { view: "head" })); }catch(e){}   /* trang thi nói (hskk) dùng lại hình nhân vật */
 }
 /* thanh gọn ghim trên cùng khi học viên cuộn xuống phần học – vẫn đủ 7 nút */
 function renderMini(p, gt, srsN){
