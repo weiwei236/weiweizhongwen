@@ -103,11 +103,16 @@ function doPost(e) {
   try { const b0 = JSON.parse(e.postData.contents || '{}'); if (b0.action === 'chat') return json_(chat_(b0));
     /* trang giáo viên chỉ đọc dữ liệu: không xếp hàng chờ khoá, để học viên lưu bài không bị chậm theo */
     if (b0.action === 'teacher') { try { return json_(teacherData_(b0)); } catch (err) { return json_({ ok: false, error: String(err) }); } }
+    /* đăng nhập: kiểm tra mật khẩu không cần chờ ai, chỉ xếp hàng đúng lúc ghi phiên đăng nhập */
+    if (b0.action === 'login') { try { return json_(login_(b0)); } catch (err) { return json_({ ok: false, error: String(err) }); } }
     /* Luyện ngữ âm: chạy song song, chỉ khoá lúc ghi vào Sheet (tải file lên/xuống Drive không phải chờ nhau) */
     if (String(b0.action || '').indexOf('pron') === 0) { try { return json_(pronAction_(b0.action, b0, sheet_(ACCOUNTS, AC_HEAD)) || { ok: false, error: 'unknown_action' }); } catch (err) { return json_({ ok: false, error: String(err) }); } }
   } catch (err) { return json_({ ok: false, error: 'bad_request' }); }
-  const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
+  /* các thao tác chỉ đọc (tải dữ liệu, danh sách bài, file nghe, bảng theo dõi bài kiểm tra) không phải xếp hàng */
+  let act0 = ''; try { act0 = String(JSON.parse(e.postData.contents || '{}').action || ''); } catch (err) {}
+  const READ_ONLY = { load: 1, readings: 1, audio: 1, testList: 1, testAdmin: 1 };
+  const lock = READ_ONLY[act0] ? null : LockService.getScriptLock();
+  if (lock) lock.waitLock(20000);
   try {
     const b = JSON.parse(e.postData.contents || '{}');
     const act = b.action || (b.events ? 'events' : '');
@@ -269,8 +274,16 @@ function doPost(e) {
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   } finally {
-    lock.releaseLock();
+    if (lock) lock.releaseLock();
   }
+}
+function login_(b) {
+  const ac = sheet_(ACCOUNTS, AC_HEAD), r = findRow_(ac, b.id); if (!r) return { ok: false, error: 'no_user' };
+  const row = row_(ac, r);
+  if (hash_(row[C.salt - 1], String(b.password || '')) !== row[C.hash - 1]) return { ok: false, error: 'wrong_password' };
+  const t = locked_(() => findRow_(ac, b.id) === r ? newToken_(ac, r) : null);
+  if (!t) return { ok: false, error: 'busy' };
+  return { ok: true, token: t, profile: profileOf_(row), data: dataOf_(row), updatedAt: new Date(row[C.upd - 1]).getTime() || 0 };
 }
 
 const AUDIO_FOLDER = 'Weiwei - File nghe bài đọc';
