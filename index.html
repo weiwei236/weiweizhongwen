@@ -908,7 +908,8 @@ body.has-mini{--stick:56px}
 .hw-bar.late{border-color:var(--bad);background:#FBE9E4}.hw-bar.ok{border-color:#9fcf8c;background:var(--leaf-soft)}
 .hw-bar .hw-ic{font-size:22px}.hw-bar .hw-tx{display:grid;flex:1;min-width:0}.hw-bar .hw-tx span{font-size:13px;color:var(--muted)}
 .hw-bar .hw-go{font-weight:700;color:var(--accent)}
-.hw-ov{position:fixed;inset:0;background:rgba(18,40,32,.45);z-index:900;display:grid;place-items:center;padding:16px}
+.hw-ov{position:fixed;inset:0;background:rgba(18,40,32,.55);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);z-index:900;display:grid;place-items:center;padding:16px;animation:hwIn .2s ease-out}
+@keyframes hwIn{from{opacity:0}to{opacity:1}}
 .hw-ov[hidden]{display:none}
 body.hw-lock{overflow:hidden}
 .hw-card{background:var(--surface);border-radius:18px;max-width:620px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
@@ -16542,7 +16543,7 @@ function hwDue(ms, now){
   const d = new Date(ms), left = ms - (now || Date.now()), day = 86400000;
   const when = d.toLocaleString("vi-VN", { weekday: "short", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
   if(left < 0) return { text: `Hạn ${when} · đã quá hạn`, cls: "late" };
-  const s = left < 3600000 ? `còn ${Math.max(1, Math.round(left / 60000))} phút` : left < day ? `còn ${Math.round(left / 3600000)} giờ` : `còn ${Math.floor(left / day)} ngày ${Math.round(left % day / 3600000)} giờ`;
+  const s = left < 3600000 ? `còn ${Math.max(1, Math.round(left / 60000))} phút` : left < day ? `còn ${Math.round(left / 3600000)} giờ` : `còn ${Math.floor(left / day)} ngày ${Math.floor(left % day / 3600000)} giờ`;
   return { text: `Hạn ${when} · ${s}`, cls: left < 2 * day ? "soon" : "" };
 }
 /* ghi lại kết quả theo bài để xét bài tập về nhà (đồng bộ lên tài khoản) */
@@ -16558,7 +16559,8 @@ function hwRecord(type, data, lesson){
 const HW = {
   list: null, skew: 0,
   get: k => rawGet(k, undefined),
-  async fetch(){ const a = Auth.get(); if(!a || !Auth.on()) return;
+  async fetch(){ const a = Auth.get(); if(!a || !Auth.on()){ this.list = null; this.paint(); return; }
+    if(this.user !== a.u){ this.user = a.u; this.list = null; this.reminded = false; }
     const r = await Auth.call("hwList", { u: a.u, token: a.token }, 20000);
     if(r && r.ok){ this.list = (r.homework || []).sort((x, y) => (x.due || 9e15) - (y.due || 9e15)); this.skew = (r.now || Date.now()) - Date.now(); this.paint(); } },
   now(){ return Date.now() + this.skew; },
@@ -16571,15 +16573,15 @@ const HW = {
       <span class="hw-tx"><b>Bài tập về nhà</b>${todo.length ? `<span>${todo.length} bài chưa xong · ${esc(du.text)}</span>` : `<span>Đã làm xong tất cả 🎉</span>`}</span><span class="hw-go">Xem ›</span></button>`;
     $("#hwOpen").onclick = () => this.show();
   },
-  remind(){ const todo = this.open().filter(H => H.due && H.due - this.now() < 2 * 86400000); if(!todo.length) return;
-    const day = new Date().toDateString(); try{ if(localStorage.getItem("hw_remind") === day) return; localStorage.setItem("hw_remind", day); }catch(e){}
-    this.show(true); },
+  /* mỗi lần học viên vào web (đăng nhập / mở trang): còn bài chưa xong thì hiện ngay khung thông báo */
+  remind(){ if(this.reminded || !this.open().length || $("#app").hidden) return; this.reminded = true; this.show(true); },
   show(remind){
     let ov = $("#hwOv"); if(!ov){ ov = document.createElement("div"); ov.id = "hwOv"; ov.className = "hw-ov"; document.body.appendChild(ov);
       ov.addEventListener("click", e => { if(e.target === ov || e.target.closest("[data-hwx]")) this.close(); const g = e.target.closest("[data-hwgo]"); if(g) this.go(g.dataset.lv, +g.dataset.n, g.dataset.k); }); }
     const L = this.list || [], now = this.now();
-    ov.innerHTML = `<div class="hw-card" role="dialog" aria-modal="true" aria-labelledby="hwTtl"><div class="hw-head"><h3 id="hwTtl">📋 Bài tập về nhà</h3><button type="button" class="btn sm" data-hwx>Đóng</button></div>
-      ${remind ? `<p class="hw-remind">⏰ Em có bài tập sắp đến hạn. Làm ngay cho kịp nhé!</p>` : ""}
+    ov.innerHTML = `<div class="hw-card" role="dialog" aria-modal="true" aria-labelledby="hwTtl"><div class="hw-head"><h3 id="hwTtl">📋 Bài tập về nhà</h3><button type="button" class="btn sm" data-hwx>${remind ? "Để sau" : "Đóng"}</button></div>
+      ${remind ? (() => { const todo = this.open(), soon = todo.filter(H => H.due && H.due - now < 2 * 86400000);
+        return `<p class="hw-remind">${soon.length ? `⏰ Em có <b>${soon.length}</b> bài tập ${soon.some(H => H.due < now) ? "đã quá hạn hoặc " : ""}sắp đến hạn. Làm ngay cho kịp nhé!` : `📌 Em còn <b>${todo.length}</b> bài tập chưa hoàn thành.`}</p>`; })() : ""}
       ${L.length ? L.map(H => { const st = hwStat(H, this.get), du = hwDue(H.due, now);
         return `<section class="hw-one ${st.all ? "done" : du.cls}"><div class="hw-t"><b>${esc(H.title || "Bài tập")}</b><span class="hw-due">${esc(du.text)}</span></div>
           ${H.note ? `<p class="hw-note">${esc(H.note)}</p>` : ""}
