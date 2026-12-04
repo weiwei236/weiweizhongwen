@@ -16612,7 +16612,12 @@ const HWA = {
   },
   targets(H){ const g = new Set(H.groups || []), u = new Set((H.students || []).map(x => String(x).toLowerCase()));
     return Teacher.students.filter(s => s.acc && (g.has(s.acc.cls + "|" + s.acc.level) || u.has(String(s.acc.username).toLowerCase()))); },
-  groups(){ const m = new Map(); Teacher.accounts.forEach(a => { const k = a.cls + "|" + a.level; if(!m.has(k)) m.set(k, { k, label: Teacher.lvl(a), n: 0 }); m.get(k).n++; }); return [...m.values()].sort((a, b) => a.label.localeCompare(b.label)); },
+  /* tất cả lớp / cấp độ đang có trên web (kể cả lớp chưa có học viên), kèm số học viên mỗi lớp */
+  groups(){ const m = new Map(), add = (cls, level) => { const k = cls + "|" + level; if(!m.has(k)) m.set(k, { k, label: Teacher.lvl({ cls, level }), n: 0 }); return m.get(k); };
+    Object.entries(LEVELS).filter(([, v]) => !v.grp).forEach(([k]) => add("hsk", k));
+    GT_LEVELS.forEach(([k]) => add("gt", k));
+    Teacher.accounts.forEach(a => add(a.cls, a.level).n++);
+    return [...m.values()]; },
   stuGet: s => k => ((s.acc && s.acc.data) || {})[k],
   draw(){
     const B = $("#tBody"), L = this.list || [];
@@ -16649,7 +16654,7 @@ const HWA = {
         <label>Tiêu đề<input class="inp" id="hwT" value="${esc(H.title)}" placeholder="VD: Bài tập tuần 3 – Bài 5"></label>
         <label>Lời nhắn cho học viên (không bắt buộc)<textarea class="inp" id="hwN" rows="2" placeholder="VD: Các em làm xong trước buổi học thứ Sáu nhé!">${esc(H.note || "")}</textarea></label>
         <label>Hạn nộp<input class="inp" type="datetime-local" id="hwD" value="${dv}"></label>
-        <fieldset><legend>Giao cho lớp / cấp độ</legend><div class="hwa-chk">${gs.map(g => `<label><input type="checkbox" data-hwg="${esc(g.k)}" ${(H.groups || []).includes(g.k) ? "checked" : ""}> ${esc(g.label)} <small>(${g.n})</small></label>`).join("") || `<span class="muted">Chưa có học viên.</span>`}</div></fieldset>
+        <fieldset><legend>Giao cho lớp / cấp độ</legend><div class="hwa-chk">${gs.map(g => `<label><input type="checkbox" data-hwg="${esc(g.k)}" ${(H.groups || []).includes(g.k) ? "checked" : ""}> ${esc(g.label)} <small>(${g.n} học viên)</small></label>`).join("") || `<span class="muted">Chưa có học viên.</span>`}</div></fieldset>
         <fieldset><legend>Hoặc chọn thêm từng học viên</legend><input class="inp" id="hwQ" placeholder="Tìm tên…"><div class="hwa-chk hwa-stu">${stu.map(a => `<label data-nm="${esc((a.name + " " + a.username).toLowerCase())}"><input type="checkbox" data-hws="${esc(a.username)}" ${(H.students || []).map(x => String(x).toLowerCase()).includes(String(a.username).toLowerCase()) ? "checked" : ""}> ${esc(a.name)} <small>@${esc(a.username)} · ${esc(Teacher.lvl(a))}</small></label>`).join("")}</div></fieldset>
         <fieldset><legend>Nội dung cần làm</legend><div id="hwItems">${(H.items || []).map((it, i) => this.itemRow(it, i)).join("")}</div>
           <button type="button" class="btn sm" id="hwAdd">＋ Thêm bài</button></fieldset>
