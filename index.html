@@ -16581,7 +16581,7 @@ const HW = {
     const L = this.list || [], now = this.now();
     ov.innerHTML = `<div class="hw-card" role="dialog" aria-modal="true" aria-labelledby="hwTtl"><div class="hw-head"><h3 id="hwTtl">📋 Bài tập về nhà</h3><button type="button" class="btn sm" data-hwx>${remind ? "Để sau" : "Đóng"}</button></div>
       ${remind ? (() => { const todo = this.open(), soon = todo.filter(H => H.due && H.due - now < 2 * 86400000);
-        return `<p class="hw-remind">${soon.length ? `⏰ Em có <b>${soon.length}</b> bài tập ${soon.some(H => H.due < now) ? "đã quá hạn hoặc " : ""}sắp đến hạn. Làm ngay cho kịp nhé!` : `📌 Em còn <b>${todo.length}</b> bài tập chưa hoàn thành.`}</p>`; })() : ""}
+        return `<p class="hw-remind">${soon.length ? `⏰ Học viên có <b>${soon.length}</b> bài tập ${soon.some(H => H.due < now) ? "đã quá hạn hoặc " : ""}sắp đến hạn. Tranh thủ hoàn thành đúng hạn nhé!` : `📌 Học viên còn <b>${todo.length}</b> bài tập chưa hoàn thành.`}</p>`; })() : ""}
       ${L.length ? L.map(H => { const st = hwStat(H, this.get), du = hwDue(H.due, now);
         return `<section class="hw-one ${st.all ? "done" : du.cls}"><div class="hw-t"><b>${esc(H.title || "Bài tập")}</b><span class="hw-due">${esc(du.text)}</span></div>
           ${H.note ? `<p class="hw-note">${esc(H.note)}</p>` : ""}
@@ -16594,7 +16594,7 @@ const HW = {
   },
   close(){ const ov = $("#hwOv"); if(ov) ov.hidden = true; document.body.classList.remove("hw-lock"); },
   go(lv, n, k){
-    if(!LEVELS[lv] || !hwLes(lv, n)) return toast("Bài này không có trong cấp độ của em.");
+    if(!LEVELS[lv] || !hwLes(lv, n)) return toast("Bài này không có trong cấp độ của học viên.");
     this.close(); S.level = lv; store.set("ww_level", lv); S.lesson = n; store.set("ww_les_" + lv, n);
     S.section = HW_SEC[k] || "flash"; store.set("ww_section", S.section); renderAll(); renderHello(); scrollToLesson();
     if(k === "quiz") toast("Trong mục Flashcard, chọn <b>Kiểm tra</b> để làm bài kiểm tra từ vựng.");
