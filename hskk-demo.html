@@ -78,6 +78,9 @@ button:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px sol
 .listen p{margin:0;font-size:16px;color:var(--muted)}
 .listen p b{color:var(--ink)}
 .pic{display:block;max-width:min(100%,520px);max-height:46vh;border-radius:10px;border:1px solid var(--line);background:#fff;object-fit:contain}
+.qline{font-family:var(--f-han);font-size:var(--cq);margin:2px 0 14px;line-height:1.6}
+.infoq{display:grid;gap:6px;justify-items:center;margin-top:4px;font-size:14px;color:var(--muted)}
+.infoq b{font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
 .pyq{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:flex-end;margin:4px 0 14px}
 .pyq span{display:inline-flex;flex-direction:column;align-items:center;line-height:1.25}
 .pyq small{font-size:calc(var(--cq) * .62);color:var(--muted);font-family:var(--f-body)}
@@ -186,14 +189,16 @@ const BASE = "hskk/h3s1/";
 const EXAM = {
   title: "HSK（三级）口语", sub: "样卷 · Đề mẫu", type: "HSK口语",
   parts: [
+    { zh: "考前问答", name: "个人信息", vi: "Thông tin thí sinh", intro: "start.mp3", sec: 10, info: true,
+      items: [1, 2, 3].map(k => ({ n: "i" + k, label: "问" + k, audio: `info_${k}.mp3` })) },
     { zh: "第一部分", name: "听后重复", vi: "Nghe và nhắc lại", range: "第1~8题", intro: "p1_intro.mp3", ting: true, sec: 10,
       items: [1, 2, 3, 4, 5, 6, 7, 8].map(n => ({ n, audio: `p1_${n}.mp3` })) },
     { zh: "第二部分", name: "看图说话", vi: "Nhìn hình nói", range: "第9~13题", intro: "p2_intro.mp3", sec: 15,
       items: [9, 10, 11, 12, 13].map(n => ({ n, audio: `p2_${n}.mp3`, img: `pic${n}.webp` })) },
     { zh: "第三部分", name: "回答问题", vi: "Trả lời câu hỏi", range: "第14~15题", sec: 90, prep: 180,          /* mỗi câu: chuẩn bị 3 phút → nghe đề → nói 1,5 phút */
       items: [
-        { n: 14, audio: "p3_14.mp3", q: [["请","qǐng"],["介绍","jièshào"],["一下","yíxià"],["你","nǐ"],["的","de"],["一","yí"],["位","wèi"],["家人","jiārén"],["。",""]] },
-        { n: 15, audio: "p3_15.mp3", q: [["你","nǐ"],["喜欢","xǐhuan"],["做","zuò"],["什么样","shénmeyàng"],["的","de"],["工作","gōngzuò"],["？",""],["为什么","wèi shénme"],["？",""]] } ] }
+        { n: 14, audio: "p3_14.mp3", q: "请介绍一下你的一位家人。" },
+        { n: 15, audio: "p3_15.mp3", q: "你喜欢做什么样的工作？为什么？" } ] }
   ]
 };
 const ALL = EXAM.parts.flatMap((p, pi) => p.items.map(it => ({ ...it, pi })));
@@ -247,6 +252,7 @@ function renderGate(){
     <div class="card gcard"><h3>Thông tin thí sinh</h3><div class="who"><div class="av">${ME.av}</div>
       <dl><dt>Họ tên · 姓名</dt><dd>${esc(ME.name)}</dd><dt>Số báo danh · 准考证号</dt><dd>${ME.sbd}</dd><dt>Giới tính · 性别</dt><dd>${ME.gender}</dd><dt>Quốc tịch · 国籍</dt><dd>${ME.nation}</dd></dl></div></div>
     <div class="card gcard"><h3>Cấu trúc bài thi</h3><table class="struct"><thead><tr><th>Phần</th><th>Số câu</th><th>Thời gian</th></tr></thead><tbody>
+      <tr><td>考前问答 · Thông tin thí sinh</td><td>3 câu hỏi</td><td>Mỗi câu 10 giây, ghi âm ngay khi hỏi xong (họ tên, quốc tịch, số báo danh)</td></tr>
       <tr><td>听后重复 · Nghe nhắc lại</td><td>8 câu (1–8)</td><td>Mỗi câu 10 giây, nói sau tiếng “ting”</td></tr>
       <tr><td>看图说话 · Nhìn hình nói</td><td>5 câu (9–13)</td><td>Mỗi câu 15 giây, ghi âm ngay khi đề đọc xong</td></tr>
       <tr><td>回答问题 · Trả lời câu hỏi</td><td>2 câu (14–15)</td><td>Mỗi câu: chuẩn bị 3 phút, trả lời 1,5 phút. Làm xong câu 14 mới sang câu 15</td></tr></tbody></table></div>
@@ -257,6 +263,7 @@ function renderGate(){
       <p class="msg" id="micMsg">Bấm “Bật micro”, cho phép trình duyệt dùng micro, rồi nói thử “你好”. Thanh màu xanh nhảy theo giọng là micro đã hoạt động.</p></div></div>
     <div class="card gcard"><h3>Lưu ý</h3><ul class="rules">
       <li>Đeo tai nghe có micro, ngồi chỗ yên tĩnh.</li>
+      <li>Đầu bài có nhạc mở đầu và 3 câu hỏi thông tin (họ tên, quốc tịch, số báo danh): hỏi xong là ghi âm ngay, mỗi câu 10 giây.</li>
       <li>Đề đọc xong, micro <b>tự bật</b> và ghi âm; hết giờ tự chuyển câu sau.</li>
       <li>Phần 3 có ô <b>nháp</b> dưới mỗi câu, chữ trong ô nháp không tính điểm.</li>
       <li>Không tải lại trang, không thoát trang khi đang thi.</li></ul></div>
@@ -298,7 +305,7 @@ function paintTree(){
   const t = $("#tree"); if(!t) return; const cur = ALL[S.cur], curPi = cur ? cur.pi : -1;
   t.innerHTML = EXAM.parts.map((p, pi) => `<div class="tp ${pi === curPi ? "on" : "closed"}"><div class="tp-h"><span class="sq"></span>${p.zh}<small>${p.name}</small></div>
     ${p.items.map(it => { const done = !!S.rec[it.n], isCur = cur && cur.n === it.n, rec = isCur && S.clock.kind === "rec";
-      return `<div class="ti ${done ? "done" : ""} ${isCur ? "cur" : ""} ${rec ? "rec" : ""}"><span class="sq"></span>${it.n}<span class="st">${rec ? "● REC" : isCur && S.phase === "prep" ? "准备" : done ? "✎" : ""}</span></div>`; }).join("")}</div>`).join("");
+      return `<div class="ti ${done ? "done" : ""} ${isCur ? "cur" : ""} ${rec ? "rec" : ""}"><span class="sq"></span>${it.label || it.n}<span class="st">${rec ? "● REC" : isCur && S.phase === "prep" ? "准备" : done ? "✎" : ""}</span></div>`; }).join("")}</div>`).join("");
 }
 function setClock(label, left, total, kind){ S.clock = { label, left, total, kind };
   const lb = $("#ckLb"), bar = $("#ckBar"); if(!lb) return;
@@ -308,11 +315,12 @@ function setMic(on, text){ const m = $("#micIc"); if(m) m.classList.toggle("on",
 /* màn hình từng câu */
 function show(i, mode){
   const it = ALL[i], p = EXAM.parts[it.pi], first = p.items[0].n, last = p.items[p.items.length - 1].n;
-  $("#stTitle").textContent = `第${first}-${last}题`;
-  let body = `<p class="ptitle">${p.name} <small style="font-family:var(--f-body);font-size:14px;color:var(--muted)">· ${p.vi}</small></p><div class="qbox"><span class="qnum">${it.n}</span>`;
+  $("#stTitle").textContent = p.info ? p.zh : `第${first}-${last}题`;
+  let body = `<p class="ptitle">${p.name} <small style="font-family:var(--f-body);font-size:14px;color:var(--muted)">· ${p.vi}</small></p><div class="qbox"><span class="qnum">${it.label || it.n}</span>`;
   if(it.img) body += `<img class="pic" src="${BASE + it.img}" alt="Hình câu ${it.n}">`;
   if(it.q) body += pyq(it.q) + draftBox(it.n);
-  if(!it.img && !it.q) body += `<div class="listen"><div class="ear ${mode === "rec" ? "rec on" : mode === "play" ? "on" : ""}">${mode === "rec" ? ICON_REC : ICON_EAR}</div><p>${mode === "rec" ? "<b>Nhắc lại câu vừa nghe</b> · 请重复" : "Nghe kỹ câu đề đọc · 请听"}</p></div>`;
+  if(!it.img && !it.q) body += `<div class="listen"><div class="ear ${mode === "rec" ? "rec on" : mode === "play" ? "on" : ""}">${mode === "rec" ? ICON_REC : ICON_EAR}</div><p>${p.info ? (mode === "rec" ? "<b>Trả lời câu hỏi vừa nghe</b> · 请回答" : "Nghe câu hỏi · 请听") : mode === "rec" ? "<b>Nhắc lại câu vừa nghe</b> · 请重复" : "Nghe kỹ câu đề đọc · 请听"}</p>
+    ${p.info ? `<div class="infoq"><span>Thông tin của học viên</span><b>${esc(ME.name)} · ${ME.nation.split(" · ")[0]} · ${ME.sbd}</b></div>` : ""}</div>`;
   body += `<div class="state ${mode}" id="stState"><span class="dot"></span><span>${stateText(mode, p)}</span></div></div>`;
   $("#stBody").innerHTML = body; bindDraft(); paintTree();
 }
@@ -320,7 +328,7 @@ function stateText(mode, p){
   return mode === "play" ? (p.ting ? "Đang phát đề… nghe tiếng “ting” rồi nói" : "Đang phát đề… micro sẽ tự bật khi đề đọc xong")
     : mode === "rec" ? "Đang ghi âm – hãy nói ngay" : mode === "prep" ? "Thời gian chuẩn bị 3 phút – ghi ý vào ô nháp. Hết giờ, đề đọc câu hỏi rồi micro tự bật, nói trong 1 phút 30 giây." : "";
 }
-function pyq(q){ return `<div class="pyq" aria-label="${esc(q.map(x => x[0]).join(""))}">${q.map(([h, p]) => `<span><small>${esc(p) || "&nbsp;"}</small><b>${esc(h)}</b></span>`).join("")}</div>`; }
+function pyq(q){ return `<p class="qline">${esc(q)}</p>`; }
 function draftBox(n){ return `<div class="draft-l"><span>草稿区（不计分）</span><small>Ô nháp · không tính điểm</small></div><textarea class="draft" data-dn="${n}" placeholder="Ghi ý chính, từ khoá… (không tính điểm)" spellcheck="false">${esc(S.draft[n] || "")}</textarea>`; }
 function bindDraft(){ document.querySelectorAll("[data-dn]").forEach(t => t.oninput = () => { S.draft[t.dataset.dn] = t.value; }); }
 
@@ -355,10 +363,11 @@ async function start(){
         S.phase = "run"; show(i, "play"); setClock(`第${it.n}题`, 0, 1, ""); await play(it.audio); if(!S.running) return;
         show(i, "rec"); await record(it.n, p.sec, `第${it.n}题`); }
       continue; }
-    if(p.intro){ S.cur = firstIdx; show(firstIdx, "play"); $("#stState span:last-child").textContent = "Đang phát hướng dẫn phần thi…"; setClock(p.zh, 0, 1, ""); await play(p.intro); if(!S.running) return; }
+    if(p.intro){ S.cur = firstIdx; show(firstIdx, "play"); $("#stState span:last-child").textContent = p.info ? "Đang phát nhạc mở đầu và hướng dẫn bài thi…" : "Đang phát hướng dẫn phần thi…"; setClock(p.zh, 0, 1, ""); await play(p.intro); if(!S.running) return; }
     for(let k = 0; k < p.items.length && S.running; k++){ const i = firstIdx + k, it = ALL[i];
-      S.cur = i; show(i, "play"); setClock(`第${it.n}题`, 0, 1, ""); await play(it.audio); if(!S.running) return;
-      show(i, "rec"); await record(it.n, p.sec, `第${it.n}题`); }
+      const lb = p.info ? it.label : `第${it.n}题`;
+      S.cur = i; show(i, "play"); setClock(lb, 0, 1, ""); await play(it.audio); if(!S.running) return;
+      show(i, "rec"); await record(it.n, p.sec, lb); }
   }
   if(S.running) finish(false);
 }
@@ -370,7 +379,7 @@ function finish(early){
     <h1>${early ? "已提交 · Đã nộp bài" : "考试结束 · Bài thi đã kết thúc"}</h1>
     <p style="color:var(--muted);margin:0">Đã ghi âm <b>${n}/${ALL.length}</b> câu. Bản thật sẽ gửi các file ghi âm này cho giáo viên chấm và nhận xét.</p>
     <h3 style="margin:18px 0 0">Nghe lại bài ghi âm <small style="font-weight:500;color:var(--muted)">(bản demo cho cô kiểm tra chất lượng thu âm)</small></h3>
-    <div class="recs">${ALL.map(it => { const r = S.rec[it.n]; return `<div class="r"><b>Câu ${it.n}<small>${EXAM.parts[it.pi].name}</small></b>${r ? `<audio controls src="${URL.createObjectURL(r.blob)}"></audio>` : `<span style="color:var(--muted)">Chưa ghi âm</span>`}</div>`; }).join("")}</div>
+    <div class="recs">${ALL.map(it => { const r = S.rec[it.n]; return `<div class="r"><b>${it.label ? it.label : "Câu " + it.n}<small>${EXAM.parts[it.pi].name}</small></b>${r ? `<audio controls src="${URL.createObjectURL(r.blob)}"></audio>` : `<span style="color:var(--muted)">Chưa ghi âm</span>`}</div>`; }).join("")}</div>
     ${Object.keys(S.draft).some(k => S.draft[k]) ? `<h3>Ô nháp phần 3</h3>${Object.entries(S.draft).map(([k, v]) => v ? `<p><b>Câu ${k}:</b> <span class="han">${esc(v)}</span></p>` : "").join("")}` : ""}
     <button class="btn" onclick="location.reload()">↺ Làm lại demo</button></div></div>`;
 }
@@ -384,7 +393,7 @@ document.addEventListener("click", e => {
   const f = e.target.closest("[data-fn]"); if(!f) return; const k = f.dataset.fn;
   if(k === "rules") openModal(`<h3>考场须知 · Quy định phòng thi</h3><ul class="rules"><li>Giữ yên lặng, đeo tai nghe trong suốt bài thi.</li><li>Không tải lại trang, không mở tab khác.</li><li>Bài thi tự chạy theo thứ tự, không quay lại câu trước.</li><li>Gặp sự cố micro, báo giáo viên ngay.</li></ul><div class="acts"><button class="btn primary" data-close>Đã hiểu</button></div>`);
   if(k === "tips") openModal(`<h3>考试提示 · Mẹo làm bài</h3><ul class="rules"><li><b>听后重复:</b> nghe hết câu, đợi tiếng “ting” rồi nhắc lại đúng và rõ.</li><li><b>看图说话:</b> nói 1–2 câu hoàn chỉnh về hình: ai, đang làm gì, ở đâu.</li><li><b>回答问题:</b> dùng 3 phút chuẩn bị của mỗi câu để ghi ý chính vào ô nháp; nói đủ khoảng 1 phút rưỡi, có mở bài – ý chính – kết.</li></ul><div class="acts"><button class="btn primary" data-close>Đóng</button></div>`);
-  if(k === "sheet") openModal(`<h3>答题卡 · Phiếu trả lời</h3><p style="color:var(--muted);margin:0 0 10px">Ô xanh: câu đã ghi âm.</p><div class="sheet">${ALL.map(it => `<span class="${S.rec[it.n] ? "ok" : ""}">${it.n}</span>`).join("")}</div><div class="acts"><button class="btn primary" data-close>Đóng</button></div>`);
+  if(k === "sheet") openModal(`<h3>答题卡 · Phiếu trả lời</h3><p style="color:var(--muted);margin:0 0 10px">Ô xanh: câu đã ghi âm.</p><div class="sheet">${ALL.map(it => `<span class="${S.rec[it.n] ? "ok" : ""}">${it.label || it.n}</span>`).join("")}</div><div class="acts"><button class="btn primary" data-close>Đóng</button></div>`);
   if(k === "font"){ S.fs = S.fs >= 26 ? 18 : S.fs + 4; const b = $("#stBody"); if(b) b.style.setProperty("--cq", S.fs + "px"); }
   if(k === "submit") openModal(`<h3>提交 · Nộp bài?</h3><p>Bài thi đang tự chạy. Nộp bây giờ thì <b>các câu chưa làm sẽ không được tính</b> và không làm tiếp được nữa.</p><p>Đã ghi âm: <b>${Object.keys(S.rec).length}/${ALL.length}</b> câu.</p><div class="acts"><button class="btn" data-close>返回 · Tiếp tục thi</button><button class="btn primary" data-endnow style="background:var(--bad);border-color:var(--bad)">提交 · Nộp bài</button></div>`);
 });
