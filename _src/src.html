@@ -902,6 +902,9 @@ body.has-mini{--stick:56px}
 .t-card code{background:var(--surface-2);padding:1px 6px;border-radius:5px}
 .t-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .t-acts{display:flex;gap:6px;flex-wrap:wrap}
+.t-range{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;font-size:14px}
+.t-range select{width:auto;min-width:180px}.t-range .btn{margin-left:auto}
+.t-range .btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
 .t-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 @media (max-width:760px){.t-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .t-kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:4px}
@@ -10613,7 +10616,8 @@ const Teacher = {
     $("#tBody").innerHTML = `<div class="panel t-card"><p class="muted">Đang tải dữ liệu lớp học…</p></div>`;
     let res;
     try{
-      res = await Auth.call("teacher", { key: this.key }, 45000);
+      if(this.days == null){ let d = 60; try{ const v = localStorage.getItem("ww_tdays"); if(v != null && v !== "") d = +v; }catch(e){} this.days = isNaN(d) ? 60 : d; }
+      res = await Auth.call("teacher", { key: this.key, days: this.days }, 45000);
       if(!res.ok && res.error === "network") throw new Error("network");
     }catch(e){ return this.renderLogin("Không kết nối được Google Sheet. Kiểm tra mạng hoặc link Apps Script rồi thử lại."); }
     if(!res.ok){
@@ -10625,7 +10629,7 @@ const Teacher = {
     const seen = new Set();
     this.events = (res.events || []).filter(x => { if(!x.eid) return true; if(seen.has(x.eid)) return false; seen.add(x.eid); return true; })
       .sort((a, b) => new Date(a.t) - new Date(b.t));
-    this.accounts = res.accounts || [];
+    this.accounts = res.accounts || []; this.evTotal = res.total == null ? this.events.length : res.total;
     this.loadedAt = new Date(); this.build(); this.render();
   },
   build(){
@@ -10700,6 +10704,15 @@ const Teacher = {
       <div class="t-acts"><div class="seg t-view" role="group" aria-label="Khu giáo viên">${[["hv", "Học viên"], ["read", "Bài đọc"], ["kt", "Kiểm tra"]].concat(PRON_ON ? [["na", "Ngữ âm"]] : []).map(([v, l]) => `<button type="button" data-tv="${v}" aria-pressed="${this.view === v}">${l}</button>`).join("")}</div>
         <button class="btn" id="tReload">${ICON.redo}Tải lại</button><button class="btn" id="tOut">Đăng xuất</button><button class="btn" id="tHome">${ICON.left}Về trang học</button></div></div>`;
   },
+  bindRange(){
+    const d = $("#tDays"); if(d) d.onchange = () => { this.days = +d.value; try{ localStorage.setItem("ww_tdays", String(this.days)); }catch(e){} this.load(); };
+    const a = $("#tArch"); if(a) a.onclick = async () => {
+      if(!this.archArmed){ this.archArmed = true; return this.render(); }
+      this.archArmed = false; a.disabled = true; a.textContent = "Đang chuyển…";
+      let r; try{ r = await Auth.call("archiveEvents", { key: this.key, days: 180 }, 120000); }catch(e){ r = { ok: false }; }
+      if(r && r.ok){ toast(r.moved ? `Đã chuyển ${r.moved} dòng nhật ký cũ sang sheet Events_LuuTru.` : "Không có nhật ký nào cũ hơn 6 tháng."); this.load(); }
+      else { toast(r && r.error === "unknown_action" ? "Cần cập nhật Apps Script mới để dùng chức năng này." : "Chưa lưu trữ được, thử lại sau.", "err"); this.render(); } };
+  },
   bindTop(){
     $("#tReload").onclick = () => { if(this.view === "read"){ RdAdmin.draft = null; RdAdmin.render(); } else if(this.view === "na"){ PronAdmin.subs = null; PronAdmin.refs = {}; PronAdmin.render(); } else if(this.view === "kt"){ KTA.editing = null; KTA.render(); } else this.load(); };
     $("#tHome").onclick = () => { RdAdmin.draft = null; const p = Profile.get(); if(p && p.avatar) enterApp(); else openWelcome(); };
@@ -10721,7 +10734,11 @@ const Teacher = {
     const miss = {}; exLast.forEach(x => (x.wrong || []).forEach(n => miss[n] = (miss[n] || 0) + 1));
     const top = Object.entries(miss).sort((a, b) => b[1] - a[1]).slice(0, 6); const topMax = top.length ? top[0][1] : 1;
     $("#tBody").innerHTML = `
-      ${this.topbar("Bảng theo dõi lớp học", `Cập nhật lúc ${this.loadedAt.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })} · ${this.events.length} hoạt động đã ghi`)}
+      ${this.topbar("Bảng theo dõi lớp học", `Cập nhật lúc ${this.loadedAt.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })} · ${this.events.length} hoạt động${this.days ? ` trong ${this.days} ngày gần nhất` : " đã ghi"}`)}
+      <div class="t-range"><label for="tDays">Hiển thị hoạt động</label>
+        <select class="inp" id="tDays">${[[30, "30 ngày gần nhất"], [60, "60 ngày gần nhất"], [180, "6 tháng gần nhất"], [0, "Tất cả (chậm hơn)"]].map(([v, l]) => `<option value="${v}" ${+this.days === v ? "selected" : ""}>${l}</option>`).join("")}</select>
+        <span class="muted">Trong Google Sheet đang có ${(this.evTotal || 0).toLocaleString("vi-VN")} dòng nhật ký.</span>
+        <button type="button" class="btn ${this.archArmed ? "danger" : ""}" id="tArch">${this.archArmed ? "Bấm lần nữa để chuyển nhật ký cũ hơn 6 tháng sang sheet Events_LuuTru" : "Lưu trữ nhật ký cũ hơn 6 tháng"}</button></div>
       <div class="t-kpis">
         <div class="t-kpi"><small>Tài khoản học viên</small><b>${this.accounts.length}</b><span class="t-sub">${this.students.length - this.students.filter(x => x.acc).length} người học thử</span></div>
         <div class="t-kpi"><small>Hoạt động 7 ngày qua</small><b>${active}</b></div>
@@ -10744,7 +10761,7 @@ const Teacher = {
           </tbody></table></div>` : `<p class="muted t-empty">${this.students.length ? "Không có học viên khớp bộ lọc." : "Chưa có học viên nào. Khi học viên đăng ký tài khoản và học, dữ liệu sẽ hiện ở đây."}</p>`}
       </div>
       <div id="tDetail"></div>`;
-    this.bindTop();
+    this.bindTop(); this.bindRange();
     document.querySelectorAll("#tBody .t-filter .seg button").forEach(b => b.onclick = () => { this.filter.cls = b.dataset.c; this.render(); });
     const se = $("#tSearch"); se.oninput = () => { this.filter.q = se.value; clearTimeout(this._st); this._st = setTimeout(() => { this.render(); const n = $("#tSearch"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
     document.querySelectorAll(".t-table tbody tr").forEach(tr => { const go = () => this.detail(tr.dataset.sid); tr.onclick = go; tr.onkeydown = e => { if(e.key === "Enter") go(); }; });

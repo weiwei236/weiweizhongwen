@@ -39,7 +39,7 @@
  *   Sau đó Triển khai → Quản lý các bản triển khai → bút chì → Phiên bản mới → Triển khai.
  *   Chưa có AI_API_KEY thì chế độ AI tự tắt, học viên vẫn luyện được hội thoại theo kịch bản.
  */
-const EVENTS = 'Events', ACCOUNTS = 'Accounts';
+const EVENTS = 'Events', ACCOUNTS = 'Accounts', EVENTS_ARCHIVE = 'Events_LuuTru';
 const EV_HEAD = ['Thời gian', 'Mã sự kiện', 'Mã học viên', 'Họ tên', 'Lớp', 'Trình độ', 'Loại', 'Bài', 'Chi tiết (JSON)'];
 const AC_HEAD = ['Tên đăng nhập', 'Số điện thoại', 'Họ tên', 'Lớp', 'Trình độ', 'Muối', 'Mật khẩu (mã hoá)', 'Phiên đăng nhập', 'Ngày đăng ký', 'Đăng nhập gần nhất', 'Cập nhật dữ liệu', 'Dữ liệu học tập (JSON)'];
 const C = { user: 1, phone: 2, name: 3, cls: 4, level: 5, salt: 6, hash: 7, tokens: 8, created: 9, last: 10, upd: 11, data: 12 };
@@ -101,6 +101,8 @@ function dataOf_(row) { try { return JSON.parse(row[C.data - 1] || '{}'); } catc
 
 function doPost(e) {
   try { const b0 = JSON.parse(e.postData.contents || '{}'); if (b0.action === 'chat') return json_(chat_(b0));
+    /* trang giáo viên chỉ đọc dữ liệu: không xếp hàng chờ khoá, để học viên lưu bài không bị chậm theo */
+    if (b0.action === 'teacher') { try { return json_(teacherData_(b0)); } catch (err) { return json_({ ok: false, error: String(err) }); } }
     /* Luyện ngữ âm: chạy song song, chỉ khoá lúc ghi vào Sheet (tải file lên/xuống Drive không phải chờ nhau) */
     if (String(b0.action || '').indexOf('pron') === 0) { try { return json_(pronAction_(b0.action, b0, sheet_(ACCOUNTS, AC_HEAD)) || { ok: false, error: 'unknown_action' }); } catch (err) { return json_({ ok: false, error: String(err) }); } }
   } catch (err) { return json_({ ok: false, error: 'bad_request' }); }
@@ -176,21 +178,18 @@ function doPost(e) {
       return json_({ ok: true });
     }
 
-    /* ---------- giáo viên (cần TEACHER_KEY) ---------- */
-    if (act === 'teacher') {
-      if (!teacherOk_(b.key)) return json_({ ok: false, error: PropertiesService.getScriptProperties().getProperty('TEACHER_KEY') ? 'unauthorized' : 'no_key' });
-      const ev = sheet_(EVENTS, EV_HEAD), n = ev.getLastRow() - 1;
-      const events = n < 1 ? [] : ev.getRange(2, 1, n, EV_HEAD.length).getValues().map(r => {
-        let data = {}; try { data = JSON.parse(r[8] || '{}'); } catch (err) {}
-        return { t: r[0] instanceof Date ? r[0].toISOString() : String(r[0]), eid: r[1], sid: r[2], name: r[3], cls: r[4], level: r[5], type: r[6], lesson: r[7], data: data };
-      });
-      const m = ac.getLastRow() - 1;
-      const accounts = m < 1 ? [] : ac.getRange(2, 1, m, AC_HEAD.length).getValues().map(row => {
-        const p = profileOf_(row), d = dataOf_(row);
-        p.created = new Date(row[C.created - 1]).getTime() || 0; p.lastLogin = new Date(row[C.last - 1]).getTime() || 0; p.updatedAt = new Date(row[C.upd - 1]).getTime() || 0;
-        p.data = d; return p;
-      });
-      return json_({ ok: true, events: events, accounts: accounts });
+    /* ---------- giáo viên: lưu trữ nhật ký cũ sang sheet khác cho trang giáo viên nhẹ hơn ---------- */
+    if (act === 'archiveEvents') {
+      if (!teacherOk_(b.key)) return json_({ ok: false, error: 'unauthorized' });
+      const days = Math.max(30, Number(b.days) || 180), cut = Date.now() - days * 86400000;
+      const ev = sheet_(EVENTS, EV_HEAD), n = ev.getLastRow() - 1; if (n < 1) return json_({ ok: true, moved: 0 });
+      const ts = ev.getRange(2, 1, n, 1).getValues(); let k = 0;
+      while (k < n && timeOf_(ts[k][0]) < cut) k++;          /* các dòng cũ liên tiếp ở đầu sheet */
+      if (!k) return json_({ ok: true, moved: 0 });
+      const rows = ev.getRange(2, 1, k, EV_HEAD.length).getValues(), ar = sheet_(EVENTS_ARCHIVE, EV_HEAD);
+      ar.getRange(ar.getLastRow() + 1, 1, k, EV_HEAD.length).setValues(rows);
+      ev.deleteRows(2, k);
+      return json_({ ok: true, moved: k });
     }
 
     /* xoá dữ liệu một học viên: nhật ký hoạt động (và tuỳ chọn cả tài khoản, bài kiểm tra) */
@@ -304,6 +303,30 @@ function filterRows_(sh, n, keep) {
   if (kept.length) sh.getRange(2, 1, kept.length, n).setValues(kept);
   if (sh.getMaxRows() > kept.length + 50) sh.deleteRows(kept.length + 2, sh.getMaxRows() - kept.length - 1);
   return rows.length - kept.length;
+}
+function timeOf_(v) { return v instanceof Date ? v.getTime() : (new Date(v).getTime() || 0); }
+/* dữ liệu cho trang giáo viên: chỉ nhật ký trong `days` ngày gần nhất (0 = tất cả);
+   dữ liệu đồng bộ của học viên chỉ gửi phần trang giáo viên dùng (tiến độ thẻ từ, phát âm, bài tập) */
+function teacherData_(b) {
+  if (!teacherOk_(b.key)) return { ok: false, error: PropertiesService.getScriptProperties().getProperty('TEACHER_KEY') ? 'unauthorized' : 'no_key' };
+  const ev = sheet_(EVENTS, EV_HEAD), n = Math.max(0, ev.getLastRow() - 1), days = Number(b.days) || 0;
+  let events = [];
+  if (n > 0) {
+    let from = 0, cut = 0;
+    if (days > 0) { cut = Date.now() - days * 86400000; const ts = ev.getRange(2, 1, n, 1).getValues(); from = ts.findIndex(r => timeOf_(r[0]) >= cut); if (from < 0) from = n; }
+    if (from < n) events = ev.getRange(2 + from, 1, n - from, EV_HEAD.length).getValues().filter(r => !cut || timeOf_(r[0]) >= cut).map(r => {
+      let data = {}; try { data = JSON.parse(r[8] || '{}'); } catch (err) {}
+      return { t: r[0] instanceof Date ? r[0].toISOString() : String(r[0]), eid: r[1], sid: r[2], name: r[3], cls: r[4], level: r[5], type: r[6], lesson: r[7], data: data };
+    });
+  }
+  const ac = sheet_(ACCOUNTS, AC_HEAD), m = ac.getLastRow() - 1, KEEP = /^ww_(known|speak_first|exam)_/;
+  const accounts = m < 1 ? [] : ac.getRange(2, 1, m, AC_HEAD.length).getValues().map(row => {
+    const p = profileOf_(row), d = dataOf_(row), slim = {};
+    Object.keys(d).forEach(k => { if (KEEP.test(k)) slim[k] = d[k]; });
+    p.created = new Date(row[C.created - 1]).getTime() || 0; p.lastLogin = new Date(row[C.last - 1]).getTime() || 0; p.updatedAt = new Date(row[C.upd - 1]).getTime() || 0;
+    p.data = slim; return p;
+  });
+  return { ok: true, events: events, accounts: accounts, total: n, days: days };
 }
 function rowsOf_(sh, n) { const m = sh.getLastRow() - 1; return m < 1 ? [] : sh.getRange(2, 1, m, n).getValues(); }
 function testRow_(id) { const sh = sheet_(TESTS, T_HEAD), rows = rowsOf_(sh, T_HEAD.length);
