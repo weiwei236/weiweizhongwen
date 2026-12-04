@@ -1,0 +1,134 @@
+{
+ "exams": [
+  {
+   "id": "h3s1",
+   "title": "HSK（三级）口语",
+   "sub": "样卷 · Đề mẫu",
+   "type": "HSK口语",
+   "level": "hsk3",
+   "base": "hskk/h3s1/",
+   "parts": [
+    {
+     "zh": "考前问答",
+     "name": "个人信息",
+     "vi": "Thông tin thí sinh",
+     "intro": "start.mp3",
+     "sec": 10,
+     "info": true,
+     "items": [
+      {
+       "n": "i1",
+       "label": "问1",
+       "audio": "info_1.mp3"
+      },
+      {
+       "n": "i2",
+       "label": "问2",
+       "audio": "info_2.mp3"
+      },
+      {
+       "n": "i3",
+       "label": "问3",
+       "audio": "info_3.mp3"
+      }
+     ]
+    },
+    {
+     "zh": "第一部分",
+     "name": "听后重复",
+     "vi": "Nghe và nhắc lại",
+     "intro": "p1_intro.mp3",
+     "ting": true,
+     "sec": 10,
+     "items": [
+      {
+       "n": 1,
+       "audio": "p1_1.mp3"
+      },
+      {
+       "n": 2,
+       "audio": "p1_2.mp3"
+      },
+      {
+       "n": 3,
+       "audio": "p1_3.mp3"
+      },
+      {
+       "n": 4,
+       "audio": "p1_4.mp3"
+      },
+      {
+       "n": 5,
+       "audio": "p1_5.mp3"
+      },
+      {
+       "n": 6,
+       "audio": "p1_6.mp3"
+      },
+      {
+       "n": 7,
+       "audio": "p1_7.mp3"
+      },
+      {
+       "n": 8,
+       "audio": "p1_8.mp3"
+      }
+     ]
+    },
+    {
+     "zh": "第二部分",
+     "name": "看图说话",
+     "vi": "Nhìn hình nói",
+     "intro": "p2_intro.mp3",
+     "sec": 15,
+     "items": [
+      {
+       "n": 9,
+       "audio": "p2_9.mp3",
+       "img": "pic9.webp"
+      },
+      {
+       "n": 10,
+       "audio": "p2_10.mp3",
+       "img": "pic10.webp"
+      },
+      {
+       "n": 11,
+       "audio": "p2_11.mp3",
+       "img": "pic11.webp"
+      },
+      {
+       "n": 12,
+       "audio": "p2_12.mp3",
+       "img": "pic12.webp"
+      },
+      {
+       "n": 13,
+       "audio": "p2_13.mp3",
+       "img": "pic13.webp"
+      }
+     ]
+    },
+    {
+     "zh": "第三部分",
+     "name": "回答问题",
+     "vi": "Trả lời câu hỏi",
+     "sec": 90,
+     "prep": 180,
+     "items": [
+      {
+       "n": 14,
+       "audio": "p3_14.mp3",
+       "q": "请介绍一下你的一位家人。"
+      },
+      {
+       "n": 15,
+       "audio": "p3_15.mp3",
+       "q": "你喜欢做什么样的工作？为什么？"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

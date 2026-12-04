@@ -106,6 +106,7 @@ function doPost(e) {
     /* đăng nhập: kiểm tra mật khẩu không cần chờ ai, chỉ xếp hàng đúng lúc ghi phiên đăng nhập */
     if (b0.action === 'login') { try { return json_(login_(b0)); } catch (err) { return json_({ ok: false, error: String(err) }); } }
     /* Luyện ngữ âm: chạy song song, chỉ khoá lúc ghi vào Sheet (tải file lên/xuống Drive không phải chờ nhau) */
+    if (String(b0.action || '').indexOf('hskk') === 0) { try { return json_(hskkAction_(b0.action, b0) || { ok: false, error: 'unknown_action' }); } catch (err) { return json_({ ok: false, error: String(err) }); } }
     if (String(b0.action || '').indexOf('pron') === 0) { try { return json_(pronAction_(b0.action, b0, sheet_(ACCOUNTS, AC_HEAD)) || { ok: false, error: 'unknown_action' }); } catch (err) { return json_({ ok: false, error: String(err) }); } }
   } catch (err) { return json_({ ok: false, error: 'bad_request' }); }
   /* các thao tác chỉ đọc (tải dữ liệu, danh sách bài, file nghe, bảng theo dõi bài kiểm tra) không phải xếp hàng */
@@ -640,5 +641,69 @@ function hwAction_(act, b, ac) {
     const i = rows.findIndex(x => String(x[0]) === String(b.id)); if (i >= 0) sh.deleteRow(i + 2);
     return { ok: true };
   }
+  return null;
+}
+
+
+/* ======================= THI NÓI (HSKK) =======================
+   Trang hskk.html: học viên thi nói, mỗi câu ghi âm xong gửi ngay lên Google Drive (thư mục "Weiwei - Thi nói HSKK").
+   Sheet HSKK: mỗi dòng là một lượt thi. Các thao tác chạy ngoài khoá chung; chỉ khoá đúng lúc ghi sheet. */
+const HK = 'HSKK', HK_HEAD = ['Mã lượt', 'Tài khoản', 'Họ tên', 'Đề', 'Bắt đầu', 'Nộp lúc', 'Bài làm (JSON)', 'Điểm', 'Nhận xét (JSON)', 'Công bố'];
+const HK_FOLDER = 'Weiwei - Thi nói HSKK', HK_MAX = 4000000;
+function hkFolder_() { const it = DriveApp.getFoldersByName(HK_FOLDER); return it.hasNext() ? it.next() : DriveApp.createFolder(HK_FOLDER); }
+function hkOpen_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('HSKK_OPEN') || '{}'); } catch (e) { return {}; } }
+function hkRow_(row) { let data = {}, note = {}; try { data = JSON.parse(row[6] || '{}'); } catch (e) {} try { note = JSON.parse(row[8] || '{}'); } catch (e) {}
+  return { id: String(row[0]), u: String(row[1]), name: String(row[2]), exam: String(row[3]), start: ms_(row[4]), submitted: ms_(row[5]), data: data, score: row[7] === '' ? null : Number(row[7]), note: note, released: row[9] === true || row[9] === 'TRUE' }; }
+function hkFind_(sh, id) { return findKey_(sh, HK_HEAD.length, String(id)); }
+function hkStudent_(b) { const ac = sheet_(ACCOUNTS, AC_HEAD), r = authRow_(ac, b.u, b.token); return r ? profileOf_(row_(ac, r)) : null; }
+function hkPublic_(a, withGrade) { const o = { id: a.id, exam: a.exam, start: a.start, submitted: a.submitted, sbd: a.data.sbd || '', items: Object.keys(a.data.items || {}), released: a.released };
+  if (withGrade && a.released) { o.score = a.score; o.note = a.note; o.rec = a.data.items || {}; } return o; }
+function hskkAction_(act, b) {
+  const sh = sheet_(HK, HK_HEAD);
+  /* ---------- học viên ---------- */
+  if (act === 'hskkList') { const p = hkStudent_(b); if (!p) return { ok: false, error: 'auth' };
+    const mine = rowsOf_(sh, HK_HEAD.length).map(hkRow_).filter(a => a.u.toLowerCase() === p.username.toLowerCase());
+    return { ok: true, open: hkOpen_(), attempts: mine.map(a => hkPublic_(a, true)) }; }
+  if (act === 'hskkStart') { const p = hkStudent_(b); if (!p) return { ok: false, error: 'auth' };
+    const ex = String(b.exam || ''); if (!hkOpen_()[ex]) return { ok: false, error: 'closed' };
+    return locked_(() => {
+      const rows = rowsOf_(sh, HK_HEAD.length).map(hkRow_), old = rows.find(a => a.u.toLowerCase() === p.username.toLowerCase() && a.exam === ex);
+      if (old) return { ok: true, attempt: hkPublic_(old, true) };
+      const id = 'hk' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), data = { sbd: str_(b.sbd, 40), items: {}, drafts: {} };
+      sh.appendRow([id, p.username, p.name, ex, new Date(), '', JSON.stringify(data), '', '{}', false]);
+      return { ok: true, attempt: { id: id, exam: ex, start: Date.now(), submitted: 0, sbd: data.sbd, items: [], released: false } };
+    }); }
+  if (act === 'hskkUp') { const p = hkStudent_(b); if (!p) return { ok: false, error: 'auth' };
+    if (!b.data || String(b.data).length > HK_MAX) return { ok: false, error: 'too_large' };
+    const f0 = hkFind_(sh, b.attempt); if (!f0.row) return { ok: false, error: 'not_found' }; const a0 = hkRow_(f0.row);
+    if (a0.u.toLowerCase() !== p.username.toLowerCase()) return { ok: false, error: 'forbidden' };
+    if (a0.submitted) return { ok: false, error: 'submitted' };
+    const item = str_(b.item, 20), ext = /mp4|aac|m4a/.test(String(b.mime)) ? 'm4a' : 'webm';
+    const file = hkFolder_().createFile(Utilities.newBlob(Utilities.base64Decode(b.data), str_(b.mime, 60) || 'audio/webm', `${a0.exam}_${p.username}_${item}.${ext}`));
+    return locked_(() => { const f = hkFind_(sh, b.attempt), a = hkRow_(f.row), old = (a.data.items || {})[item];
+      a.data.items = a.data.items || {}; a.data.items[item] = { id: file.getId(), sec: Number(b.sec) || 0, at: Date.now() };
+      sh.getRange(f.r, 7).setValue(JSON.stringify(a.data)); if (old && old.id) trash_(old.id);
+      return { ok: true, item: item }; }); }
+  if (act === 'hskkSubmit') { const p = hkStudent_(b); if (!p) return { ok: false, error: 'auth' };
+    return locked_(() => { const f = hkFind_(sh, b.attempt); if (!f.row) return { ok: false, error: 'not_found' }; const a = hkRow_(f.row);
+      if (a.u.toLowerCase() !== p.username.toLowerCase()) return { ok: false, error: 'forbidden' };
+      if (!a.submitted) { a.data.drafts = b.drafts && typeof b.drafts === 'object' ? b.drafts : {}; a.data.early = !!b.early;
+        sh.getRange(f.r, 6, 1, 2).setValues([[new Date(), JSON.stringify(a.data)]]); }
+      return { ok: true }; }); }
+  if (act === 'hskkAudio') {   /* giáo viên nghe mọi bài; học viên chỉ nghe bài của mình sau khi cô công bố */
+    const f = hkFind_(sh, b.attempt); if (!f.row) return { ok: false, error: 'not_found' }; const a = hkRow_(f.row), it = (a.data.items || {})[str_(b.item, 20)];
+    if (!teacherOk_(b.key)) { const p = hkStudent_(b); if (!p || p.username.toLowerCase() !== a.u.toLowerCase() || !a.released) return { ok: false, error: 'forbidden' }; }
+    if (!it) return { ok: false, error: 'no_audio' };
+    try { const bl = DriveApp.getFileById(it.id).getBlob(); return { ok: true, mime: bl.getContentType(), data: Utilities.base64Encode(bl.getBytes()) }; } catch (e) { return { ok: false, error: 'not_found' }; } }
+  /* ---------- giáo viên ---------- */
+  if (!teacherOk_(b.key)) return { ok: false, error: 'unauthorized' };
+  if (act === 'hskkAdmin') return { ok: true, open: hkOpen_(), attempts: rowsOf_(sh, HK_HEAD.length).map(hkRow_) };
+  if (act === 'hskkOpen') return locked_(() => { const o = hkOpen_(); if (b.open) o[str_(b.exam, 40)] = true; else delete o[str_(b.exam, 40)];
+    PropertiesService.getScriptProperties().setProperty('HSKK_OPEN', JSON.stringify(o)); return { ok: true, open: o }; });
+  if (act === 'hskkGrade') return locked_(() => { const f = hkFind_(sh, b.attempt); if (!f.row) return { ok: false, error: 'not_found' };
+    const sc = b.score === '' || b.score == null ? '' : Number(b.score);
+    sh.getRange(f.r, 8, 1, 3).setValues([[sc, JSON.stringify(b.note && typeof b.note === 'object' ? b.note : {}), !!b.release]]); return { ok: true }; });
+  if (act === 'hskkDelete') return locked_(() => { const f = hkFind_(sh, b.attempt); if (!f.row) return { ok: true };
+    const a = hkRow_(f.row); Object.values(a.data.items || {}).forEach(x => trash_(x.id)); sh.deleteRow(f.r); return { ok: true }; });
   return null;
 }
