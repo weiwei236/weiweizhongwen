@@ -902,6 +902,44 @@ body.has-mini{--stick:56px}
 .t-card code{background:var(--surface-2);padding:1px 6px;border-radius:5px}
 .t-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .t-acts{display:flex;gap:6px;flex-wrap:wrap}
+/* bài tập về nhà */
+.hw-bar{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid #E2B33C;background:#FFF7E2;border-radius:14px;padding:10px 14px;margin:0 0 12px;cursor:pointer;color:var(--ink);font:inherit}
+.hw-bar.late{border-color:var(--bad);background:#FBE9E4}.hw-bar.ok{border-color:#9fcf8c;background:var(--leaf-soft)}
+.hw-bar .hw-ic{font-size:22px}.hw-bar .hw-tx{display:grid;flex:1;min-width:0}.hw-bar .hw-tx span{font-size:13px;color:var(--muted)}
+.hw-bar .hw-go{font-weight:700;color:var(--accent)}
+.hw-ov{position:fixed;inset:0;background:rgba(18,40,32,.45);z-index:900;display:grid;place-items:center;padding:16px}
+.hw-ov[hidden]{display:none}
+body.hw-lock{overflow:hidden}
+.hw-card{background:var(--surface);border-radius:18px;max-width:620px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.hw-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.hw-head h3{margin:0}
+.hw-remind{background:#FFF4DC;border:1.5px solid #E2B33C;border-radius:10px;padding:8px 12px;font-weight:600}
+.hw-one{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;display:grid;gap:6px}
+.hw-one.soon{border-color:#E2B33C}.hw-one.late{border-color:var(--bad)}.hw-one.done{opacity:.75}
+.hw-t{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.hw-due{font-size:13px;color:var(--muted)}
+.hw-one.late .hw-due{color:var(--bad);font-weight:600}.hw-one.soon .hw-due{color:#9a6b00;font-weight:600}
+.hw-note{margin:0;font-size:14px;background:var(--surface-2);border-radius:8px;padding:6px 10px}
+.hw-prog{height:7px;background:var(--surface-2);border-radius:99px;overflow:hidden}.hw-prog i{display:block;height:100%;background:var(--accent)}
+.hw-les{display:grid;gap:6px;padding-top:6px;border-top:1px dashed var(--line)}.hw-ln{font-weight:600;font-size:14px}
+.hw-ks{display:flex;flex-wrap:wrap;gap:6px}
+.hw-k{border:1.5px solid var(--line);background:var(--surface);border-radius:99px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.hw-k:hover{border-color:var(--accent)}.hw-k.ok{background:var(--leaf-soft);border-color:#9fcf8c;color:var(--accent)}
+.hw-k small{color:var(--muted);margin-left:2px}
+.hw-foot{font-size:12.5px;margin:10px 0 0}
+.hwa-acts{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.hwa-one{display:grid;gap:8px;margin-bottom:14px}.hwa-top{display:flex;justify-content:space-between;gap:16px}.hwa-top h3{margin:0 0 4px}.hwa-top p{margin:0}
+.hwa-items{font-size:13.5px;margin-top:6px!important}
+.hwa-n{text-align:center;min-width:110px}.hwa-n b{display:block;font-size:28px;color:var(--accent)}.hwa-n small{color:var(--muted)}
+.hwa-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hwa-btns .bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.hwa-tb td small{display:block;color:var(--muted);font-size:11.5px}.hwa-y{color:var(--accent);font-weight:700}.hwa-no{color:var(--bad)}
+.hwa-ed{display:grid;gap:12px}.hwa-ed label{display:grid;gap:4px;font-weight:600;font-size:14px}.hwa-ed fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:grid;gap:8px}
+.hwa-ed legend{font-weight:700;padding:0 6px}
+.hwa-ed fieldset > .btn{justify-self:start}
+.hwa-chk{display:flex;flex-wrap:wrap;gap:6px 16px}.hwa-chk label{display:flex;align-items:center;gap:6px;font-weight:500}.hwa-chk small{color:var(--muted)}
+.hwa-stu{max-height:220px;overflow:auto;flex-direction:column;flex-wrap:nowrap}
+.hwa-it{display:grid;grid-template-columns:140px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.hwa-it .hwa-ks{grid-column:1/3;display:flex;flex-wrap:wrap;gap:4px 14px}.hwa-it .hwa-ks label{display:flex;gap:6px;align-items:center;font-weight:500;font-size:13.5px}
+.hwa-it [data-irm]{grid-row:1;grid-column:3}
+@media (max-width:640px){.hwa-top{flex-direction:column}.hwa-it{grid-template-columns:1fr 1fr auto}}
 .t-range{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;font-size:14px}
 .t-range select{width:auto;min-width:180px}.t-range .btn{margin-left:auto}
 .t-range .btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
@@ -10481,7 +10519,7 @@ function renderHello(){
   const p=Profile.get(); if(!p) return; Farm.load();
   const gt=(p.cls||"hsk")==="gt", srsN=SRS.count();
   $("#hello").innerHTML=`<div class="me">${avatarSVG(p.avatar,{label:"Nhân vật của "+p.name})}</div>
-    <div class="hi-main">
+    <div class="hi-main"><div id="hwBox"></div>
       <div class="hi-top"><div><h2><span class="han">你好，</span>${esc(p.name)}！</h2><p>${esc(levelLabel(p))}${Auth.get()?` · <span class="acc-ok">Tài khoản ${esc(p.username||"")}</span>`:(Auth.on()?` · <button class="linkbtn" id="hiReg">Học thử – đăng ký để lưu tiến độ</button>`:"")}</p></div>
         <div class="hi-acc"><button class="btn primary hi-go" id="hiGo">▶ Học tiếp: Bài ${S.lesson??""} · ${SEC_NAME[S.section]||"Flashcard"}</button><button class="btn sm" id="hiAv">Đổi nhân vật</button><button class="btn sm" id="hiInfo">Sửa thông tin</button><button class="btn sm" id="hiOut">Đăng xuất</button></div></div>
       <div class="hi-row"><span class="hi-lb">Học tập</span><div class="hi-btns">
@@ -10506,7 +10544,7 @@ function renderHello(){
   $("#hiInfo").onclick=()=>openLogin(Profile.get());
   $("#hiOut").onclick=e=>{ const b=e.currentTarget; if(b.dataset.armed){ logoutAll(); } else { b.dataset.armed=1; b.textContent="Bấm lần nữa để đăng xuất"; b.classList.add("bad"); } };
   $("#hiGo").onclick=()=>scrollToLesson();
-  renderMini(p, gt, srsN);
+  renderMini(p, gt, srsN); HW.paint();
 }
 /* thanh gọn ghim trên cùng khi học viên cuộn xuống phần học – vẫn đủ 7 nút */
 function renderMini(p, gt, srsN){
@@ -10534,6 +10572,7 @@ function enterApp(){
   if(p.cls==="hsk"&&LEVELS[p.level]){ S.level=p.level; const ids=Object.keys(LEVELS[S.level].lessons), last=+store.get("ww_les_"+S.level,0); S.lesson=LEVELS[S.level].lessons[last]?last:(ids.length?+ids[ids.length-1]:null); }
   if(p.cls==="gt"&&((LEVELS[S.level]||{}).grp!=="gt"||(LEVELS[S.level].book||1)>gtBook(p.level)||(store.get("ww_pf_lv")!=null&&store.get("ww_pf_lv")!==p.level))){ store.set("ww_pf_lv",p.level); S.level=gtLv(p.level); store.set("ww_level",S.level); const ids=Object.keys(LEVELS[S.level].lessons).map(Number); S.lesson=ids.length?ids[0]:LEVELS[S.level].from; }
   showScreen("app"); renderAll(); renderHello(); initSettings();
+  HW.fetch().then(() => HW.remind()).catch(() => {});
   if(!enterApp.logged){ enterApp.logged=true; Track.log("session",{},""); }
 }
 
@@ -10553,6 +10592,7 @@ const Track = {
       type, lesson: lesson || (S.lesson ? `${S.level}-${S.lesson}` : ""), data });
     if(this.q.length > 400) this.q = this.q.slice(-400);
     store.set("ww_q", this.q); this.schedule(2500);
+    try{ hwRecord(type, data, this.q[this.q.length - 1].lesson); }catch(e){}
   },
   /* gộp các thay đổi liên tục (vd. đánh dấu flashcard) thành 1 bản ghi sau vài giây */
   logLater(key, type, fn, ms = 6000){ clearTimeout(this.deb[key]); this.deb[key] = setTimeout(() => this.log(type, fn()), ms); },
@@ -10701,7 +10741,7 @@ const Teacher = {
   },
   topbar(title, sub){
     return `<div class="t-top"><div><h2>${esc(title)}</h2><p class="muted">${sub}</p></div>
-      <div class="t-acts"><div class="seg t-view" role="group" aria-label="Khu giáo viên">${[["hv", "Học viên"], ["read", "Bài đọc"], ["kt", "Kiểm tra"]].concat(PRON_ON ? [["na", "Ngữ âm"]] : []).map(([v, l]) => `<button type="button" data-tv="${v}" aria-pressed="${this.view === v}">${l}</button>`).join("")}</div>
+      <div class="t-acts"><div class="seg t-view" role="group" aria-label="Khu giáo viên">${[["hv", "Học viên"], ["hw", "Bài tập"], ["read", "Bài đọc"], ["kt", "Kiểm tra"]].concat(PRON_ON ? [["na", "Ngữ âm"]] : []).map(([v, l]) => `<button type="button" data-tv="${v}" aria-pressed="${this.view === v}">${l}</button>`).join("")}</div>
         <button class="btn" id="tReload">${ICON.redo}Tải lại</button><button class="btn" id="tOut">Đăng xuất</button><button class="btn" id="tHome">${ICON.left}Về trang học</button></div></div>`;
   },
   bindRange(){
@@ -10714,16 +10754,17 @@ const Teacher = {
       else { toast(r && r.error === "unknown_action" ? "Cần cập nhật Apps Script mới để dùng chức năng này." : "Chưa lưu trữ được, thử lại sau.", "err"); this.render(); } };
   },
   bindTop(){
-    $("#tReload").onclick = () => { if(this.view === "read"){ RdAdmin.draft = null; RdAdmin.render(); } else if(this.view === "na"){ PronAdmin.subs = null; PronAdmin.refs = {}; PronAdmin.render(); } else if(this.view === "kt"){ KTA.editing = null; KTA.render(); } else this.load(); };
+    $("#tReload").onclick = () => { if(this.view === "read"){ RdAdmin.draft = null; RdAdmin.render(); } else if(this.view === "na"){ PronAdmin.subs = null; PronAdmin.refs = {}; PronAdmin.render(); } else if(this.view === "kt"){ KTA.editing = null; KTA.render(); } else if(this.view === "hw"){ HWA.editing = null; HWA.render(); } else this.load(); };
     $("#tHome").onclick = () => { RdAdmin.draft = null; const p = Profile.get(); if(p && p.avatar) enterApp(); else openWelcome(); };
     $("#tOut").onclick = () => { try{ sessionStorage.removeItem("ww_tkey"); }catch(e){} this.key = ""; RdAdmin.draft = null; this.renderLogin(); };
-    document.querySelectorAll("#tBody [data-tv]").forEach(b => b.onclick = () => { if(this.view === b.dataset.tv) return; this.view = b.dataset.tv; PronAdmin.stopRec(); PronPlayer.stop(); this.view === "read" ? RdAdmin.render() : this.view === "na" ? PronAdmin.render() : this.view === "kt" ? KTA.render() : this.render(); });
+    document.querySelectorAll("#tBody [data-tv]").forEach(b => b.onclick = () => { if(this.view === b.dataset.tv) return; this.view = b.dataset.tv; PronAdmin.stopRec(); PronPlayer.stop(); this.view === "read" ? RdAdmin.render() : this.view === "na" ? PronAdmin.render() : this.view === "kt" ? KTA.render() : this.view === "hw" ? HWA.render() : this.render(); });
   },
   render(){
     if(this.view === "read") return RdAdmin.render();
     if(this.view === "na" && !PRON_ON) this.view = "hv";
     if(this.view === "na") return PronAdmin.render();
     if(this.view === "kt") return KTA.render();
+    if(this.view === "hw") return HWA.render();
     const f = this.filter, q = f.q.trim().toLowerCase();
     const list = this.students.filter(s => (f.cls === "all" || s.cls === f.cls) && (!q || [s.name, s.acc && s.acc.username, s.acc && s.acc.phone].some(v => (v || "").toLowerCase().includes(q))));
     const week = Date.now() - 7 * 86400000;
@@ -16470,6 +16511,173 @@ function ktPrint(T, ans, auto, manual, info){
 }
 
 /* ---------- Khu giáo viên: quản lý bài kiểm tra ---------- */
+/* ======================= BÀI TẬP VỀ NHÀ =======================
+   Giáo viên giao: các bài học + hoạt động cần làm + hạn nộp, cho lớp/cấp độ hoặc từng học viên.
+   Web tự xét đã làm xong chưa từ tiến độ học (thẻ từ đã thuộc, điểm kiểm tra, luyện dịch, phát âm, bài tập). */
+const HW_KINDS = { flash: "Flashcard · thuộc ≥ 80% từ", quiz: "Kiểm tra từ vựng", trans: "Luyện dịch", speak: "Phát âm · ≥ 5 lượt", exam: "Bài tập" };
+const HW_SHORT = { flash: "Flashcard", quiz: "Kiểm tra từ", trans: "Luyện dịch", speak: "Phát âm", exam: "Bài tập" };
+const HW_SEC = { flash: "flash", quiz: "flash", trans: "trans", speak: "speak", exam: "exam" };
+function hwLes(lv, n){ const L = LEVELS[lv]; return L && L.lessons ? L.lessons[n] : null; }
+function hwLesName(lv, n){ const L = LEVELS[lv], les = hwLes(lv, n); return `${L ? L.name : lv} · Bài ${n}${les && les.zh ? ` <span class="han">${esc(les.zh)}</span>` : ""}`; }
+/* get(k): đọc dữ liệu tiến độ (của máy học viên hoặc dữ liệu đồng bộ giáo viên nhận); ev: nhật ký hoạt động (chỉ phía giáo viên) */
+function hwItem(kind, lv, n, get, ev){
+  const r = get(`ww_hw_${lv}_${n}`) || {}, les = hwLes(lv, n), key = `${lv}-${n}`;
+  if(kind === "flash"){ const k = get(`ww_known_${lv}_${n}`), c = Array.isArray(k) ? k.length : 0, tot = les && les.vocab ? les.vocab.length : 0;
+    return { done: tot ? c >= Math.ceil(tot * 0.8) : c > 0, info: `${tot ? Math.min(c, tot) : c}/${tot} từ` }; }
+  if(kind === "exam"){ const e = get(`ww_exam_${lv}_${n}`); const sub = !!(e && e.submitted) || !!(ev && ev.exam.some(x => x.lesson === key));
+    return { done: sub, info: sub ? "Đã nộp" : "" }; }
+  let best = r[kind];
+  if(ev && kind === "quiz") ev.quiz.filter(x => x.lesson === key).forEach(x => { const p = Math.round(x.right / x.total * 100); if(best == null || p > best) best = p; });
+  if(ev && kind === "trans") Object.values(ev.trans).filter(x => x.lesson === key).forEach(x => { const p = Math.round(x.right / x.total * 100); if(best == null || p > best) best = p; });
+  if(kind === "speak"){ let c = +r.speak || 0; if(ev) c = Math.max(c, ev.speak.filter(x => x.lesson === key).length); return { done: c >= 5, info: `${c} lượt` }; }
+  return { done: best != null, info: best != null ? `${best}%` : "" };
+}
+function hwStat(H, get, ev){ let d = 0, t = 0; (H.items || []).forEach(it => (it.kinds || []).forEach(k => { t++; if(hwItem(k, it.lv, it.n, get, ev).done) d++; })); return { done: d, total: t, all: t > 0 && d === t }; }
+function hwDue(ms, now){
+  if(!ms) return { text: "Không có hạn", cls: "" };
+  const d = new Date(ms), left = ms - (now || Date.now()), day = 86400000;
+  const when = d.toLocaleString("vi-VN", { weekday: "short", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
+  if(left < 0) return { text: `Hạn ${when} · đã quá hạn`, cls: "late" };
+  const s = left < 3600000 ? `còn ${Math.max(1, Math.round(left / 60000))} phút` : left < day ? `còn ${Math.round(left / 3600000)} giờ` : `còn ${Math.floor(left / day)} ngày ${Math.round(left % day / 3600000)} giờ`;
+  return { text: `Hạn ${when} · ${s}`, cls: left < 2 * day ? "soon" : "" };
+}
+/* ghi lại kết quả theo bài để xét bài tập về nhà (đồng bộ lên tài khoản) */
+function hwRecord(type, data, lesson){
+  if(!lesson || !["quiz", "trans", "speak"].includes(type)) return;
+  const i = lesson.indexOf("-"); if(i < 0) return; const k = `ww_hw_${lesson.slice(0, i)}_${lesson.slice(i + 1)}`, r = store.get(k, {}) || {};
+  if(type === "speak") r.speak = (+r.speak || 0) + 1;
+  else if(data && data.total){ const p = Math.round(data.right / data.total * 100); if(r[type] == null || p > r[type]) r[type] = p; }
+  r.at = Date.now(); store.set(k, r);
+}
+
+/* ---------- phía học viên ---------- */
+const HW = {
+  list: null, skew: 0,
+  get: k => rawGet(k, undefined),
+  async fetch(){ const a = Auth.get(); if(!a || !Auth.on()) return;
+    const r = await Auth.call("hwList", { u: a.u, token: a.token }, 20000);
+    if(r && r.ok){ this.list = (r.homework || []).sort((x, y) => (x.due || 9e15) - (y.due || 9e15)); this.skew = (r.now || Date.now()) - Date.now(); this.paint(); } },
+  now(){ return Date.now() + this.skew; },
+  open(){ return (this.list || []).filter(H => !hwStat(H, this.get).all); },
+  paint(){
+    const box = $("#hwBox"); if(!box) return; const L = this.list || [], todo = this.open();
+    if(!L.length){ box.innerHTML = ""; return; }
+    const first = todo[0], du = first ? hwDue(first.due, this.now()) : null;
+    box.innerHTML = `<button type="button" class="hw-bar ${todo.length ? du.cls : "ok"}" id="hwOpen"><span class="hw-ic">📋</span>
+      <span class="hw-tx"><b>Bài tập về nhà</b>${todo.length ? `<span>${todo.length} bài chưa xong · ${esc(du.text)}</span>` : `<span>Đã làm xong tất cả 🎉</span>`}</span><span class="hw-go">Xem ›</span></button>`;
+    $("#hwOpen").onclick = () => this.show();
+  },
+  remind(){ const todo = this.open().filter(H => H.due && H.due - this.now() < 2 * 86400000); if(!todo.length) return;
+    const day = new Date().toDateString(); try{ if(localStorage.getItem("hw_remind") === day) return; localStorage.setItem("hw_remind", day); }catch(e){}
+    this.show(true); },
+  show(remind){
+    let ov = $("#hwOv"); if(!ov){ ov = document.createElement("div"); ov.id = "hwOv"; ov.className = "hw-ov"; document.body.appendChild(ov);
+      ov.addEventListener("click", e => { if(e.target === ov || e.target.closest("[data-hwx]")) this.close(); const g = e.target.closest("[data-hwgo]"); if(g) this.go(g.dataset.lv, +g.dataset.n, g.dataset.k); }); }
+    const L = this.list || [], now = this.now();
+    ov.innerHTML = `<div class="hw-card" role="dialog" aria-modal="true" aria-labelledby="hwTtl"><div class="hw-head"><h3 id="hwTtl">📋 Bài tập về nhà</h3><button type="button" class="btn sm" data-hwx>Đóng</button></div>
+      ${remind ? `<p class="hw-remind">⏰ Em có bài tập sắp đến hạn. Làm ngay cho kịp nhé!</p>` : ""}
+      ${L.length ? L.map(H => { const st = hwStat(H, this.get), du = hwDue(H.due, now);
+        return `<section class="hw-one ${st.all ? "done" : du.cls}"><div class="hw-t"><b>${esc(H.title || "Bài tập")}</b><span class="hw-due">${esc(du.text)}</span></div>
+          ${H.note ? `<p class="hw-note">${esc(H.note)}</p>` : ""}
+          <div class="hw-prog"><i style="width:${st.total ? st.done / st.total * 100 : 0}%"></i></div><small class="muted">${st.all ? "Đã hoàn thành ✓" : `Đã xong ${st.done}/${st.total} phần`}</small>
+          ${(H.items || []).map(it => `<div class="hw-les"><div class="hw-ln">${hwLesName(it.lv, it.n)}</div><div class="hw-ks">${(it.kinds || []).map(k => { const x = hwItem(k, it.lv, it.n, this.get);
+            return `<button type="button" class="hw-k ${x.done ? "ok" : ""}" data-hwgo data-lv="${esc(it.lv)}" data-n="${it.n}" data-k="${k}" title="${esc(HW_KINDS[k])}">${x.done ? "✓" : "○"} ${HW_SHORT[k]}${x.info ? ` <small>${esc(x.info)}</small>` : ""}</button>`; }).join("")}</div></div>`).join("")}
+        </section>`; }).join("") : `<p class="muted">Chưa có bài tập nào.</p>`}
+      <p class="hw-foot muted">Bấm vào từng phần để làm. Flashcard cần thuộc ít nhất 80% số từ; Kiểm tra từ vựng nằm trong mục Flashcard.</p></div>`;
+    ov.hidden = false; document.body.classList.add("hw-lock");
+  },
+  close(){ const ov = $("#hwOv"); if(ov) ov.hidden = true; document.body.classList.remove("hw-lock"); },
+  go(lv, n, k){
+    if(!LEVELS[lv] || !hwLes(lv, n)) return toast("Bài này không có trong cấp độ của em.");
+    this.close(); S.level = lv; store.set("ww_level", lv); S.lesson = n; store.set("ww_les_" + lv, n);
+    S.section = HW_SEC[k] || "flash"; store.set("ww_section", S.section); renderAll(); renderHello(); scrollToLesson();
+    if(k === "quiz") toast("Trong mục Flashcard, chọn <b>Kiểm tra</b> để làm bài kiểm tra từ vựng.");
+  }
+};
+
+/* ---------- phía giáo viên ---------- */
+const HWA = {
+  list: null, editing: null, open: null, msg: "",
+  async render(){
+    const B = $("#tBody"); if(Teacher.view !== "hw") return;
+    if(this.editing) return this.renderEditor();
+    B.innerHTML = Teacher.topbar("Bài tập về nhà", "Đang tải…") + `<div class="panel"><p class="muted">Đang tải…</p></div>`; Teacher.bindTop();
+    const r = await Auth.call("hwAdmin", { key: Teacher.key }, 30000); if(Teacher.view !== "hw" || this.editing) return;
+    if(!r.ok){ B.innerHTML = Teacher.topbar("Bài tập về nhà", "") + `<div class="panel"><p class="err">${r.error === "unknown_action" ? "Máy chủ chưa có chức năng này – hãy dán mã Apps Script mới rồi triển khai phiên bản mới." : "Lỗi: " + esc(r.error)}</p></div>`; Teacher.bindTop(); return; }
+    this.list = (r.homework || []).sort((a, b) => (b.created || 0) - (a.created || 0)); this.draw();
+  },
+  targets(H){ const g = new Set(H.groups || []), u = new Set((H.students || []).map(x => String(x).toLowerCase()));
+    return Teacher.students.filter(s => s.acc && (g.has(s.acc.cls + "|" + s.acc.level) || u.has(String(s.acc.username).toLowerCase()))); },
+  groups(){ const m = new Map(); Teacher.accounts.forEach(a => { const k = a.cls + "|" + a.level; if(!m.has(k)) m.set(k, { k, label: Teacher.lvl(a), n: 0 }); m.get(k).n++; }); return [...m.values()].sort((a, b) => a.label.localeCompare(b.label)); },
+  stuGet: s => k => ((s.acc && s.acc.data) || {})[k],
+  draw(){
+    const B = $("#tBody"), L = this.list || [];
+    B.innerHTML = Teacher.topbar("Bài tập về nhà", `${L.length} bài đã giao · tiến độ tính theo dữ liệu học viên đồng bộ lúc ${Teacher.loadedAt ? Teacher.loadedAt.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : "—"}`) + `
+      ${this.msg ? `<div class="fm-note">${esc(this.msg)}</div>` : ""}
+      <div class="hwa-acts"><button type="button" class="btn primary" id="hwNew">＋ Giao bài mới</button><span class="muted">Muốn cập nhật tiến độ mới nhất: bấm <b>Tải lại</b> ở tab Học viên.</span></div>
+      ${L.length ? L.map(H => { const ts = this.targets(H), st = ts.map(s => ({ s, x: hwStat(H, this.stuGet(s), s) })), ok = st.filter(y => y.x.all).length, du = hwDue(H.due);
+        const isOpen = this.open === H.id;
+        return `<div class="panel hwa-one"><div class="hwa-top"><div><h3>${esc(H.title || "Bài tập")}</h3><p class="muted">${esc(du.text)} · Giao cho: ${esc(this.who(H))}</p>
+            <p class="hwa-items">${(H.items || []).map(it => `${hwLesName(it.lv, it.n)}: ${(it.kinds || []).map(k => HW_SHORT[k]).join(", ")}`).join("<br>")}</p></div>
+          <div class="hwa-n"><b>${ok}/${ts.length}</b><small>học viên đã xong</small></div></div>
+          <div class="hw-prog"><i style="width:${ts.length ? ok / ts.length * 100 : 0}%"></i></div>
+          <div class="hwa-btns"><button type="button" class="btn sm" data-hwd="${esc(H.id)}">${isOpen ? "Ẩn chi tiết" : "Xem từng học viên"}</button><button type="button" class="btn sm" data-hwe="${esc(H.id)}">Sửa</button><button type="button" class="btn sm ${this.del === H.id ? "bad" : ""}" data-hwx="${esc(H.id)}">${this.del === H.id ? "Bấm lần nữa để xoá" : "Xoá"}</button></div>
+          ${isOpen ? `<div class="t-scroll"><table class="t-table hwa-tb"><thead><tr><th>Học viên</th>${(H.items || []).map(it => (it.kinds || []).map(k => `<th>Bài ${it.n}<br><small>${HW_SHORT[k]}</small></th>`).join("")).join("")}<th>Kết quả</th></tr></thead><tbody>
+            ${st.sort((a, b) => a.x.done / (a.x.total || 1) - b.x.done / (b.x.total || 1)).map(({ s, x }) => `<tr><td><b>${esc(s.name)}</b><small>@${esc(s.acc.username)}</small></td>
+              ${(H.items || []).map(it => (it.kinds || []).map(k => { const y = hwItem(k, it.lv, it.n, this.stuGet(s), s); return `<td class="${y.done ? "hwa-y" : "hwa-no"}">${y.done ? "✓" : "✗"}${y.info ? `<small>${esc(y.info)}</small>` : ""}</td>`; }).join("")).join("")}
+              <td>${x.all ? `<span class="t-pill ok">Xong</span>` : `<span class="t-pill low">${x.done}/${x.total}</span>`}</td></tr>`).join("")}</tbody></table></div>` : ""}</div>`; }).join("") : `<div class="panel"><p class="muted">Chưa giao bài nào. Bấm “Giao bài mới” để bắt đầu.</p></div>`}`;
+    Teacher.bindTop(); this.msg = "";
+    $("#hwNew").onclick = () => { this.editing = { id: "hw" + Date.now().toString(36), title: "", note: "", due: Date.now() + 3 * 86400000, groups: [], students: [], items: [{ lv: S.level in LEVELS ? S.level : Object.keys(LEVELS)[0], n: 1, kinds: ["flash", "quiz"] }], created: Date.now() }; this.render(); };
+    B.querySelectorAll("[data-hwd]").forEach(b => b.onclick = () => { this.open = this.open === b.dataset.hwd ? null : b.dataset.hwd; this.draw(); });
+    B.querySelectorAll("[data-hwe]").forEach(b => b.onclick = () => { this.editing = JSON.parse(JSON.stringify(this.list.find(H => H.id === b.dataset.hwe))); this.render(); });
+    B.querySelectorAll("[data-hwx]").forEach(b => b.onclick = async () => { const id = b.dataset.hwx;
+      if(this.del !== id){ this.del = id; return this.draw(); } this.del = null;
+      const r = await Auth.call("hwDelete", { key: Teacher.key, id }, 30000); this.msg = r.ok ? "Đã xoá bài tập." : "Chưa xoá được: " + r.error; this.render(); });
+  },
+  who(H){ const gm = new Map(this.groups().map(g => [g.k, g.label])), g = (H.groups || []).map(k => gm.get(k) || k), s = H.students || [];
+    return [g.join(", "), s.length ? s.length + " học viên chọn riêng" : ""].filter(Boolean).join(" + ") || "chưa chọn ai"; },
+  renderEditor(){
+    const B = $("#tBody"), H = this.editing, gs = this.groups(), pad = v => String(v).padStart(2, "0");
+    const d = new Date(H.due || Date.now()), dv = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const stu = Teacher.accounts.slice().sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+    B.innerHTML = Teacher.topbar(this.list && this.list.some(x => x.id === H.id) ? "Sửa bài tập về nhà" : "Giao bài tập về nhà", "Học viên sẽ thấy thông báo khi mở web") + `
+      <div class="panel hwa-ed">
+        <label>Tiêu đề<input class="inp" id="hwT" value="${esc(H.title)}" placeholder="VD: Bài tập tuần 3 – Bài 5"></label>
+        <label>Lời nhắn cho học viên (không bắt buộc)<textarea class="inp" id="hwN" rows="2" placeholder="VD: Các em làm xong trước buổi học thứ Sáu nhé!">${esc(H.note || "")}</textarea></label>
+        <label>Hạn nộp<input class="inp" type="datetime-local" id="hwD" value="${dv}"></label>
+        <fieldset><legend>Giao cho lớp / cấp độ</legend><div class="hwa-chk">${gs.map(g => `<label><input type="checkbox" data-hwg="${esc(g.k)}" ${(H.groups || []).includes(g.k) ? "checked" : ""}> ${esc(g.label)} <small>(${g.n})</small></label>`).join("") || `<span class="muted">Chưa có học viên.</span>`}</div></fieldset>
+        <fieldset><legend>Hoặc chọn thêm từng học viên</legend><input class="inp" id="hwQ" placeholder="Tìm tên…"><div class="hwa-chk hwa-stu">${stu.map(a => `<label data-nm="${esc((a.name + " " + a.username).toLowerCase())}"><input type="checkbox" data-hws="${esc(a.username)}" ${(H.students || []).map(x => String(x).toLowerCase()).includes(String(a.username).toLowerCase()) ? "checked" : ""}> ${esc(a.name)} <small>@${esc(a.username)} · ${esc(Teacher.lvl(a))}</small></label>`).join("")}</div></fieldset>
+        <fieldset><legend>Nội dung cần làm</legend><div id="hwItems">${(H.items || []).map((it, i) => this.itemRow(it, i)).join("")}</div>
+          <button type="button" class="btn sm" id="hwAdd">＋ Thêm bài</button></fieldset>
+        <div class="hwa-btns"><button type="button" class="btn primary" id="hwSave">Lưu và giao bài</button><button type="button" class="btn" id="hwCancel">Huỷ</button><span class="err" id="hwErr"></span></div>
+      </div>`;
+    Teacher.bindTop();
+    const sync = () => { H.title = $("#hwT").value.trim(); H.note = $("#hwN").value.trim(); const t = new Date($("#hwD").value).getTime(); H.due = isNaN(t) ? 0 : t;
+      H.groups = [...B.querySelectorAll("[data-hwg]:checked")].map(x => x.dataset.hwg); H.students = [...B.querySelectorAll("[data-hws]:checked")].map(x => x.dataset.hws);
+      H.items = [...B.querySelectorAll(".hwa-it")].map(r => ({ lv: r.querySelector("[data-il]").value, n: +r.querySelector("[data-in]").value, kinds: [...r.querySelectorAll("[data-ik]:checked")].map(x => x.dataset.ik) })); };
+    $("#hwQ").oninput = e => { const q = e.target.value.trim().toLowerCase(); B.querySelectorAll(".hwa-stu label").forEach(l => l.hidden = q && !l.dataset.nm.includes(q)); };
+    $("#hwItems").addEventListener("change", e => { if(e.target.matches("[data-il],[data-in]")){ sync(); this.renderEditor(); } });
+    $("#hwItems").addEventListener("click", e => { const x = e.target.closest("[data-irm]"); if(x){ sync(); H.items.splice(+x.dataset.irm, 1); this.renderEditor(); } });
+    $("#hwAdd").onclick = () => { sync(); const last = H.items[H.items.length - 1] || { lv: Object.keys(LEVELS)[0], n: 0 }; const ids = Object.keys(LEVELS[last.lv].lessons).map(Number);
+      H.items.push({ lv: last.lv, n: ids.includes(last.n + 1) ? last.n + 1 : last.n || ids[0], kinds: ["flash", "quiz"] }); this.renderEditor(); };
+    $("#hwCancel").onclick = () => { this.editing = null; this.render(); };
+    $("#hwSave").onclick = async () => { sync(); const err = m => { $("#hwErr").textContent = m; };
+      if(!H.title) return err("Hãy nhập tiêu đề.");
+      if(!H.groups.length && !H.students.length) return err("Hãy chọn lớp hoặc học viên được giao.");
+      if(!H.items.length || H.items.some(it => !it.kinds.length)) return err("Mỗi bài cần chọn ít nhất 1 phần phải làm.");
+      $("#hwSave").disabled = true; const r = await Auth.call("hwSave", { key: Teacher.key, hw: H }, 30000);
+      if(!r.ok){ $("#hwSave").disabled = false; return err(r.error === "unknown_action" ? "Cần cập nhật Apps Script mới." : "Chưa lưu được: " + r.error); }
+      this.editing = null; this.msg = "Đã giao bài. Học viên sẽ thấy thông báo khi mở web."; this.render(); };
+  },
+  itemRow(it, i){
+    const les = hwLes(it.lv, it.n), ids = LEVELS[it.lv] ? Object.keys(LEVELS[it.lv].lessons).map(Number).sort((a, b) => a - b) : [];
+    return `<div class="hwa-it"><select class="inp" data-il>${Object.entries(LEVELS).map(([k, L]) => `<option value="${k}" ${k === it.lv ? "selected" : ""}>${esc(L.name)}</option>`).join("")}</select>
+      <select class="inp" data-in>${ids.map(n => `<option value="${n}" ${n === +it.n ? "selected" : ""}>Bài ${n}${LEVELS[it.lv].lessons[n].zh ? " · " + esc(LEVELS[it.lv].lessons[n].zh) : ""}</option>`).join("")}</select>
+      <div class="hwa-ks">${Object.entries(HW_KINDS).filter(([k]) => k !== "exam" || (les && les.test)).map(([k, l]) => `<label><input type="checkbox" data-ik="${k}" ${(it.kinds || []).includes(k) ? "checked" : ""}> ${esc(k === "exam" && les && les.test && !les.test.gt ? "Bài tập HSK" : l)}</label>`).join("")}</div>
+      <button type="button" class="btn sm" data-irm="${i}" aria-label="Bỏ bài này">✕</button></div>`;
+  }
+};
+
 const KTA = {
   data: null, sel: null, editing: null, seen: 0, poll: null, gradeU: null, msg: "",
   async render(quiet){

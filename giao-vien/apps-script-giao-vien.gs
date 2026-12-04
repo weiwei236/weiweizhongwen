@@ -110,7 +110,7 @@ function doPost(e) {
   } catch (err) { return json_({ ok: false, error: 'bad_request' }); }
   /* các thao tác chỉ đọc (tải dữ liệu, danh sách bài, file nghe, bảng theo dõi bài kiểm tra) không phải xếp hàng */
   let act0 = ''; try { act0 = String(JSON.parse(e.postData.contents || '{}').action || ''); } catch (err) {}
-  const READ_ONLY = { load: 1, readings: 1, audio: 1, testList: 1, testAdmin: 1 };
+  const READ_ONLY = { load: 1, readings: 1, audio: 1, testList: 1, testAdmin: 1, hwList: 1, hwAdmin: 1 };
   const lock = READ_ONLY[act0] ? null : LockService.getScriptLock();
   if (lock) lock.waitLock(20000);
   try {
@@ -269,6 +269,7 @@ function doPost(e) {
 
     /* ---- Bài kiểm tra ---- */
     if (act.indexOf('test') === 0) { const out = testAction_(act, b, ac); if (out) return json_(out); }
+    if (act.indexOf('hw') === 0) { const out = hwAction_(act, b, ac); if (out) return json_(out); }
 
     return json_({ ok: false, error: 'unknown_action' });
   } catch (err) {
@@ -332,7 +333,7 @@ function teacherData_(b) {
       return { t: r[0] instanceof Date ? r[0].toISOString() : String(r[0]), eid: r[1], sid: r[2], name: r[3], cls: r[4], level: r[5], type: r[6], lesson: r[7], data: data };
     });
   }
-  const ac = sheet_(ACCOUNTS, AC_HEAD), m = ac.getLastRow() - 1, KEEP = /^ww_(known|speak_first|exam)_/;
+  const ac = sheet_(ACCOUNTS, AC_HEAD), m = ac.getLastRow() - 1, KEEP = /^ww_(known|speak_first|exam|hw)_/;
   const accounts = m < 1 ? [] : ac.getRange(2, 1, m, AC_HEAD.length).getValues().map(row => {
     const p = profileOf_(row), d = dataOf_(row), slim = {};
     Object.keys(d).forEach(k => { if (KEEP.test(k)) slim[k] = d[k]; });
@@ -607,6 +608,37 @@ function pronAction_(act, b, ac) {
       if (!f.r) return { ok: false, error: 'not_found' };
       sh.getRange(f.r, 10, 1, 3).setValues([[c, c ? now : '', '']]);
       return { ok: true, cAt: c ? now.getTime() : 0 }; });
+  }
+  return null;
+}
+
+
+/* ======================= BÀI TẬP VỀ NHÀ =======================
+   Mỗi dòng: Mã | Tiêu đề | Cập nhật | Nội dung (JSON: hạn nộp, giao cho lớp/học viên nào, các bài + hoạt động cần làm).
+   Web tự xét học viên đã làm xong chưa từ tiến độ học (không cần nộp riêng). */
+const HW = 'BaiTapVeNha', HW_HEAD = ['Mã', 'Tiêu đề', 'Cập nhật', 'Nội dung (JSON)'];
+function hwAll_() { return rowsOf_(sheet_(HW, HW_HEAD), HW_HEAD.length).map(r => { try { return JSON.parse(r[3]); } catch (e) { return null; } }).filter(Boolean); }
+function hwAction_(act, b, ac) {
+  if (act === 'hwList') {
+    const r = authRow_(ac, b.u, b.token); if (!r) return { ok: false, error: 'auth' };
+    const p = profileOf_(row_(ac, r)), u = p.username.toLowerCase(), g = p.cls + '|' + p.level;
+    const list = hwAll_().filter(h => (h.students || []).map(x => String(x).toLowerCase()).indexOf(u) >= 0 || (h.groups || []).indexOf(g) >= 0);
+    return { ok: true, now: Date.now(), homework: list };
+  }
+  if (!teacherOk_(b.key)) return { ok: false, error: 'unauthorized' };
+  if (act === 'hwAdmin') return { ok: true, now: Date.now(), homework: hwAll_() };
+  const sh = sheet_(HW, HW_HEAD), rows = rowsOf_(sh, HW_HEAD.length);
+  if (act === 'hwSave') {
+    const H = b.hw || {}; if (!H.id || !Array.isArray(H.items)) return { ok: false, error: 'missing' };
+    const js = JSON.stringify(H); if (js.length > MAX_DATA) return { ok: false, error: 'too_large' };
+    const i = rows.findIndex(x => String(x[0]) === String(H.id));
+    if (i >= 0) sh.getRange(i + 2, 2, 1, 3).setValues([[str_(H.title, 200), new Date(), js]]);
+    else sh.appendRow([H.id, str_(H.title, 200), new Date(), js]);
+    return { ok: true };
+  }
+  if (act === 'hwDelete') {
+    const i = rows.findIndex(x => String(x[0]) === String(b.id)); if (i >= 0) sh.deleteRow(i + 2);
+    return { ok: true };
   }
   return null;
 }
