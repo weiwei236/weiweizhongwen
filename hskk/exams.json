@@ -129,6 +129,102 @@
      ]
     }
    ]
+  },
+  {
+   "id": "h4s1",
+   "title": "HSK（四级）口语",
+   "sub": "样卷 · Đề mẫu",
+   "type": "HSK口语",
+   "level": "hsk4",
+   "base": "hskk/h4s1/",
+   "parts": [
+    {
+     "zh": "考前问答",
+     "name": "个人信息",
+     "vi": "Thông tin thí sinh",
+     "intro": "start.mp3",
+     "sec": 10,
+     "info": true,
+     "items": [
+      {
+       "n": "i1",
+       "label": "问1",
+       "audio": "info_1.mp3"
+      },
+      {
+       "n": "i2",
+       "label": "问2",
+       "audio": "info_2.mp3"
+      },
+      {
+       "n": "i3",
+       "label": "问3",
+       "audio": "info_3.mp3"
+      }
+     ]
+    },
+    {
+     "zh": "第一部分",
+     "name": "听后复述",
+     "vi": "Nghe và kể lại",
+     "intro": "p1_intro.mp3",
+     "ting": true,
+     "retell": true,
+     "sec": 40,
+     "items": [
+      {
+       "n": 1,
+       "audio": "p1_1.mp3"
+      },
+      {
+       "n": 2,
+       "audio": "p1_2.mp3"
+      }
+     ]
+    },
+    {
+     "zh": "第二部分",
+     "name": "看图说话",
+     "vi": "Nhìn hình nói",
+     "ask": true,
+     "prep": 180,
+     "sec": 120,
+     "items": [
+      {
+       "n": 3,
+       "audio": "p2_3.mp3",
+       "go": "p2_3go.mp3",
+       "imgs": [
+        "pic3_1.webp",
+        "pic3_2.webp",
+        "pic3_3.webp"
+       ]
+      }
+     ]
+    },
+    {
+     "zh": "第三部分",
+     "name": "回答问题",
+     "vi": "Trả lời câu hỏi",
+     "ask": true,
+     "prep": 210,
+     "sec": 120,
+     "items": [
+      {
+       "n": 4,
+       "audio": "p3_4.mp3",
+       "go": "p3_4go.mp3",
+       "q": "如果给你七天假，你打算怎么安排？"
+      },
+      {
+       "n": 5,
+       "audio": "p3_5.mp3",
+       "go": "p3_5go.mp3",
+       "q": "刚到一个新公司工作时，为了使自己更快适应环境，你会怎么做？"
+      }
+     ]
+    }
+   ]
   }
  ]
 }
