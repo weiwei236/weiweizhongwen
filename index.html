@@ -16806,7 +16806,7 @@ const KTA = {
       ${tests.length > 1 ? `<div class="seg">${tests.map(x => `<button data-sel="${esc(x.id)}" aria-pressed="${x.id === this.sel}">${esc(x.title)}</button>`).join("")}</div>` : ""}
       ${t ? `<div class="panel kt-admin">
         <div class="t-top"><div><h2>${esc(t.title)}</h2><p class="muted">${nq} câu · ${mins} phút · ${t.open ? "<b class='ok-t'>Đang mở</b>" : "Đang đóng"} · ${t.released ? "Đã công bố điểm" : "Chưa công bố điểm"}</p></div>
-          <div class="t-acts"><button class="btn ${t.open ? "bad" : "primary"}" id="kaOpen">${t.open ? "Đóng bài kiểm tra" : "Mở bài kiểm tra"}</button><button class="btn" id="kaRel">${t.released ? "Ẩn điểm" : "Công bố điểm"}</button><button class="btn" id="kaEdit">Sửa nội dung đề</button><button class="btn" id="kaAud">${ICON.sound}Tạo audio phần Nghe</button></div></div>
+          <div class="t-acts"><button class="btn ${t.open ? "bad" : "primary"}" id="kaOpen">${t.open ? "Đóng bài kiểm tra" : "Mở bài kiểm tra"}</button><button class="btn" id="kaRel">${t.released ? "Ẩn điểm" : "Công bố điểm"}</button><button class="btn" id="kaEdit">Sửa nội dung đề</button><button class="btn" id="kaAud">${ICON.sound}Tạo audio phần Nghe</button><button class="btn bad" id="kaDel">Xoá đề</button></div></div>
         <form class="kt-passrow" id="kaPassF"><label>Mật khẩu bài kiểm tra<input class="inp" id="kaPass" value="${esc(t.pass)}" placeholder="VD: weiwei2026" autocomplete="off"></label><button class="btn">Lưu mật khẩu</button>
           <span class="muted">${t.pass ? "" : "Chưa đặt mật khẩu – học viên chưa vào làm được."}</span></form>
         <div class="kt-notif"><button class="btn sm" id="kaNotif">Bật thông báo cảnh báo trên máy này</button> <small class="muted">Khi có học viên rời trang, trang này sẽ kêu "bíp" và hiện thông báo.</small></div>
@@ -16839,6 +16839,10 @@ const KTA = {
     $("#kaPassF").onsubmit = e => { e.preventDefault(); call("testMeta", { id: t.id, pass: $("#kaPass").value.trim() }, "Đã lưu mật khẩu."); };
     $("#kaAud").onclick = () => { this.audioOpen = true; KTAudio.render($("#kaAudio"), t); $("#kaAudio").scrollIntoView({ behavior: "smooth" }); };
     $("#kaEdit").onclick = () => { this.editing = JSON.parse(JSON.stringify(t.test)); this.renderEditor(); };
+    $("#kaDel").onclick = () => { const b = $("#kaDel"), n = this.data.attempts.filter(a => a.id === t.id).length;
+      if(!b.dataset.armed){ b.dataset.armed = 1; b.textContent = n ? `Bấm lần nữa – xoá đề và ${n} bài làm` : "Bấm lần nữa để xoá hẳn đề"; return; }
+      if(t.open){ this.msg = "Hãy đóng bài kiểm tra trước khi xoá."; return this.draw(); }
+      this.sel = null; call("testDelete", { id: t.id }, `Đã xoá đề “${t.title}”${n ? ` cùng ${n} bài làm` : ""}.`); };
     $("#kaNotif").onclick = async () => { try{ const p = await Notification.requestPermission(); toast(p === "granted" ? "Đã bật thông báo." : "Trình duyệt chưa cho phép thông báo."); }catch(e){ toast("Trình duyệt này không hỗ trợ thông báo."); } };
     const cl = $("#kaClearLog"); if(cl) cl.onclick = () => { if(!cl.dataset.armed){ cl.dataset.armed = 1; cl.textContent = "Bấm lần nữa để xoá hẳn"; return; }
       call("testClearEvents", { id: t.id }, "Đã xoá nhật ký cảnh báo của bài kiểm tra."); };

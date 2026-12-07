@@ -465,6 +465,17 @@ function testAction_(act, b, ac) {
     if (b.pass != null) tr.sh.getRange(tr.r, 5).setValue(str_(b.pass, 40));
     return { ok: true };
   }
+  if (act === 'testDelete') {
+    const tr = testRow_(b.id); if (!tr.r) return { ok: false, error: 'no_test' };
+    const T = testDef_(tr.row) || {}, files = [];
+    (T.sections || []).forEach(sec => { [sec.file].concat((sec.parts || []).map(p => p.audio)).forEach(f => { const m = String(f || '').match(/^drive:(.+)$/); if (m) files.push(m[1]); }); });
+    tr.sh.deleteRow(tr.r);
+    const others = JSON.stringify(rowsOf_(sheet_(TESTS, T_HEAD), T_HEAD.length).map(r => r[6]));
+    files.forEach(id => { if (others.indexOf(id) < 0) trash_(id); });          /* file nghe chỉ bỏ vào thùng rác Drive nếu đề khác không dùng */
+    const att = filterRows_(sheet_(ATT, A_HEAD), A_HEAD.length, r => String(r[1]) !== String(b.id));
+    filterRows_(sheet_(TEV, E_HEAD), E_HEAD.length, r => String(r[1]) !== String(b.id));
+    return { ok: true, attempts: att };
+  }
   if (act === 'testClearEvents') {
     const removed = filterRows_(sheet_(TEV, E_HEAD), E_HEAD.length, r => r[1] !== b.id);
     const sh = sheet_(ATT, A_HEAD), rows = rowsOf_(sh, A_HEAD.length);
