@@ -15876,7 +15876,7 @@ const Grammar = {
   /* thẻ giới thiệu trò chơi; side = đặt dọc bên phải phần luyện tập */
   gameCard(g, side){
     return `<button class="gr-gcard${side ? " side" : ""}" data-grgame="${esc(g[0])}" data-grt="${esc(g[1])}"><img src="img/xiaoyu-game.webp" alt="" loading="lazy">
-      <span class="gr-gtxt"><small>🎮 Trò chơi ngữ pháp · 3 màn · khoảng 10 phút</small><b class="han">${esc(g[1])}</b><span>${esc(g[2] || "")}</span><i>Chơi ngay ▶</i></span></button>`;
+      <span class="gr-gtxt"><small>🎮 Trò chơi ngữ pháp · 3 màn · khoảng 10 phút</small><b class="han">${esc(g[1])}</b><i>Chơi ngay ▶</i></span></button>`;
   },
   /* luyện tập: hội thoại – mỗi câu thoại 1 dòng, các câu thoại cùng 1 câu thẳng hàng; {đáp án} = ô trống bấm để hiện */
   prac(b){
