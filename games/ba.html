@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>把它放好！· Câu chữ 把</title>
+<style>
+:root{--bg:#F1F8F3;--ink:#17332A;--muted:#58715F;--line:#CFE1D5;--accent:#21836A;--good:#2C9A58;--bad:#C2513A;--gold:#E8B52A;
+  --han:"KaiTi","楷体","STKaiti","Kaiti SC","LXGW WenKai","Noto Serif SC",serif;--body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px}
+button{font:inherit;color:inherit;cursor:pointer}
+.han{font-family:var(--han)}
+.py{font-family:"Noto Sans","Segoe UI",Arial,sans-serif;color:var(--muted)}
+#app{max-width:1760px;margin:0 auto;padding:14px}
+/* khung & nút kiểu pixel */
+.px{background:#fff;border:4px solid var(--ink);box-shadow:6px 6px 0 rgba(23,51,42,.25)}
+.pbtn{background:#fff;border:4px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:10px 18px;font-weight:700;transition:transform .06s}
+.pbtn:hover{background:#E4F3DC}
+.pbtn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.pbtn.pri{background:var(--accent);color:#fff}
+.pbtn.pri:hover{background:#1b6f5a}
+.pbtn:disabled{opacity:.45;cursor:default;transform:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.top h1{margin:0;font-size:22px}
+.top .tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools .pbtn{padding:6px 12px;font-size:14px}
+.tools .pbtn[aria-pressed=true]{background:var(--ink);color:#fff}
+/* sân khấu */
+.stage{position:relative;width:100%;aspect-ratio:1672/941;background-size:100% 100%;overflow:hidden}
+.stage img.sp{position:absolute;pointer-events:none;transform-origin:50% 100%}
+.stage img.sp.flip{transform:scaleX(-1)}
+.mark{position:absolute;transform:translate(-50%,-100%);pointer-events:none;text-align:center;font-weight:800;color:#fff;font-size:clamp(11px,1.6vw,18px);line-height:1;z-index:900}
+.mark b{display:inline-block;background:#D7262E;border:3px solid var(--ink);padding:3px 7px;font-family:var(--han);box-shadow:3px 3px 0 rgba(0,0,0,.3)}
+.mark i{display:block;color:#D7262E;font-style:normal;font-size:1.3em;margin-top:-4px;animation:bob 1s infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+.bub{position:absolute;transform:translate(-50%,-100%);background:#fff;border:3px solid var(--ink);padding:2px 9px;font-weight:900;font-size:clamp(14px,2.2vw,26px);z-index:950;pointer-events:none;animation:pop .3s}
+@keyframes pop{from{transform:translate(-50%,-80%) scale(.3)}}
+.toast{position:absolute;left:50%;top:6%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;font-weight:700;z-index:999;border:3px solid #fff;box-shadow:4px 4px 0 rgba(0,0,0,.3);text-align:center;max-width:90%}
+svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:800}
+.replay{position:absolute;right:10px;bottom:10px;z-index:990;padding:6px 12px;font-size:14px}
+/* bố cục: sân khấu bên trái, khu trả lời bên phải */
+.play{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:16px;align-items:start}
+.play .stbox{padding:6px;width:100%;max-width:calc((100vh - 100px) * 1.777);justify-self:center}
+.play .panel{margin-top:0;position:sticky;top:10px}
+.play .sent{font-size:clamp(28px,2.6vw,40px)} .play .tile{font-size:clamp(20px,2vw,28px)}
+@media (max-width:1050px){.play{grid-template-columns:1fr}.play .panel{position:static}}
+.alt{margin-top:6px;font-size:15px}
+.alt .han{font-size:22px!important}
+/* khu trả lời */
+.panel{margin-top:14px;padding:16px 18px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-size:14px;font-weight:700}
+.dots{display:flex;gap:5px}
+.dots i{width:14px;height:14px;border:3px solid var(--ink);background:#fff;display:block}
+.dots i.ok{background:var(--good)} .dots i.half{background:var(--gold)} .dots i.cur{background:#FDE68A}
+.cap{margin:8px 0 2px;font-size:15px;color:var(--muted)}
+.sent{font-family:var(--han);font-size:clamp(28px,4.2vw,46px);margin:6px 0;display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-height:1.4em}
+.blank{display:inline-block;min-width:1.6em;border-bottom:5px solid var(--ink);text-align:center;color:var(--accent)}
+.blank.w2{min-width:2.6em}
+.opts{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+.opts .pbtn{font-family:var(--han);font-size:clamp(26px,3.6vw,40px);min-width:110px;padding:6px 22px;font-weight:400}
+.opts .pbtn.sel{background:#FDE68A}
+.opts.sm .pbtn{font-size:clamp(22px,3vw,32px);min-width:64px;padding:4px 14px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.row>span{font-size:14px;color:var(--muted);font-weight:700;min-width:70px}
+.fb{margin-top:12px;min-height:1.6em;font-weight:700}
+.fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.full{margin-top:8px;padding:10px 14px;background:#E4F3DC;border:3px dashed var(--accent);display:none}
+.full .han{font-size:clamp(22px,3vw,32px)}
+.full .vi{color:var(--muted);font-size:15px}
+.acts{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+/* màn 3: xếp thẻ */
+.line{min-height:66px;border:4px dashed var(--line);padding:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#FAFDFB}
+.pool{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;min-height:58px}
+.tile{font-family:var(--han);font-size:clamp(22px,3vw,32px);padding:2px 14px;background:#fff;border:4px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.tile:hover{background:#E4F3DC}
+.line .tile{background:#FFF7D6}
+.tile.place{border-color:#7a5b16}
+/* màn hình chọn màn / tổng kết */
+.home{text-align:center;padding:26px 18px}
+.home h2{font-family:var(--han);font-size:clamp(40px,7vw,72px);margin:4px 0;color:var(--accent);text-shadow:4px 4px 0 rgba(23,51,42,.15)}
+.home p{color:var(--muted);margin:6px 0 18px}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0}
+.lv button{padding:16px;text-align:left;background:#fff;border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.lv button:disabled{opacity:.45;cursor:not-allowed}
+.lv button b{display:block;font-size:19px}
+.lv button small{color:var(--muted);display:block;margin-top:4px}
+.lv .st{color:var(--gold);font-size:22px;letter-spacing:2px}
+@media (max-width:700px){.lv{grid-template-columns:1fr}}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.sum div{background:#fff;border:3px solid var(--ink);padding:8px}
+.sum svg{width:100%;height:auto;display:block}
+.sum b{font-family:var(--han);font-size:26px}
+@media (max-width:700px){.sum{grid-template-columns:repeat(2,1fr)}}
+.stars{font-size:46px;color:var(--gold);letter-spacing:6px}
+.load{padding:60px;text-align:center;color:var(--muted)}
+.stage{touch-action:manipulation}
+.stage img.sp.it{pointer-events:auto;cursor:grab;touch-action:none;transition:filter .15s}
+.stage img.sp.it:hover{filter:drop-shadow(0 0 6px #FDE68A) drop-shadow(0 0 2px #fff)}
+.pl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
+.chip{background:#fff;border:3px solid var(--ink);padding:6px 12px;font-weight:700;box-shadow:3px 3px 0 rgba(23,51,42,.2)}
+.hst{display:grid;gap:6px;margin:12px 0}
+.hrow{display:grid;grid-template-columns:1fr auto 52px;gap:8px;align-items:center;background:#fff;border:3px solid var(--line);padding:6px 10px;text-align:left}
+.hrow.done{border-color:#FDE68A;background:#FFFBEA}.hrow.ok{border-color:var(--good);background:#EAF7EE}.hrow.no{border-color:var(--bad);background:#FCEDEA}
+.hrow.me{border-color:var(--accent);background:#E4F3DC}
+.hrow em{font-style:normal;font-weight:900;color:var(--accent);text-align:right}
+.hrow .han{font-size:18px}
+.board{display:grid;gap:8px;max-width:560px;margin:16px auto;font-size:18px}
+</style>
+</head>
+<body>
+<div id="app"><div class="load px">Đang tải hình…</div></div>
+<script>
+/* =====================================================================
+   把它放好！ – game câu chữ 把 (HSK3 bài 10) · chơi một mình hoặc chơi chung cả lớp (phòng chơi đồng bộ)
+   Dữ liệu câu hỏi ở LV1, LV2 – giáo viên sửa trực tiếp được. Toạ độ theo ảnh nền 1672 × 941.
+   ===================================================================== */
+const API = "https://script.google.com/macros/s/AKfycbzKTOv7Vi0zpXuJhf3lJGDxlEaUaDoeySDbylBSFOjl0FHiu8oUaYMMW2txh9BV_SLm/exec";
+const DIR = "quxiang/";
+const W = 1672, H = 941, RES = 4, ITEM_K = 3.3;
+const SCENES = { room: { bg: "room.webp", k: 4.4, depth: [600, 3.9, 920, 4.9] } };
+const kAt = y => { const d = SC.depth; if(!d) return SC.k; const t = Math.max(0, Math.min(1, (y - d[0]) / (d[2] - d[0]))); return d[1] + (d[3] - d[1]) * t; };
+const WHO = { me: ["Bạn", "我"], mom: ["Mẹ", "妈妈"], dad: ["Bố", "爸爸"], tea: ["Cô giáo", "老师"], ge: ["Anh trai", "哥哥"], fr: ["Bạn ấy", "朋友"], di: ["Em trai", "弟弟"] };
+const ITEMS = { cake: ["蛋糕", "bánh kem"], shoes: ["鞋", "đôi giày"], backpack: ["书包", "cặp sách"], fruit: ["水果", "trái cây"], clothes: ["衣服", "quần áo"],
+  cup: ["杯子", "cái cốc"], suitcase: ["箱子", "va li"], hwbook: ["作业本", "vở bài tập"], book: ["书", "quyển sách"], gift: ["礼物", "món quà"], photo: ["照片", "tấm ảnh"], bowl: ["碗", "cái bát"] };
+const FILES = ["room.webp", ...Object.keys(ITEMS).map(i => i + ".png")];
+Object.keys(WHO).forEach(w => FILES.push(w + ".png", w + "_w0.png", w + "_w1.png"));
+/* chỗ đặt đồ: rect = vùng thả [x1,y1,x2,y2] (có thể nhiều vùng), at = chỗ đồ vật nằm (đáy giữa) */
+const SPOTS = {
+  table: { zh: "桌子上", vi: "trên bàn", rect: [[470, 410, 760, 505]], at: [615, 476] },
+  chair: { zh: "椅子上", vi: "trên ghế", rect: [[383, 455, 488, 560], [738, 455, 838, 560]], at: [790, 516] },
+  sofa: { zh: "沙发上", vi: "trên ghế sofa", rect: [[1085, 375, 1445, 530]], at: [1262, 508] },
+  fridge: { zh: "冰箱里", vi: "trong tủ lạnh", rect: [[0, 240, 150, 618]], at: [75, 430], inside: true },
+  door: { zh: "门口", vi: "ở cửa ra vào", rect: [[1415, 480, 1665, 625]], at: [1545, 600] }
+};
+const FLOOR = [[300, 885], [540, 915], [780, 885], [1010, 915], [1240, 885], [1460, 915]];
+const PEOPLE = { mom: [250, 805], dad: [570, 805], tea: [890, 805], ge: [1200, 805], fr: [1490, 805] };
+const LINE_ITEMS = [[105, 918], [410, 925], [730, 925], [1050, 925], [1345, 925], [1620, 918]];
+
+/* ---------- MÀN 1: 把 + đồ vật + 放在 + nơi chốn ---------- */
+const LV1 = [
+  { t: "drag", cmd: "请把蛋糕放在桌子上。", py: "Qǐng bǎ dàngāo fàng zài zhuōzi shang.", vi: "Hãy đặt bánh kem lên bàn.", item: "cake", to: "table", items: ["cake", "shoes", "backpack", "fruit"] },
+  { t: "drag", cmd: "请把鞋放在门口。", py: "Qǐng bǎ xié fàng zài ménkǒu.", vi: "Hãy để giày ở cửa ra vào.", item: "shoes", to: "door", items: ["backpack", "shoes", "cup", "clothes"] },
+  { t: "build", who: "mom", prop: "cup", path: [[1545, 805], [1100, 800], [760, 790]], place: "table", tiles: ["妈妈", "把", "杯子", "放在", "桌子上", "了"], ans: ["妈妈把杯子放在桌子上了"], py: "Māma bǎ bēizi fàng zài zhuōzi shang le.", vi: "Mẹ để cái cốc lên bàn rồi." },
+  { t: "drag", cmd: "请把书包放在椅子上。", py: "Qǐng bǎ shūbāo fàng zài yǐzi shang.", vi: "Hãy để cặp sách lên ghế.", item: "backpack", to: "chair", items: ["suitcase", "cake", "backpack", "shoes"] },
+  { t: "drag", cmd: "请把水果放在冰箱里。", py: "Qǐng bǎ shuǐguǒ fàng zài bīngxiāng li.", vi: "Hãy để trái cây vào tủ lạnh.", item: "fruit", to: "fridge", items: ["cup", "fruit", "clothes", "hwbook"] },
+  { t: "build", who: "ge", prop: "suitcase", path: [[260, 805], [900, 800], [1380, 790]], place: "door", tiles: ["哥哥", "把", "箱子", "放在", "门口", "了"], ans: ["哥哥把箱子放在门口了"], py: "Gēge bǎ xiāngzi fàng zài ménkǒu le.", vi: "Anh trai để va li ở cửa rồi." },
+  { t: "drag", cmd: "请把衣服放在沙发上。", py: "Qǐng bǎ yīfu fàng zài shāfā shang.", vi: "Hãy để quần áo lên sofa.", item: "clothes", to: "sofa", items: ["book", "clothes", "backpack", "gift"] },
+  { t: "build", who: "di", prop: "hwbook", path: [[600, 805], [1000, 800], [1180, 790]], place: "sofa", extra: [["backpack", 420, 905]], hint: "Em trai CHƯA bỏ vở bài tập vào cặp sách (vở để trên sofa).",
+    tiles: ["弟弟", "没", "把", "作业本", "放在", "书包里"], ans: ["弟弟没把作业本放在书包里"], py: "Dìdi méi bǎ zuòyèběn fàng zài shūbāo li.", vi: "Em trai chưa bỏ vở bài tập vào cặp sách." }
+];
+/* ---------- MÀN 2: 把 + đồ vật + 送 / 还 / 带 / 拿 + 给 + người ---------- */
+const LV2 = [
+  { t: "drag", cmd: "请把礼物送给妈妈。", py: "Qǐng bǎ lǐwù sòng gěi māma.", vi: "Hãy tặng quà cho mẹ.", item: "gift", to: "mom", items: ["book", "gift", "cake", "suitcase"] },
+  { t: "drag", cmd: "请把这本书还给老师。", py: "Qǐng bǎ zhè běn shū huán gěi lǎoshī.", vi: "Hãy trả quyển sách này cho cô giáo.", item: "book", to: "tea", items: ["gift", "photo", "book", "cup"] },
+  { t: "build", who: "me", prop: "gift", path: [[1350, 830], [900, 830], [400, 830]], give: "mom", people: ["mom"], tiles: ["我", "把", "礼物", "送", "给", "妈妈", "了"], ans: ["我把礼物送给妈妈了"], py: "Wǒ bǎ lǐwù sòng gěi māma le.", vi: "Tôi tặng quà cho mẹ rồi." },
+  { t: "drag", cmd: "请把照片带给爸爸。", py: "Qǐng bǎ zhàopiàn dài gěi bàba.", vi: "Hãy mang tấm ảnh cho bố.", item: "photo", to: "dad", items: ["photo", "bowl", "gift", "shoes"] },
+  { t: "drag", cmd: "请把蛋糕拿给哥哥。", py: "Qǐng bǎ dàngāo ná gěi gēge.", vi: "Hãy cầm bánh kem đưa cho anh trai.", item: "cake", to: "ge", items: ["cup", "cake", "book", "fruit"] },
+  { t: "build", who: "ge", prop: "book", path: [[1400, 830], [900, 830], [560, 830]], give: "tea", people: ["tea"], peopleAt: { tea: [420, 815] }, tiles: ["哥哥", "把", "书", "还", "给", "老师", "了"], ans: ["哥哥把书还给老师了"], py: "Gēge bǎ shū huán gěi lǎoshī le.", vi: "Anh trai trả sách cho cô giáo rồi." },
+  { t: "drag", cmd: "请把杯子拿给朋友。", py: "Qǐng bǎ bēizi ná gěi péngyou.", vi: "Hãy cầm cái cốc đưa cho bạn ấy.", item: "cup", to: "fr", items: ["bowl", "gift", "cup", "book"] },
+  { t: "build", who: "me", prop: "book", path: [[1250, 830]], still: true, people: ["tea"], peopleAt: { tea: [420, 815] }, hint: "Bạn CHƯA trả quyển sách cho cô giáo.",
+    tiles: ["我", "还", "没", "把", "书", "还", "给", "老师"], ans: ["我还没把书还给老师"], py: "Wǒ hái méi bǎ shū huán gěi lǎoshī.", vi: "Tôi vẫn chưa trả sách cho cô giáo." }
+];
+const LEVELS = [
+  { name: "Màn 1 · Đặt vào đâu?", sub: "把 + đồ vật + 放在 + nơi chốn", qs: LV1 },
+  { name: "Màn 2 · Đưa cho ai?", sub: "把 + đồ vật + 送/还/带/拿 + 给 + người", qs: LV2 }
+];
+const SETS = { "1": LV1, "2": LV2, "all": LV1.concat(LV2) };
+const SETNAME = { "1": "Màn 1 · Đặt vào đâu?", "2": "Màn 2 · Đưa cho ai?", "all": "Cả 2 màn (16 câu)" };
+/* ======================= tiện ích ======================= */
+const $ = s => document.querySelector(s), sleep = ms => new Promise(r => setTimeout(r, ms));
+const store = { get(k, d){ try{ return JSON.parse(localStorage.getItem("ba_" + k)) ?? d; }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem("ba_" + k, JSON.stringify(v)); }catch(e){} } };
+const G = { lv: 0, i: 0, first: [], py: store.get("py", true), mute: store.get("mute", false), unlocked: store.get("unl", 1), stars: store.get("stars", [0, 0, 0]), busy: false, token: 0 };
+const IMG = {};
+function preload(){
+  const names = [...FILES];
+  Object.keys(WHO).forEach(w => names.push(w + ".png", w + "_w0.png", w + "_w1.png"));
+  return Promise.all(names.map(n => new Promise(res => { const im = new Image(); im.onload = () => { IMG[n] = im; res(); }; im.onerror = res; im.src = DIR + n; })));
+}
+/* âm thanh 8-bit */
+let AC; function beep(seq){ if(G.mute) return; try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); let t = AC.currentTime;
+  seq.forEach(([f, d, type]) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type || "square"; o.frequency.value = f; g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); t += d * .9; }); }catch(e){} }
+const SND = { tap: () => beep([[660, .05]]), ok: () => beep([[523, .09], [659, .09], [784, .16]]), no: () => beep([[220, .14, "sawtooth"], [180, .2, "sawtooth"]]), win: () => beep([[523, .1], [659, .1], [784, .1], [1047, .3]]), step: () => beep([[140, .03, "triangle"]]) };
+function say(t){ if(G.mute || !window.speechSynthesis) return; try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "zh-CN"; u.rate = .85;
+  const v = speechSynthesis.getVoices().find(v => /zh[-_]CN/i.test(v.lang)); if(v) u.voice = v; speechSynthesis.speak(u); }catch(e){} }
+
+/* ======================= sân khấu & nhân vật ======================= */
+let STG, SC;
+function setScene(name){
+  SC = SCENES[name || "house"]; STG = $("#stage"); STG.style.backgroundImage = `url(${DIR + SC.bg})`;
+  STG.querySelectorAll(".sp,.mark,.bub,.toast,svg.ov,.fg").forEach(e => e.remove());
+  (SC.fg || []).forEach(([x, y, w, h]) => { const d = document.createElement("div"); d.className = "fg";
+    Object.assign(d.style, { position: "absolute", left: x / W * 100 + "%", top: y / H * 100 + "%", width: w / W * 100 + "%", height: h / H * 100 + "%", zIndex: 2000, pointerEvents: "none",
+      backgroundImage: `url(${DIR + SC.bg})`, backgroundSize: `${W / w * 100}% ${H / h * 100}%`, backgroundPosition: `${x / (W - w) * 100}% ${y / (H - h) * 100}%` }); STG.appendChild(d); });
+}
+class Sprite {
+  constructor(name, x, y, prop){ this.name = name; this.x = x; this.y = y; this.flip = false; this.op = 1;
+    this.el = document.createElement("img"); this.el.className = "sp"; this.el.alt = ""; STG.appendChild(this.el); this.frame(name + ".png");
+    if(prop){ this.prop = document.createElement("img"); this.prop.className = "sp"; this.prop.src = DIR + prop + ".png"; this.propImg = IMG[prop + ".png"]; STG.appendChild(this.prop); }
+    this.draw(); }
+  frame(f){ this.img = IMG[f]; this.el.src = DIR + f; }
+  draw(){ const k = kAt(this.y) / RES, w = (this.img ? this.img.naturalWidth : 96) * k, h = (this.img ? this.img.naturalHeight : 288) * k;
+    Object.assign(this.el.style, { left: (this.x - w / 2) / W * 100 + "%", top: (this.y - h - (this.bob || 0)) / H * 100 + "%", width: w / W * 100 + "%", zIndex: Math.round(this.y), opacity: this.op });
+    this.el.classList.toggle("flip", this.flip); this.h = h;
+    if(this.prop && this.propImg){ const pw = this.propImg.naturalWidth * k, ph = this.propImg.naturalHeight * k, px = this.x + (this.flip ? -1 : 1) * w * .32, py = this.y - h * .38;
+      Object.assign(this.prop.style, { left: (px - pw / 2) / W * 100 + "%", top: (py - ph / 2) / H * 100 + "%", width: pw / W * 100 + "%", zIndex: Math.round(this.y) + 1, opacity: this.op }); }
+    if(this.mark) Object.assign(this.mark.style, { left: this.x / W * 100 + "%", top: (this.y - h - 6) / H * 100 + "%" }); }
+  head(){ return [this.x, this.y - this.h - 10]; }
+  async walk(pts, tok, opt = {}){
+    const sp = opt.speed || (opt.run ? 440 : 240), pre = opt.run && IMG[this.name + "_r0.png"] ? "_r" : "_w", iv = opt.run ? 105 : 190; let ph = 0; let f = 0, ft = 0;
+    for(let i = 0; i < pts.length; i++){
+      const [tx, ty] = pts[i]; if(i === 0 && opt.jump){ this.x = tx; this.y = ty; this.draw(); continue; }
+      const dx = tx - this.x, dy = ty - this.y, dist = Math.hypot(dx, dy); if(dist < 1) continue;
+      if(Math.abs(dx) > 2) this.flip = dx < 0;
+      const x0 = this.x, y0 = this.y, dur = dist / sp * 1000, t0 = performance.now();
+      await new Promise(res => { const step = now => { if(tok !== G.token) return res();
+        const p = Math.min(1, (now - t0) / dur); this.x = x0 + dx * p; this.y = y0 + dy * p;
+        if(now - ft > iv){ ft = now; f ^= 1; this.frame(this.name + pre + f + ".png"); if(f) SND.step(); }
+        if(opt.run){ ph += .35; this.bob = Math.abs(Math.sin(ph)) * 9; }
+        if(opt.fade && i === pts.length - 1) this.op = 1 - p * .9;
+        this.draw(); p < 1 ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); });
+      if(tok !== G.token) return;
+    }
+    this.bob = 0; this.frame(this.name + ".png"); this.draw();
+  }
+  remove(){ this.el.remove(); this.prop && this.prop.remove(); this.mark && this.mark.remove(); }
+}
+function meMark(sp){ const m = document.createElement("div"); m.className = "mark"; m.innerHTML = "<b>我</b><i>▼</i>"; STG.appendChild(m); sp.mark = m; sp.draw(); }
+function bubble(sp, txt, ms = 1600){ const [x, y] = sp.head(); const b = document.createElement("div"); b.className = "bub"; b.textContent = txt;
+  Object.assign(b.style, { left: x / W * 100 + "%", top: (y - 40) / H * 100 + "%" }); STG.appendChild(b); setTimeout(() => b.remove(), ms); }
+function toast(txt, ms = 2200){ const t = document.createElement("div"); t.className = "toast"; t.textContent = txt; STG.appendChild(t); if(ms) setTimeout(() => t.remove(), ms); return t; }
+function hop(sp){ const y = sp.y; let t0 = performance.now(); const f = now => { const p = (now - t0) / 500; sp.y = y - Math.sin(Math.min(p, 1) * Math.PI) * 30; sp.draw(); if(p < 1) requestAnimationFrame(f); else { sp.y = y; sp.draw(); } }; requestAnimationFrame(f); }
+/* mũi tên chỉ hướng đi + vòng tròn quanh 我 */
+function arrow(pts, me, toward){
+  STG.querySelectorAll("svg.ov").forEach(e => e.remove());
+  const col = toward ? "#2C9A58" : "#C2513A", d = pts.map((p, i) => (i ? "L" : "M") + p[0] + " " + p[1]).join(" ");
+  const ov = document.createElementNS("http://www.w3.org/2000/svg", "svg"); ov.setAttribute("viewBox", `0 0 ${W} ${H}`); ov.setAttribute("class", "ov");
+  ov.innerHTML = `<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${col}"/></marker></defs>
+    <path d="${d}" fill="none" stroke="#fff" stroke-width="22" stroke-linejoin="round" opacity=".8"/><path d="${d}" fill="none" stroke="${col}" stroke-width="12" stroke-dasharray="26 14" stroke-linejoin="round" marker-end="url(#ah)"/>
+    <circle cx="${me.x}" cy="${me.y - me.h / 2}" r="${me.h * .75}" fill="none" stroke="#D7262E" stroke-width="8" stroke-dasharray="14 10"/>`;
+  STG.appendChild(ov);
+}
+
+/* ======================= đồ vật kéo thả ======================= */
+class Item {
+  constructor(id, x, y){ this.id = id; this.x = x; this.y = y; this.op = 1; this.sc = 1;
+    this.el = document.createElement("img"); this.el.className = "sp it"; this.el.alt = ITEMS[id] ? ITEMS[id][0] : ""; this.el.src = DIR + id + ".png"; this.img = IMG[id + ".png"];
+    this.el.draggable = false; this.el._item = this; STG.appendChild(this.el); this.home = [x, y]; this.draw(); }
+  draw(){ const w = (this.img ? this.img.naturalWidth : 80) / RES * ITEM_K * this.sc, h = (this.img ? this.img.naturalHeight : 80) / RES * ITEM_K * this.sc;
+    Object.assign(this.el.style, { left: (this.x - w / 2) / W * 100 + "%", top: (this.y - h) / H * 100 + "%", width: w / W * 100 + "%", zIndex: this.z || Math.round(this.y) + 2, opacity: this.op }); this.w = w; this.h = h; }
+  moveTo(x, y, ms = 380, end = {}){ const x0 = this.x, y0 = this.y, t0 = performance.now(), s0 = this.sc, o0 = this.op;
+    return new Promise(res => { const f = now => { const p = Math.min(1, (now - t0) / ms), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      this.x = x0 + (x - x0) * e; this.y = y0 + (y - y0) * e - Math.sin(p * Math.PI) * 40;
+      if(end.sc != null) this.sc = s0 + (end.sc - s0) * e; if(end.op != null) this.op = o0 + (end.op - o0) * e;
+      this.draw(); p < 1 ? requestAnimationFrame(f) : res(); }; requestAnimationFrame(f); }); }
+  async placeAt(spot){ const S0 = SPOTS[spot]; if(!S0) return; this.z = 0; await this.moveTo(S0.at[0], S0.at[1], 420, S0.inside ? { sc: .4, op: 0 } : {}); this.home = [this.x, this.y]; }
+  remove(){ this.el.remove(); }
+}
+Sprite.prototype.setProp = function(id){ if(this.prop) this.prop.remove(); this.prop = null; this.propImg = null;
+  if(id){ this.prop = document.createElement("img"); this.prop.className = "sp"; this.prop.src = DIR + id + ".png"; this.propImg = IMG[id + ".png"]; STG.appendChild(this.prop); } this.draw(); };
+Sprite.prototype.bbox = function(){ const k = kAt(this.y) / RES, w = (this.img ? this.img.naturalWidth : 96) * k, h = (this.img ? this.img.naturalHeight : 288) * k;
+  return [this.x - w / 2 - 20, this.y - h - 10, this.x + w / 2 + 20, this.y + 10]; };
+
+/* ======================= chung ======================= */
+const AUTH = (() => { try{ return JSON.parse(localStorage.getItem("ww_auth") || "null"); }catch(e){ return null; } })();
+async function api(action, body, ms = 15000){ const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms);
+  try{ const r = await fetch(API, { method: "POST", body: JSON.stringify({ action, ...body }), signal: ctl.signal, redirect: "follow" }); return await r.json(); }
+  catch(e){ return { ok: false, error: "network" }; } finally{ clearTimeout(tm); } }
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function topbar(title, extra = ""){
+  return `<div class="top"><h1>${title}</h1><div class="tools">${extra}
+    <button class="pbtn" id="tPy" aria-pressed="${G.py}">Pinyin</button><button class="pbtn" id="tMute" aria-pressed="${G.mute}">${G.mute ? "🔇 Tắt tiếng" : "🔊 Âm thanh"}</button>
+    ${title ? `<button class="pbtn" id="tHome">☰ ${LIVE ? "Rời phòng" : "Chọn màn"}</button>` : ""}</div></div>`;
+}
+function bindTop(redraw){
+  $("#tPy").onclick = () => { G.py = !G.py; store.set("py", G.py); document.querySelectorAll(".pyl").forEach(e => e.hidden = !G.py); const f = $("#fullP"); if(f) f.hidden = !G.py; $("#tPy").setAttribute("aria-pressed", G.py); };
+  $("#tMute").onclick = () => { G.mute = !G.mute; store.set("mute", G.mute); if(G.mute) try{ speechSynthesis.cancel(); }catch(e){} $("#tMute").setAttribute("aria-pressed", G.mute); $("#tMute").textContent = G.mute ? "🔇 Tắt tiếng" : "🔊 Âm thanh"; };
+  const h = $("#tHome"); if(h) h.onclick = () => { G.token++; liveStop(); home(); };
+}
+function home(){
+  G.token++;
+  $("#app").innerHTML = topbar("") + `<div class="px home"><div class="han" style="font-size:18px;color:var(--muted)">薇薇中文 · Câu chữ 把 (HSK3 bài 10)</div><h2>把它放好！</h2>
+    <p>Đọc câu lệnh rồi <b>kéo đồ vật</b> đến đúng chỗ, đúng người. Xem nhân vật làm rồi <b>xếp câu</b> có 把.</p>
+    <div class="lv">${LEVELS.map((L, i) => `<button data-lv="${i}"><b>${L.name}</b><small class="han" style="font-size:15px">${L.sub}</small><span class="st">${"★".repeat(G.stars[i] || 0)}${"☆".repeat(3 - (G.stars[i] || 0))}</span></button>`).join("")}
+      <button id="join" style="background:#FFF7D6"><b>👥 Vào phòng chơi của lớp</b><small>Nhập mã phòng cô đưa để chơi cùng cả lớp.</small></button></div>
+    <button class="pbtn" id="host" style="font-size:13px;padding:5px 10px">Giáo viên: mở phòng chơi cho lớp</button></div>`;
+  bindTop(home);
+  document.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => { SND.tap(); start(+b.dataset.lv); });
+  $("#join").onclick = joinScreen; $("#host").onclick = hostScreen;
+}
+function start(lv){ G.lv = lv; G.i = 0; G.first = []; G.qs = LEVELS[lv].qs; question(G.qs[0]); }
+
+/* ======================= vẽ một câu ======================= */
+let ME, MOV, ITS = [], PPL = {};
+function layout(title, side){
+  $("#app").innerHTML = topbar(title) + `<div class="play"><div class="px stbox"><div class="stage" id="stage"><button class="pbtn replay" id="rep" hidden>▶ Xem lại</button></div></div>
+    <div class="px panel" id="panel">${side}</div></div>`;
+  bindTop(() => {});
+  STG = $("#stage");
+}
+/* dựng cảnh của câu q (chưa chạy phim) */
+function stageFor(q){
+  setScene("room"); ITS = []; PPL = {}; MOV = null; ME = null;
+  if(q.t === "drag"){
+    if(G.isL2(q)) Object.keys(PEOPLE).forEach(p => { const s = new Sprite(p, PEOPLE[p][0], PEOPLE[p][1]); s.flip = PEOPLE[p][0] > W / 2; s.draw(); PPL[p] = s; });
+    const pos = G.isL2(q) ? LINE_ITEMS : FLOOR;
+    q.items.forEach((id, k) => ITS.push(new Item(id, pos[k + (G.isL2(q) ? 1 : 1)][0], pos[k + 1][1])));
+  } else {
+    (q.people || []).forEach(p => { const at = (q.peopleAt || {})[p] || PEOPLE[p]; const s = new Sprite(p, at[0], at[1]); s.flip = at[0] > W / 2; s.draw(); PPL[p] = s; });
+    (q.extra || []).forEach(([id, x, y]) => ITS.push(new Item(id, x, y)));
+  }
+}
+G.isL2 = q => LV2.includes(q);
+/* phim của câu xếp thẻ */
+async function playBuild(q, tok){
+  if(MOV) MOV.remove(); ITS.filter(i => i.fromProp).forEach(i => i.remove()); ITS = ITS.filter(i => !i.fromProp);
+  Object.keys(PPL).forEach(p => PPL[p].setProp(null));
+  MOV = new Sprite(q.who, q.path[0][0], q.path[0][1], q.prop); if(q.who === "me") meMark(MOV);
+  MOV.flip = q.path.length > 1 ? q.path[1][0] < q.path[0][0] : q.path[0][0] > W / 2; MOV.draw();
+  await sleep(500); if(tok !== G.token) return;
+  if(q.still){ bubble(MOV, "…", 1800); return; }
+  await MOV.walk(q.path, tok, { jump: true }); if(tok !== G.token) return;
+  if(q.place){ const k = kAt(MOV.y) / RES, w = MOV.img.naturalWidth * k, h = MOV.img.naturalHeight * k;
+    const it = new Item(q.prop, MOV.x + (MOV.flip ? -1 : 1) * w * .32, MOV.y - h * .38 + 30); it.fromProp = true; ITS.push(it); MOV.setProp(null);
+    await it.placeAt(q.place); }
+  if(q.give){ await sleep(200); MOV.setProp(null); PPL[q.give].setProp(q.prop); hop(PPL[q.give]); bubble(PPL[q.give], "谢谢！", 1500); }
+}
+function cmdHTML(q){
+  if(q.t === "drag") return `<div class="cap">Đọc câu lệnh rồi kéo đồ vật:</div><div class="sent" style="font-size:clamp(26px,2.4vw,36px)">${q.cmd}</div><div class="py pyl" ${G.py ? "" : "hidden"}>${q.py}</div>
+    <button class="pbtn" id="sayQ" style="margin-top:8px;font-size:14px;padding:5px 12px">🔊 Nghe câu lệnh</button>`;
+  return `<div class="cap">Xem phim rồi bấm thẻ để xếp câu${q.hint ? `:<br><b style="color:var(--ink)">💬 ${q.hint}</b>` : ""}</div><div class="line" id="line"></div><div class="pool" id="pool"></div>
+    <div class="acts" style="justify-content:flex-start"><button class="pbtn" id="clr">↺ Xếp lại</button><button class="pbtn pri" id="chk" disabled>${LIVE ? "Gửi câu trả lời" : "Kiểm tra"}</button></div>`;
+}
+/* chạy một câu (dùng cho cả chơi một mình và phòng chơi) */
+async function runQ(q, tok, at){
+  stageFor(q);
+  if(at){ const wait = at - (Date.now() + LIVE.skew); if(wait > 0){ const t = toast("Chuẩn bị…", 0); await sleep(wait); t.remove(); } if(tok !== G.token) return; }
+  if(q.t === "drag"){ say(q.cmd.replace(/[。！]/g, "")); }
+  else await playBuild(q, tok);
+}
+const qSentence = q => q.t === "drag" ? q.cmd.replace("请", "我") .replace("。", "了。") : q.ans[0] + "。";
+
+/* ---------- tương tác: kéo thả ---------- */
+function dropTarget(q, x, y){
+  if(G.isL2(q)){ for(const p in PPL){ const b = PPL[p].bbox(); if(x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]) return p; } return null; }
+  for(const s in SPOTS) if(SPOTS[s].rect.some(r => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3])) return s;
+  return null;
+}
+function enableDrag(q, onDrop){
+  STG.onpointerdown = e => { const el = e.target.closest(".it"); if(!el || G.noDrag) return; e.preventDefault();
+    const it = el._item, r = STG.getBoundingClientRect(), bx = (e.clientX - r.left) / r.width * W, by = (e.clientY - r.top) / r.height * H;
+    G.drag = { it, dx: it.x - bx, dy: it.y - by }; it.z = 6000; it.sc = 1.15; it.draw(); STG.setPointerCapture(e.pointerId); SND.tap(); };
+  STG.onpointermove = e => { if(!G.drag) return; const r = STG.getBoundingClientRect(), bx = (e.clientX - r.left) / r.width * W, by = (e.clientY - r.top) / r.height * H;
+    G.drag.it.x = bx + G.drag.dx; G.drag.it.y = by + G.drag.dy; G.drag.it.draw();
+    const tg = dropTarget(q, bx, by); STG.querySelectorAll(".hl").forEach(x => x.remove()); if(tg) hiTarget(q, tg); };
+  STG.onpointerup = STG.onpointercancel = e => { if(!G.drag) return; const it = G.drag.it; G.drag = null; it.sc = 1; it.z = 0;
+    const r = STG.getBoundingClientRect(), bx = (e.clientX - r.left) / r.width * W, by = (e.clientY - r.top) / r.height * H;
+    STG.querySelectorAll(".hl").forEach(x => x.remove());
+    const tg = dropTarget(q, bx, by); if(!tg){ it.moveTo(it.home[0], it.home[1], 300); return; } onDrop(it, tg); };
+}
+function hiTarget(q, tg){ let b;
+  if(G.isL2(q)) b = PPL[tg].bbox(); else { const rs = SPOTS[tg].rect; b = [Math.min(...rs.map(r => r[0])), Math.min(...rs.map(r => r[1])), Math.max(...rs.map(r => r[2])), Math.max(...rs.map(r => r[3]))]; }
+  const d = document.createElement("div"); d.className = "hl";
+  Object.assign(d.style, { position: "absolute", left: b[0] / W * 100 + "%", top: b[1] / H * 100 + "%", width: (b[2] - b[0]) / W * 100 + "%", height: (b[3] - b[1]) / H * 100 + "%",
+    border: "4px dashed #FDE68A", background: "rgba(253,230,138,.18)", borderRadius: "10px", zIndex: 5000, pointerEvents: "none" }); STG.appendChild(d); }
+async function deliver(q, it, tg){ /* đặt đồ vật đến chỗ / người tg */
+  if(G.isL2(q)){ const p = PPL[tg]; it.remove(); ITS = ITS.filter(x => x !== it); p.setProp(it.id); hop(p); bubble(p, "谢谢！", 1400); }
+  else await it.placeAt(tg); }
+const nameOf = (q, tg) => G.isL2(q) ? WHO[tg][1] + " (" + WHO[tg][0].toLowerCase() + ")" : SPOTS[tg].zh + " (" + SPOTS[tg].vi + ")";
+function judgeDrag(q, it, tg){
+  if(it.id === q.item && tg === q.to) return "";
+  if(it.id !== q.item) return `Đây là ${ITEMS[it.id][0]} (${ITEMS[it.id][1]}), câu lệnh cần ${ITEMS[q.item][0]}.`;
+  return `Bạn đưa đến ${nameOf(q, tg)}. Đọc lại câu lệnh nhé.`;
+}
+/* ---------- tương tác: xếp thẻ ---------- */
+function setupTiles(q, onCheck){
+  const order = [...q.tiles.keys()].sort(() => Math.random() - .5); if(order.every((v, i) => v === i)) order.reverse();
+  G.pool = order.map(i => q.tiles[i]); G.line = [];
+  const draw = () => { const t = (w, i, where) => `<button class="tile" data-${where}="${i}">${w}</button>`;
+    $("#line").innerHTML = G.line.map((w, i) => t(w, i, "ln")).join("") || `<span style="color:var(--muted)">…</span>`;
+    $("#pool").innerHTML = G.pool.map((w, i) => t(w, i, "pl")).join("");
+    document.querySelectorAll("[data-pl]").forEach(b => b.onclick = () => { if(G.done) return; SND.tap(); G.line.push(G.pool.splice(+b.dataset.pl, 1)[0]); draw(); });
+    document.querySelectorAll("[data-ln]").forEach(b => b.onclick = () => { if(G.done) return; SND.tap(); G.pool.push(G.line.splice(+b.dataset.ln, 1)[0]); draw(); });
+    $("#chk").disabled = G.pool.length > 0; };
+  draw(); G.redrawTiles = draw;
+  $("#clr").onclick = () => { if(G.done) return; G.pool = G.pool.concat(G.line); G.line = []; draw(); };
+  $("#chk").onclick = () => onCheck(G.line.join(""));
+}
+function judgeBuild(q, s){
+  if(q.ans.includes(s)) return "";
+  const L = G.line, iB = L.indexOf("把"), iN = L.findIndex(w => w === "没" || w === "不" || w === "要");
+  if(iN > iB && iB >= 0) return "“没 / 不 / 要” phải đứng TRƯỚC 把 nhé.";
+  if(iB >= 0 && ITEMS && !Object.values(ITEMS).some(v => v[0] === L[iB + 1]) && L[iB + 1] !== "书") return "Sau 把 là ĐỒ VẬT (cái gì) nhé.";
+  if(L.indexOf("给") >= 0 && L.indexOf("给") < L.findIndex(w => ["送", "还", "带", "拿"].includes(w))) return "Động từ (送/还/带/拿) đứng trước 给.";
+  return "Chưa đúng thứ tự. Nhớ: Ai + 把 + cái gì + làm gì + ở đâu / cho ai.";
+}
+
+/* ======================= chơi một mình ======================= */
+async function question(q){
+  const L = LEVELS[G.lv], tok = ++G.token; G.done = false; G.tries = 0;
+  layout(L.name, `<div class="qhead"><span>Câu ${G.i + 1} / ${G.qs.length}</span><div class="dots">${G.qs.map((_, k) => `<i class="${k < G.i ? (G.first[k] ? "ok" : "half") : k === G.i ? "cur" : ""}"></i>`).join("")}</div></div>
+    <div id="qa">${cmdHTML(q)}</div><div class="fb" id="fb"></div>
+    <div class="full" id="full"><div class="han" id="fullH"></div><div class="py" id="fullP" ${G.py ? "" : "hidden"}></div><div class="vi" id="fullV"></div></div>
+    <div class="acts"><button class="pbtn" id="sayB" hidden>🔊 Nghe câu</button><button class="pbtn pri" id="next" hidden>Câu tiếp ▶</button></div>`);
+  $("#next").onclick = () => { SND.tap(); G.i++; G.i >= G.qs.length ? finish() : question(G.qs[G.i]); };
+  const sq = $("#sayQ"); if(sq) sq.onclick = () => say(q.cmd.replace(/[。！]/g, ""));
+  if(q.t === "drag") enableDrag(q, async (it, tg) => { const m = judgeDrag(q, it, tg);
+    if(!m){ G.noDrag = true; await deliver(q, it, tg); right(q); } else { wrong(m); it.moveTo(it.home[0], it.home[1], 320); } });
+  else setupTiles(q, s => { if(G.done) return; const m = judgeBuild(q, s); m ? wrong(m) : right(q); });
+  G.noDrag = false;
+  await runQ(q, tok);
+  if(q.t === "build" && tok === G.token){ const r = $("#rep"); r.hidden = false; r.onclick = () => { SND.tap(); const t = ++G.token; G.done || true; playBuild(q, t); }; }
+}
+function showFull(q, s){ $("#fullH").textContent = s || qSentence(q); $("#fullP").textContent = q.py; $("#fullV").textContent = q.vi; $("#full").style.display = "block"; }
+function right(q){
+  G.done = true; if(G.first[G.i] === undefined) G.first[G.i] = G.tries === 0; SND.ok();
+  $("#fb").className = "fb ok"; $("#fb").textContent = ["Đúng rồi! 太棒了！", "Chính xác! 很好！", "Giỏi quá! 对了！"][G.i % 3];
+  showFull(q, q.t === "drag" ? q.cmd : q.ans[0] + "。"); $("#next").hidden = false; $("#sayB").hidden = false;
+  $("#next").textContent = G.i + 1 >= G.qs.length ? "Xem kết quả ▶" : "Câu tiếp ▶";
+  $("#sayB").onclick = () => say((q.t === "drag" ? q.cmd : q.ans[0]).replace(/[。！]/g, ""));
+  if(q.t === "build") setTimeout(() => say(q.ans[0]), 300);
+  setTimeout(() => { const n = $("#next"); if(n) n.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 150);
+}
+function wrong(msg){ G.tries++; G.first[G.i] = false; SND.no(); $("#fb").className = "fb no"; $("#fb").textContent = msg; }
+function finish(){
+  G.token++; const n = G.qs.length, ok = G.first.filter(Boolean).length, st = ok >= n - 1 ? 3 : ok >= Math.ceil(n * .6) ? 2 : 1;
+  G.stars[G.lv] = Math.max(G.stars[G.lv] || 0, st); store.set("stars", G.stars); SND.win();
+  $("#app").innerHTML = topbar(LEVELS[G.lv].name) + `<div class="px home"><div class="stars">${"★".repeat(st)}${"☆".repeat(3 - st)}</div>
+    <h2 style="font-size:40px">${st === 3 ? "太棒了！" : st === 2 ? "很好！" : "加油！"}</h2><p>Đúng ngay lần đầu <b>${ok}/${n}</b> câu.</p>${summary()}
+    <div class="acts" style="justify-content:center"><button class="pbtn" id="again">↺ Chơi lại</button>${G.lv < LEVELS.length - 1 ? `<button class="pbtn pri" id="nx">Màn ${G.lv + 2} ▶</button>` : `<button class="pbtn pri" id="hm">Về màn hình chính</button>`}</div></div>`;
+  bindTop(finish); $("#again").onclick = () => start(G.lv);
+  const nx = $("#nx"); if(nx) nx.onclick = () => start(G.lv + 1); const hm = $("#hm"); if(hm) hm.onclick = home;
+}
+function summary(){ return `<div style="text-align:left;max-width:640px;margin:14px auto;font-size:16px;line-height:1.9">
+  <div class="han" style="font-size:24px">我 <b style="color:var(--accent)">把</b> 蛋糕 <b>放在</b> 桌子上。</div>
+  <div class="han" style="font-size:24px">我 <b style="color:var(--accent)">把</b> 礼物 <b>送给</b> 妈妈。</div>
+  <div class="han" style="font-size:24px">弟弟 <b style="color:#C2513A">没</b> <b style="color:var(--accent)">把</b> 作业本 放在书包里。</div>
+  <p style="font-size:15px;color:var(--muted)">Ai + <b class="han">把</b> + cái gì (đã xác định) + làm gì + ở đâu / cho ai · <b class="han">没 / 不 / 要</b> đứng trước <b class="han">把</b></p></div>`; }
+
+/* ======================= PHÒNG CHƠI CHUNG ======================= */
+let LIVE = null;
+function liveStop(){ if(LIVE){ clearTimeout(LIVE.timer); LIVE.stop = true; } LIVE = null; }
+function tkey(){ try{ return sessionStorage.getItem("ww_tkey") || ""; }catch(e){ return ""; } }
+function hostScreen(){
+  $("#app").innerHTML = topbar("") + `<div class="px home" style="max-width:640px;margin:0 auto"><h2 style="font-size:36px">Mở phòng chơi</h2>
+    <p>Cả lớp vào cùng một phòng. Cô điều khiển từng câu, các bạn trả lời trên máy mình, cô thấy ngay ai đúng ai sai.</p>
+    <div style="text-align:left;display:grid;gap:12px;max-width:420px;margin:0 auto">
+      ${tkey() ? "" : `<label><b>Mật khẩu giáo viên</b><br><input id="hk" type="password" class="tile" style="width:100%;font-family:var(--body);font-size:18px;padding:8px" autocomplete="current-password"></label>`}
+      <label><b>Chơi phần nào?</b><br><select id="hs" class="tile" style="width:100%;font-family:var(--body);font-size:17px;padding:8px">${Object.keys(SETNAME).map(k => `<option value="${k}" ${k === "all" ? "selected" : ""}>${SETNAME[k]}</option>`).join("")}</select></label>
+      <button class="pbtn pri" id="hgo">Tạo phòng ▶</button><p class="fb no" id="hmsg"></p></div>
+    <p><button class="pbtn" id="hback" style="font-size:13px;padding:5px 10px">← Quay lại</button></p></div>`;
+  bindTop(hostScreen); $("#hback").onclick = home;
+  $("#hgo").onclick = async () => { const key = tkey() || ($("#hk") ? $("#hk").value.trim() : ""), set = $("#hs").value; if(!key){ $("#hmsg").textContent = "Nhập mật khẩu giáo viên."; return; }
+    $("#hgo").disabled = true; $("#hmsg").textContent = "Đang tạo phòng…";
+    const r = await api("roomCreate", { key, game: "ba", set, title: "把它放好！ · " + SETNAME[set], n: SETS[set].length });
+    $("#hgo").disabled = false;
+    if(!r.ok){ $("#hmsg").textContent = r.error === "unauthorized" ? "Mật khẩu giáo viên chưa đúng." : r.error === "unknown_action" ? "Máy chủ chưa có phòng chơi – cô cần cập nhật Apps Script." : "Chưa kết nối được máy chủ."; return; }
+    try{ sessionStorage.setItem("ww_tkey", key); }catch(e){}
+    LIVE = { role: "host", key, code: r.state.code, skew: r.now - Date.now(), rev: 0, st: null, players: [], answers: {}, scores: {} }; livePoll(); };
+}
+function joinScreen(){
+  if(!AUTH || !AUTH.u){ $("#app").innerHTML = topbar("") + `<div class="px home"><h2 style="font-size:34px">Vào phòng chơi</h2><p>Bạn cần đăng nhập tài khoản trên trang học trước.</p><a class="pbtn pri" href="../" style="text-decoration:none;display:inline-block">Về trang học để đăng nhập</a> <button class="pbtn" id="hb">← Quay lại</button></div>`; bindTop(joinScreen); $("#hb").onclick = home; return; }
+  const pre = (new URLSearchParams(location.search).get("room") || "").replace(/\D/g, "").slice(0, 4);
+  $("#app").innerHTML = topbar("") + `<div class="px home" style="max-width:560px;margin:0 auto"><h2 style="font-size:36px">Vào phòng chơi</h2><p>Nhập <b>mã phòng 4 số</b> cô đưa:</p>
+    <input id="jc" inputmode="numeric" maxlength="4" value="${pre}" class="tile" style="font-size:40px;width:220px;text-align:center;letter-spacing:10px;font-family:var(--body)" autocomplete="off">
+    <p><button class="pbtn pri" id="jgo">Vào phòng ▶</button></p><p class="fb no" id="jmsg"></p><p><button class="pbtn" id="jb" style="font-size:13px;padding:5px 10px">← Quay lại</button></p></div>`;
+  bindTop(joinScreen); $("#jb").onclick = home; $("#jc").focus();
+  const go = async () => { const code = $("#jc").value.replace(/\D/g, ""); if(code.length !== 4){ $("#jmsg").textContent = "Mã phòng gồm 4 số."; return; }
+    $("#jgo").disabled = true; $("#jmsg").textContent = "Đang vào phòng…";
+    const r = await api("roomJoin", { code, u: AUTH.u, token: AUTH.token }); $("#jgo").disabled = false;
+    if(!r.ok){ $("#jmsg").textContent = r.error === "no_room" ? "Không tìm thấy phòng – kiểm tra lại mã." : r.error === "auth" ? "Phiên đăng nhập đã hết – đăng nhập lại trên trang học." : r.error === "unknown_action" ? "Máy chủ chưa có phòng chơi." : "Chưa kết nối được máy chủ."; return; }
+    LIVE = { role: "player", code, sid: r.sid, name: r.name, skew: r.now - Date.now(), rev: 0, st: null, mine: {} }; livePoll(); };
+  $("#jgo").onclick = go; $("#jc").onkeydown = e => { if(e.key === "Enter") go(); };
+}
+async function livePoll(){
+  if(!LIVE || LIVE.stop) return; const L = LIVE, t0 = Date.now();
+  const r = await api("roomState", L.role === "host" ? { code: L.code, key: L.key } : { code: L.code, u: AUTH.u, sid: L.sid }, 8000);
+  if(LIVE !== L || L.stop) return;
+  if(r.ok){ const rtt = Date.now() - t0, sk = r.now - (t0 + rtt / 2); L.skew = L.skew ? L.skew * .7 + sk * .3 : sk;
+    L.players = r.players || []; L.answers = r.answers || {}; L.scores = r.scores || {}; L.err = 0;
+    if(r.state.rev !== L.rev){ const prev = L.st; L.st = r.state; L.rev = r.state.rev; liveApply(prev); } else liveRefresh(); }
+  else { L.err = (L.err || 0) + 1; if(r.error === "no_room"){ liveStop(); $("#app").innerHTML = topbar("") + `<div class="px home"><h2 style="font-size:32px">Phòng đã đóng</h2><button class="pbtn pri" id="hb">Về màn hình chính</button></div>`; bindTop(home); $("#hb").onclick = home; return; } liveRefresh(); }
+  L.timer = setTimeout(livePoll, 1000);
+}
+const liveQs = () => SETS[LIVE.st.set] || SETS.all;
+function liveApply(prev){
+  const st = LIVE.st;
+  if(st.phase === "lobby") return liveLobby();
+  if(st.phase === "end") return liveEnd();
+  const q = liveQs()[st.q]; if(!q) return;
+  if(st.phase === "play"){ if(!prev || prev.q !== st.q || prev.phase !== "play" || !$("#stage")) return liveQuestion(q);
+    if(prev.rp !== st.rp){ const tok = ++G.token; if(q.t === "build") (async () => { const w = st.t0 - (Date.now() + LIVE.skew); if(w > 0) await sleep(w); if(tok === G.token) playBuild(q, tok); })(); else say(q.cmd.replace(/[。！]/g, "")); } }
+  if(st.phase === "reveal"){ if(!$("#stage") || !prev || prev.q !== st.q) liveQuestion(q, true); else liveReveal(q); }
+}
+function liveLobby(){
+  G.token++; const host = LIVE.role === "host";
+  $("#app").innerHTML = topbar("Phòng chơi " + LIVE.code) + `<div class="px home">
+    ${host ? `<p style="margin:0">Các bạn mở trang game, bấm <b>“Vào phòng chơi của lớp”</b> và nhập mã:</p><div style="font-size:84px;font-weight:900;letter-spacing:14px;color:var(--accent)">${LIVE.code}</div>
+      <p style="color:var(--muted);font-size:14px">${esc(location.origin + location.pathname)}?room=${LIVE.code}</p>`
+    : `<h2 style="font-size:34px">Chào ${esc(LIVE.name)}!</h2><p>Đã vào phòng <b>${LIVE.code}</b>. Chờ cô bắt đầu nhé…</p>`}
+    <div id="plist" class="pl"></div>
+    ${host ? `<p><button class="pbtn pri" id="lstart" style="font-size:20px">Bắt đầu ▶</button></p>` : ""}</div>`;
+  bindTop(() => {}); liveRefresh();
+  if(host) $("#lstart").onclick = () => ctl("start");
+}
+function liveRefresh(){
+  const pl = $("#plist"); if(pl) pl.innerHTML = LIVE.players.length ? LIVE.players.map(p => `<span class="chip">👤 ${esc(p.name)}</span>`).join("") : `<span style="color:var(--muted)">Chưa có bạn nào vào phòng…</span>`;
+  if(LIVE.role === "host") hostStatus();
+  const n = $("#netw"); if(n) n.hidden = !(LIVE.err > 2);
+}
+async function ctl(cmd, extra){ const b = document.querySelectorAll(".hctl button"); b.forEach(x => x.disabled = true);
+  const r = await api("roomCtl", { key: LIVE.key, code: LIVE.code, cmd, ...(extra || {}) }); b.forEach(x => x.disabled = false);
+  if(r.ok && r.state.rev !== LIVE.rev){ const prev = LIVE.st; LIVE.st = r.state; LIVE.rev = r.state.rev; LIVE.skew = r.now - Date.now(); if(cmd === "reveal"){ const s = await api("roomState", { code: LIVE.code, key: LIVE.key }); if(s.ok){ LIVE.answers = s.answers || {}; LIVE.scores = s.scores || {}; } } liveApply(prev); }
+  else if(!r.ok) alert("Chưa điều khiển được: " + r.error); }
+async function liveQuestion(q, revealNow){
+  const st = LIVE.st, host = LIVE.role === "host", tok = ++G.token, qs = liveQs(); G.done = false; LIVE.sent = false; G.noDrag = host;
+  layout(`Phòng ${LIVE.code} · Câu ${st.q + 1}/${qs.length}`, `
+    <div class="qhead"><span>Câu ${st.q + 1} / ${qs.length}</span><span id="netw" hidden style="color:var(--bad)">Mạng chập chờn…</span></div>
+    ${host ? `<div id="qa">${q.t === "drag" ? cmdHTML(q) : `<div class="cap">Các bạn đang xem phim và xếp câu.${q.hint ? `<br><b style="color:var(--ink)">💬 ${q.hint}</b>` : ""}</div>`}</div>
+      <div id="hst" class="hst"></div><div class="full" id="full"><div class="han" id="fullH"></div><div class="py" id="fullP" ${G.py ? "" : "hidden"}></div><div class="vi" id="fullV"></div></div>
+      <div class="acts hctl" style="flex-wrap:wrap"><button class="pbtn" id="hrep">▶ Phát lại</button><button class="pbtn" id="hrev">Công bố đáp án</button>
+        ${st.q + 1 < qs.length ? `<button class="pbtn pri" id="hnext">Câu tiếp ▶</button>` : `<button class="pbtn pri" id="hend">Kết thúc · xem điểm</button>`}</div>`
+    : `<div id="qa">${cmdHTML(q)}</div><div class="fb" id="fb"></div>
+      <div class="full" id="full"><div class="han" id="fullH"></div><div class="py" id="fullP" ${G.py ? "" : "hidden"}></div><div class="vi" id="fullV"></div></div><div id="myres"></div>`}`);
+  if(host){ $("#hrep").onclick = () => ctl("replay"); $("#hrev").onclick = () => ctl("reveal");
+    const nx = $("#hnext"); if(nx) nx.onclick = () => ctl("next"); const en = $("#hend"); if(en) en.onclick = () => ctl("end"); }
+  const sq = $("#sayQ"); if(sq) sq.onclick = () => say(q.cmd.replace(/[。！]/g, ""));
+  const t0 = st.t0;
+  const send = async (ans, ok) => { if(LIVE.sent) return; LIVE.sent = true; G.done = true; G.noDrag = true; document.querySelectorAll("#chk,#clr").forEach(b => b.disabled = true);
+    $("#fb").className = "fb"; $("#fb").textContent = "Đã gửi ✓ – chờ cô công bố đáp án…"; LIVE.mine = { q: st.q, ans, ok };
+    const r = await api("roomAnswer", { code: LIVE.code, u: AUTH.u, sid: LIVE.sid, q: st.q, ans, ok, ms: Math.max(0, Date.now() + LIVE.skew - t0) });
+    if(!r.ok && r.error === "closed") $("#fb").textContent = "Hết giờ trả lời câu này rồi."; };
+  if(!host){
+    if(q.t === "drag") enableDrag(q, async (it, tg) => { const ok = !judgeDrag(q, it, tg); LIVE.drop = { it, tg }; if(G.isL2(q)) await deliver(q, it, tg); else await it.placeAt(tg); send({ item: it.id, to: tg }, ok); });
+    else setupTiles(q, s => send({ s, line: G.line.slice() }, !judgeBuild(q, s)));
+  }
+  if(revealNow){ stageFor(q); return liveReveal(q); }
+  await runQ(q, tok, t0);
+}
+function hostStatus(){
+  const box = $("#hst"); if(!box) return; const q = liveQs()[LIVE.st.q], rev = LIVE.st.phase === "reveal";
+  box.innerHTML = LIVE.players.map(p => { const a = LIVE.answers[p.u]; let txt = "⏳ đang làm…", cls = "";
+    if(a){ let v = {}; try{ v = JSON.parse(a.ans); }catch(e){}
+      const shown = q.t === "drag" ? `${ITEMS[v.item] ? ITEMS[v.item][0] : "?"} → ${v.to ? (G.isL2(q) ? WHO[v.to][1] : SPOTS[v.to].zh) : "?"}` : (v.s || "");
+      txt = rev ? `${a.ok ? "✅" : "❌"} <span class="han">${esc(shown)}</span> <small>${(a.ms / 1000).toFixed(1)}s</small>` : `✔ đã trả lời <small>${(a.ms / 1000).toFixed(1)}s</small>`; cls = rev ? (a.ok ? "ok" : "no") : "done"; }
+    return `<div class="hrow ${cls}"><b>${esc(p.name)}</b><span>${txt}</span><em>${(LIVE.scores[p.u] || {}).p || 0}</em></div>`; }).join("") || `<p style="color:var(--muted)">Chưa có bạn nào trong phòng.</p>`;
+}
+async function liveReveal(q){
+  G.token++; G.noDrag = true; const host = LIVE.role === "host";
+  showFull(q, q.t === "drag" ? q.cmd : q.ans[0] + "。"); G.done = true;
+  if(host){ hostStatus(); say((q.t === "drag" ? q.cmd : q.ans[0]).replace(/[。！]/g, "")); }
+  else { const a = LIVE.answers[AUTH.u.toLowerCase()], my = $("#myres"), sc = (LIVE.scores[AUTH.u.toLowerCase()] || {}).p || 0;
+    if(!a){ $("#fb").className = "fb no"; $("#fb").textContent = "Bạn chưa trả lời câu này."; }
+    else if(a.ok){ SND.ok(); $("#fb").className = "fb ok"; $("#fb").textContent = "Đúng rồi! 太棒了！"; }
+    else { SND.no(); let v = {}; try{ v = JSON.parse(a.ans); }catch(e){}
+      $("#fb").className = "fb no"; $("#fb").textContent = q.t === "drag" ? "Chưa đúng: " + judgeDrag(q, { id: v.item }, v.to) : "Chưa đúng: " + (v.s || ""); }
+    if(my) my.innerHTML = `<p style="margin-top:8px;font-weight:700">Điểm của bạn: <span style="color:var(--accent);font-size:22px">${sc}</span></p>`; }
+  if(q.t === "drag"){ /* đưa đồ vật đúng về đúng chỗ trên màn hình */
+    if(!host && LIVE.drop && !(LIVE.drop.it.id === q.item && LIVE.drop.tg === q.to) && G.isL2(q) && PPL[LIVE.drop.tg]) PPL[LIVE.drop.tg].setProp(null);
+    const it = ITS.find(i => i.id === q.item && document.body.contains(i.el));
+    if(it){ await sleep(300); await deliver(q, it, q.to); } else if(G.isL2(q) && PPL[q.to]) PPL[q.to].setProp(q.item); }
+}
+function liveEnd(){
+  G.token++; const rows = LIVE.players.map(p => ({ ...p, ...(LIVE.scores[p.u] || { p: 0, ok: 0, n: 0 }) })).sort((a, b) => b.p - a.p);
+  SND.win(); const host = LIVE.role === "host";
+  $("#app").innerHTML = topbar("Phòng " + LIVE.code + " · Kết quả") + `<div class="px home"><h2 style="font-size:40px">🏆 Bảng điểm</h2>
+    <div class="board">${rows.map((r, i) => `<div class="hrow ${r.u === (AUTH && AUTH.u || "").toLowerCase() ? "me" : ""}"><b>${["🥇", "🥈", "🥉"][i] || i + 1 + "."} ${esc(r.name)}</b><span>${r.ok}/${liveQs().length} câu đúng</span><em>${r.p}</em></div>`).join("")}</div>
+    ${summary()}${host ? `<p style="color:var(--muted);font-size:14px">Kết quả đã lưu vào Google Sheet (trang tính “PhongChoi”).</p><button class="pbtn pri" id="hb">Mở phòng mới</button>` : `<button class="pbtn pri" id="hb">Về màn hình chính</button>`}</div>`;
+  bindTop(() => {}); $("#hb").onclick = () => { liveStop(); host ? hostScreen() : home(); };
+  if(!host) liveStop(); else { clearTimeout(LIVE.timer); LIVE.stop = true; }
+}
+
+document.addEventListener("keydown", e => { if(e.key === "Enter"){ const n = $("#next"); if(n && !n.hidden){ e.preventDefault(); n.click(); } } });
+preload().then(() => { const r = new URLSearchParams(location.search).get("room"); r ? joinScreen() : home(); });
+</script>
+</body>
+</html>

@@ -106,6 +106,8 @@ function doPost(e) {
     /* đăng nhập: kiểm tra mật khẩu không cần chờ ai, chỉ xếp hàng đúng lúc ghi phiên đăng nhập */
     if (b0.action === 'login') { try { return json_(login_(b0)); } catch (err) { return json_({ ok: false, error: String(err) }); } }
     /* Luyện ngữ âm: chạy song song, chỉ khoá lúc ghi vào Sheet (tải file lên/xuống Drive không phải chờ nhau) */
+    /* phòng chơi trên lớp (game đồng bộ): chỉ dùng bộ nhớ đệm, không chờ khoá chung */
+    if (String(b0.action || '').indexOf('room') === 0) { try { return json_(roomAction_(b0.action, b0) || { ok: false, error: 'unknown_action' }); } catch (err) { return json_({ ok: false, error: String(err) }); } }
     if (String(b0.action || '').indexOf('hskk') === 0) { try { return json_(hskkAction_(b0.action, b0) || { ok: false, error: 'unknown_action' }); } catch (err) { return json_({ ok: false, error: String(err) }); } }
     if (String(b0.action || '').indexOf('pron') === 0) { try { return json_(pronAction_(b0.action, b0, sheet_(ACCOUNTS, AC_HEAD)) || { ok: false, error: 'unknown_action' }); } catch (err) { return json_({ ok: false, error: String(err) }); } }
   } catch (err) { return json_({ ok: false, error: 'bad_request' }); }
@@ -716,5 +718,75 @@ function hskkAction_(act, b) {
     sh.getRange(f.r, 8, 1, 3).setValues([[sc, JSON.stringify(b.note && typeof b.note === 'object' ? b.note : {}), !!b.release]]); return { ok: true }; });
   if (act === 'hskkDelete') return locked_(() => { const f = hkFind_(sh, b.attempt); if (!f.row) return { ok: true };
     const a = hkRow_(f.row); Object.values(a.data.items || {}).forEach(x => trash_(x.id)); sh.deleteRow(f.r); return { ok: true }; });
+  return null;
+}
+
+
+/* ================== PHÒNG CHƠI TRÊN LỚP (game đồng bộ) ==================
+   Trạng thái phòng giữ trong CacheService (tối đa 6 giờ), không ghi Sheet trừ lúc kết thúc (lưu điểm vào sheet "PhongChoi").
+   - roomCreate  (key, game, set, title)        → giáo viên tạo phòng, nhận mã 4 số
+   - roomJoin    (u, token, code)               → học viên vào phòng, nhận sid
+   - roomState   (code, [key] | [u, sid])       → trạng thái + người chơi (+ câu trả lời khi giáo viên hỏi hoặc đã công bố)
+   - roomAnswer  (code, u, sid, q, ans, ok, ms) → học viên nộp câu trả lời (mỗi câu một lần)
+   - roomCtl     (key, code, cmd[, q])          → start | next | goto | replay | reveal | end
+*/
+const RM_TTL = 21600, RM_HEAD = ['Thời gian', 'Mã phòng', 'Game', 'Tài khoản', 'Họ tên', 'Điểm', 'Số câu đúng', 'Số câu đã trả lời'];
+function rmGet_(k, d) { const v = CacheService.getScriptCache().get(k); if (!v) return d; try { return JSON.parse(v); } catch (e) { return d; } }
+function rmPut_(k, v) { CacheService.getScriptCache().put(k, JSON.stringify(v), RM_TTL); }
+function rmLock_(fn) { const l = LockService.getScriptLock(); l.waitLock(10000); try { return fn(); } finally { l.releaseLock(); } }
+function roomAction_(act, b) {
+  const now = Date.now(), code = String(b.code || '').replace(/\D/g, '').slice(0, 4), K = 'R:' + code;
+  if (act === 'roomCreate') {
+    if (!teacherOk_(b.key)) return { ok: false, error: 'unauthorized' };
+    let c = ''; for (let i = 0; i < 30; i++) { c = String(1000 + Math.floor(Math.random() * 9000)); if (!rmGet_('R:' + c, null)) break; }
+    const st = { code: c, game: str_(b.game, 30), set: str_(b.set, 20), title: str_(b.title, 80), n: Math.max(0, Math.min(200, +b.n || 0)), q: -1, phase: 'lobby', t0: 0, rev: 1, rp: 0, created: now };
+    rmPut_('R:' + c, st); rmPut_('R:' + c + ':pl', {}); rmPut_('R:' + c + ':sc', {});
+    return { ok: true, state: st, now: now };
+  }
+  const st = rmGet_(K, null); if (!st) return { ok: false, error: 'no_room' };
+  const pl = rmGet_(K + ':pl', {}), isT = !!b.key && teacherOk_(b.key);
+  const ansKeys = q => Object.keys(pl).map(u => K + ':a:' + q + ':' + u);
+  const answers = q => { if (q < 0) return {}; const all = CacheService.getScriptCache().getAll(ansKeys(q)), out = {};
+    Object.keys(all).forEach(k => { try { out[k.split(':').pop()] = JSON.parse(all[k]); } catch (e) {} }); return out; };
+  if (act === 'roomJoin') {
+    const ac = sheet_(ACCOUNTS, AC_HEAD), r = authRow_(ac, b.u, b.token); if (!r) return { ok: false, error: 'auth' };
+    const u = String(b.u).toLowerCase(), name = String(ac.getRange(r, C.name).getValue() || u);
+    return rmLock_(() => { const p = rmGet_(K + ':pl', {}); const sid = (p[u] && p[u].sid) || Utilities.getUuid().slice(0, 12);
+      p[u] = { name: str_(name, 60), sid: sid, j: now }; rmPut_(K + ':pl', p); return { ok: true, sid: sid, name: name, state: st, now: now }; });
+  }
+  if (act === 'roomState') {
+    const u = String(b.u || '').toLowerCase(), me = pl[u] && pl[u].sid === b.sid ? u : '';
+    const out = { ok: true, state: st, now: now, players: Object.keys(pl).map(k => ({ u: k, name: pl[k].name })), scores: rmGet_(K + ':sc', {}) };
+    if (isT || st.phase === 'reveal' || st.phase === 'end') out.answers = answers(st.q);
+    else if (me) { const a = rmGet_(K + ':a:' + st.q + ':' + me, null); out.answers = a ? { [me]: a } : {}; }
+    return out;
+  }
+  if (act === 'roomAnswer') {
+    const u = String(b.u || '').toLowerCase(); if (!pl[u] || pl[u].sid !== b.sid) return { ok: false, error: 'auth' };
+    if (st.phase !== 'play' || +b.q !== st.q) return { ok: false, error: 'closed' };
+    const k = K + ':a:' + st.q + ':' + u; if (rmGet_(k, null)) return { ok: true, dup: true };
+    rmPut_(k, { ans: str_(JSON.stringify(b.ans || ''), 300), ok: !!b.ok, ms: Math.max(0, Math.min(600000, +b.ms || 0)), at: now });
+    return { ok: true };
+  }
+  if (act === 'roomCtl') {
+    if (!isT) return { ok: false, error: 'unauthorized' };
+    return rmLock_(() => {
+      const s = rmGet_(K, st), cmd = String(b.cmd || '');
+      if (cmd === 'start' || cmd === 'next' || cmd === 'goto') {
+        s.q = cmd === 'start' ? 0 : cmd === 'next' ? s.q + 1 : Math.max(0, +b.q || 0);
+        s.phase = 'play'; s.t0 = now + 2500; s.rp = 0;
+      } else if (cmd === 'replay') { s.rp++; s.t0 = now + 1800; }
+      else if (cmd === 'reveal' && s.phase === 'play') {
+        const a = answers(s.q), sc = rmGet_(K + ':sc', {});
+        Object.keys(a).forEach(u => { const x = sc[u] || { p: 0, ok: 0, n: 0 }; x.n++;
+          if (a[u].ok){ x.ok++; x.p += 100 + Math.max(0, Math.round(50 - a[u].ms / 600)); } sc[u] = x; });
+        rmPut_(K + ':sc', sc); s.phase = 'reveal';
+      } else if (cmd === 'end') {
+        s.phase = 'end'; const sc = rmGet_(K + ':sc', {}), rows = Object.keys(pl).map(u => [new Date(), s.code, s.game + (s.set ? ' · ' + s.set : ''), u, pl[u].name, (sc[u] || {}).p || 0, (sc[u] || {}).ok || 0, (sc[u] || {}).n || 0]);
+        if (rows.length) { const sh = sheet_('PhongChoi', RM_HEAD); sh.getRange(sh.getLastRow() + 1, 1, rows.length, RM_HEAD.length).setValues(rows); }
+      } else return { ok: false, error: 'bad_cmd' };
+      s.rev++; rmPut_(K, s); return { ok: true, state: s, now: now };
+    });
+  }
   return null;
 }
