@@ -109,7 +109,8 @@ const P = { F2L: [300, 440], F2M: [520, 440], F2T: [640, 440], ST: [800, 600], F
   OUT: [1060, 790], YD: [1190, 800], YD2: [1300, 805], SW: [1420, 905], SW2: [1560, 905], FAR: [1560, 640], EXIT: [1760, 905] };
 const UP = ["F1M", "F1S", "ST", "F2T", "F2M"], DOWN = [...UP].reverse();
 const IN = ["YD2", "OUT", "F1D", "F1M"], OUTW = [...IN].reverse();
-const path = (...xs) => xs.flat().map(p => typeof p === "string" ? P[p] : p).filter((p, i, a) => i === 0 || p !== a[i - 1]);
+function path(...xs){ const out = [], add = p => { if(typeof p === "string") out.push(P[p]); else if(typeof p[0] === "number") out.push(p); else p.forEach(add); };
+  xs.forEach(add); return out.filter((p, i, a) => i === 0 || p[0] !== a[i - 1][0] || p[1] !== a[i - 1][1]); }
 
 /* ---------- MÀN 1: 来 hay 去? ---------- */
 const LV1 = [
@@ -187,7 +188,7 @@ class Sprite {
     if(this.mark) Object.assign(this.mark.style, { left: this.x / W * 100 + "%", top: (this.y - h - 6) / H * 100 + "%" }); }
   head(){ return [this.x, this.y - this.h - 10]; }
   async walk(pts, tok, opt = {}){
-    const sp = opt.speed || 330; let f = 0, ft = 0;
+    const sp = opt.speed || 240; let f = 0, ft = 0;
     for(let i = 0; i < pts.length; i++){
       const [tx, ty] = pts[i]; if(i === 0 && opt.jump){ this.x = tx; this.y = ty; this.draw(); continue; }
       const dx = tx - this.x, dy = ty - this.y, dist = Math.hypot(dx, dy); if(dist < 1) continue;
@@ -195,7 +196,7 @@ class Sprite {
       const x0 = this.x, y0 = this.y, dur = dist / sp * 1000, t0 = performance.now();
       await new Promise(res => { const step = now => { if(tok !== G.token) return res();
         const p = Math.min(1, (now - t0) / dur); this.x = x0 + dx * p; this.y = y0 + dy * p;
-        if(now - ft > 160){ ft = now; f ^= 1; this.frame(this.name + "_w" + f + ".png"); if(f) SND.step(); }
+        if(now - ft > 190){ ft = now; f ^= 1; this.frame(this.name + "_w" + f + ".png"); if(f) SND.step(); }
         if(opt.fade && i === pts.length - 1) this.op = 1 - p * .9;
         this.draw(); p < 1 ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); });
       if(tok !== G.token) return;
@@ -260,7 +261,7 @@ async function question(){
     ME = new Sprite("me", G.meAt[0], G.meAt[1]); meMark(ME);
     toast(q.move, 0); await sleep(500);
     const route = q.me === "F1L" ? path("F2L", "F2M", DOWN, "F1L") : path(G.meAt, "F1M", "F1D", "OUT", q.me);
-    await ME.walk(route, tok, { speed: 380 }); if(tok !== G.token) return;
+    await ME.walk(route, tok, { speed: 290 }); if(tok !== G.token) return;
     STG.querySelector(".toast") && STG.querySelector(".toast").remove(); await sleep(300);
   } else { ME = new Sprite("me", mePos[0], mePos[1]); meMark(ME); ME.flip = mePos[0] > W / 2; ME.draw(); }
   G.curScene = sc; G.meAt = mePos;
