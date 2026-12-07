@@ -262,8 +262,31 @@ Sprite.prototype.bbox = function(){ const k = kAt(this.y) / RES, w = (this.img ?
   return [this.x - w / 2 - 20, this.y - h - 10, this.x + w / 2 + 20, this.y + 10]; };
 
 /* ======================= chung ======================= */
-const AUTH = (() => { try{ return JSON.parse(localStorage.getItem("ww_auth") || "null"); }catch(e){ return null; } })();
-async function api(action, body, ms = 15000){ const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms);
+const AUTH = new URLSearchParams(location.search).has("demo") ? { u: (() => { try{ let u = sessionStorage.getItem("ba_demo_u"); if(!u){ u = "demo" + Math.floor(Math.random() * 1e6); sessionStorage.setItem("ba_demo_u", u); } return u; }catch(e){ return "demo"; } })(), token: "demo" }
+  : (() => { try{ return JSON.parse(localStorage.getItem("ww_auth") || "null"); }catch(e){ return null; } })();
+/* ---- chế độ DEMO (?demo): giả lập máy chủ ngay trong trình duyệt, mở nhiều tab trên cùng một máy để thử phòng chơi ---- */
+const DEMO = new URLSearchParams(location.search).has("demo");
+function demoApi(a, b){
+  const K = "ba_demo_room", load = () => { try{ return JSON.parse(localStorage.getItem(K)) || null; }catch(e){ return null; } }, save = v => localStorage.setItem(K, JSON.stringify(v)), now = Date.now();
+  let R = load();
+  if(a === "roomCreate"){ R = { st: { code: String(1000 + Math.floor(Math.random() * 9000)), game: b.game, set: b.set, q: -1, phase: "lobby", t0: 0, rev: 1, rp: 0 }, pl: {}, ans: {}, sc: {} }; save(R); return { ok: true, state: R.st, now }; }
+  if(!R || R.st.code !== String(b.code)) return { ok: false, error: "no_room" };
+  if(a === "roomJoin"){ const u = String(b.u).toLowerCase(); R.pl[u] = { name: DEMO_NAME(), sid: "demo" }; save(R); return { ok: true, sid: "demo", name: R.pl[u].name, state: R.st, now }; }
+  const ansOf = q => { const o = {}; Object.keys(R.pl).forEach(u => { if(R.ans[q + ":" + u]) o[u] = R.ans[q + ":" + u]; }); return o; };
+  if(a === "roomState"){ const out = { ok: true, state: R.st, now, players: Object.keys(R.pl).map(u => ({ u, name: R.pl[u].name })), scores: R.sc };
+    out.answers = b.key || R.st.phase !== "play" ? ansOf(R.st.q) : Object.fromEntries(Object.entries(ansOf(R.st.q)).filter(([u]) => u === String(b.u).toLowerCase())); return out; }
+  if(a === "roomAnswer"){ const k = R.st.q + ":" + String(b.u).toLowerCase(); if(R.st.phase !== "play" || +b.q !== R.st.q) return { ok: false, error: "closed" };
+    if(!R.ans[k]) R.ans[k] = { ans: JSON.stringify(b.ans), ok: !!b.ok, ms: b.ms }; save(R); return { ok: true }; }
+  if(a === "roomCtl"){ const s0 = R.st, c = b.cmd;
+    if(c === "start" || c === "next"){ s0.q = c === "start" ? 0 : s0.q + 1; s0.phase = "play"; s0.t0 = now + 2500; s0.rp = 0; }
+    else if(c === "replay"){ s0.rp++; s0.t0 = now + 1800; }
+    else if(c === "reveal" && s0.phase === "play"){ const A = ansOf(s0.q); Object.keys(A).forEach(u => { const x = R.sc[u] || { p: 0, ok: 0, n: 0 }; x.n++; if(A[u].ok){ x.ok++; x.p += 100 + Math.max(0, Math.round(50 - A[u].ms / 600)); } R.sc[u] = x; }); s0.phase = "reveal"; }
+    else if(c === "end") s0.phase = "end"; else return { ok: false, error: "bad_cmd" };
+    s0.rev++; save(R); return { ok: true, state: s0, now }; }
+  return { ok: false, error: "unknown_action" };
+}
+function DEMO_NAME(){ try{ let n = sessionStorage.getItem("ba_demo_name"); if(!n){ n = "Học viên thử " + (1 + Math.floor(Math.random() * 90)); sessionStorage.setItem("ba_demo_name", n); } return n; }catch(e){ return "Học viên thử"; } }
+async function api(action, body, ms = 15000){ if(DEMO){ await sleep(120); return demoApi(action, body); } const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms);
   try{ const r = await fetch(API, { method: "POST", body: JSON.stringify({ action, ...body }), signal: ctl.signal, redirect: "follow" }); return await r.json(); }
   catch(e){ return { ok: false, error: "network" }; } finally{ clearTimeout(tm); } }
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -440,7 +463,7 @@ function summary(){ return `<div style="text-align:left;max-width:640px;margin:1
 /* ======================= PHÒNG CHƠI CHUNG ======================= */
 let LIVE = null;
 function liveStop(){ if(LIVE){ clearTimeout(LIVE.timer); LIVE.stop = true; } LIVE = null; }
-function tkey(){ try{ return sessionStorage.getItem("ww_tkey") || ""; }catch(e){ return ""; } }
+function tkey(){ if(DEMO) return "demo"; try{ return sessionStorage.getItem("ww_tkey") || ""; }catch(e){ return ""; } }
 function hostScreen(){
   $("#app").innerHTML = topbar("") + `<div class="px home" style="max-width:640px;margin:0 auto"><h2 style="font-size:36px">Mở phòng chơi</h2>
     <p>Cả lớp vào cùng một phòng. Cô điều khiển từng câu, các bạn trả lời trên máy mình, cô thấy ngay ai đúng ai sai.</p>
@@ -495,6 +518,7 @@ function liveApply(prev){
 function liveLobby(){
   G.token++; const host = LIVE.role === "host";
   $("#app").innerHTML = topbar("Phòng chơi " + LIVE.code) + `<div class="px home">
+    ${host && DEMO ? `<div style="background:#FFF7D6;border:3px dashed #E8B52A;padding:10px;margin-bottom:12px">🧪 <b>Chế độ thử</b> (không cần máy chủ): mở thêm vài tab học viên rồi vào mã bên dưới.<br><a class="pbtn" style="display:inline-block;margin-top:8px;text-decoration:none" href="${location.pathname}?demo&room=${LIVE.code}" target="_blank">➕ Mở một tab học viên</a></div>` : ""}
     ${host ? `<p style="margin:0">Các bạn mở trang game, bấm <b>“Vào phòng chơi của lớp”</b> và nhập mã:</p><div style="font-size:84px;font-weight:900;letter-spacing:14px;color:var(--accent)">${LIVE.code}</div>
       <p style="color:var(--muted);font-size:14px">${esc(location.origin + location.pathname)}?room=${LIVE.code}</p>`
     : `<h2 style="font-size:34px">Chào ${esc(LIVE.name)}!</h2><p>Đã vào phòng <b>${LIVE.code}</b>. Chờ cô bắt đầu nhé…</p>`}
