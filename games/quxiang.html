@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>来还是去？· Bổ ngữ xu hướng</title>
+<style>
+:root{--bg:#F1F8F3;--ink:#17332A;--muted:#58715F;--line:#CFE1D5;--accent:#21836A;--good:#2C9A58;--bad:#C2513A;--gold:#E8B52A;
+  --han:"KaiTi","楷体","STKaiti","Kaiti SC","LXGW WenKai","Noto Serif SC",serif;--body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px}
+button{font:inherit;color:inherit;cursor:pointer}
+.han{font-family:var(--han)}
+.py{font-family:"Noto Sans","Segoe UI",Arial,sans-serif;color:var(--muted)}
+#app{max-width:min(1180px,calc(58vh * 1.777 + 60px));margin:0 auto;padding:14px}
+/* khung & nút kiểu pixel */
+.px{background:#fff;border:4px solid var(--ink);box-shadow:6px 6px 0 rgba(23,51,42,.25)}
+.pbtn{background:#fff;border:4px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:10px 18px;font-weight:700;transition:transform .06s}
+.pbtn:hover{background:#E4F3DC}
+.pbtn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.pbtn.pri{background:var(--accent);color:#fff}
+.pbtn.pri:hover{background:#1b6f5a}
+.pbtn:disabled{opacity:.45;cursor:default;transform:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.top h1{margin:0;font-size:22px}
+.top .tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools .pbtn{padding:6px 12px;font-size:14px}
+.tools .pbtn[aria-pressed=true]{background:var(--ink);color:#fff}
+/* sân khấu */
+.stage{position:relative;width:100%;aspect-ratio:1672/941;background-size:100% 100%;overflow:hidden;image-rendering:pixelated}
+.stage img.sp{position:absolute;image-rendering:pixelated;pointer-events:none;transform-origin:50% 100%}
+.stage img.sp.flip{transform:scaleX(-1)}
+.mark{position:absolute;transform:translate(-50%,-100%);pointer-events:none;text-align:center;font-weight:800;color:#fff;font-size:clamp(11px,1.6vw,18px);line-height:1;z-index:900}
+.mark b{display:inline-block;background:#D7262E;border:3px solid var(--ink);padding:3px 7px;font-family:var(--han);box-shadow:3px 3px 0 rgba(0,0,0,.3)}
+.mark i{display:block;color:#D7262E;font-style:normal;font-size:1.3em;margin-top:-4px;animation:bob 1s infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+.bub{position:absolute;transform:translate(-50%,-100%);background:#fff;border:3px solid var(--ink);padding:2px 9px;font-weight:900;font-size:clamp(14px,2.2vw,26px);z-index:950;pointer-events:none;animation:pop .3s}
+@keyframes pop{from{transform:translate(-50%,-80%) scale(.3)}}
+.toast{position:absolute;left:50%;top:6%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;font-weight:700;z-index:999;border:3px solid #fff;box-shadow:4px 4px 0 rgba(0,0,0,.3);text-align:center;max-width:90%}
+svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:800}
+.replay{position:absolute;right:10px;bottom:10px;z-index:990;padding:6px 12px;font-size:14px}
+/* khu trả lời */
+.panel{margin-top:14px;padding:16px 18px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-size:14px;font-weight:700}
+.dots{display:flex;gap:5px}
+.dots i{width:14px;height:14px;border:3px solid var(--ink);background:#fff;display:block}
+.dots i.ok{background:var(--good)} .dots i.half{background:var(--gold)} .dots i.cur{background:#FDE68A}
+.cap{margin:8px 0 2px;font-size:15px;color:var(--muted)}
+.sent{font-family:var(--han);font-size:clamp(28px,4.2vw,46px);margin:6px 0;display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-height:1.4em}
+.blank{display:inline-block;min-width:1.6em;border-bottom:5px solid var(--ink);text-align:center;color:var(--accent)}
+.blank.w2{min-width:2.6em}
+.opts{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+.opts .pbtn{font-family:var(--han);font-size:clamp(26px,3.6vw,40px);min-width:110px;padding:6px 22px;font-weight:400}
+.opts .pbtn.sel{background:#FDE68A}
+.opts.sm .pbtn{font-size:clamp(22px,3vw,32px);min-width:64px;padding:4px 14px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.row>span{font-size:14px;color:var(--muted);font-weight:700;min-width:70px}
+.fb{margin-top:12px;min-height:1.6em;font-weight:700}
+.fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.full{margin-top:8px;padding:10px 14px;background:#E4F3DC;border:3px dashed var(--accent);display:none}
+.full .han{font-size:clamp(22px,3vw,32px)}
+.full .vi{color:var(--muted);font-size:15px}
+.acts{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+/* màn 3: xếp thẻ */
+.line{min-height:66px;border:4px dashed var(--line);padding:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#FAFDFB}
+.pool{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;min-height:58px}
+.tile{font-family:var(--han);font-size:clamp(22px,3vw,32px);padding:2px 14px;background:#fff;border:4px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.tile:hover{background:#E4F3DC}
+.line .tile{background:#FFF7D6}
+.tile.place{border-color:#7a5b16}
+/* màn hình chọn màn / tổng kết */
+.home{text-align:center;padding:26px 18px}
+.home h2{font-family:var(--han);font-size:clamp(40px,7vw,72px);margin:4px 0;color:var(--accent);text-shadow:4px 4px 0 rgba(23,51,42,.15)}
+.home p{color:var(--muted);margin:6px 0 18px}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0}
+.lv button{padding:16px;text-align:left;background:#fff;border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.lv button:disabled{opacity:.45;cursor:not-allowed}
+.lv button b{display:block;font-size:19px}
+.lv button small{color:var(--muted);display:block;margin-top:4px}
+.lv .st{color:var(--gold);font-size:22px;letter-spacing:2px}
+@media (max-width:700px){.lv{grid-template-columns:1fr}}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.sum div{background:#fff;border:3px solid var(--ink);padding:8px}
+.sum svg{width:100%;height:auto;display:block}
+.sum b{font-family:var(--han);font-size:26px}
+@media (max-width:700px){.sum{grid-template-columns:repeat(2,1fr)}}
+.stars{font-size:46px;color:var(--gold);letter-spacing:6px}
+.load{padding:60px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="app"><div class="load px">Đang tải hình…</div></div>
+<script>
+/* =====================================================================
+   来还是去？ – mini game bổ ngữ xu hướng đơn (HSK2 bài 5)
+   Dữ liệu câu hỏi ở mảng LV1, LV2, LV3 bên dưới – giáo viên sửa trực tiếp được.
+   Toạ độ tính theo ảnh nền gốc 1672 × 941 (x: trái→phải, y: trên→dưới, tính ở CHÂN nhân vật).
+   ===================================================================== */
+const DIR = "quxiang/";
+const W = 1672, H = 941;
+const SCENES = { house: { bg: "house.webp", k: 2.45 }, class: { bg: "class.webp", k: 4.1 }, office: { bg: "office.webp", k: 4.1 } };
+/* nhân vật: tên hiển thị tiếng Việt / chữ Hán */
+const WHO = { me: ["Bạn", "我"], mom: ["Mẹ", "妈妈"], dad: ["Bố", "爸爸"], cat: ["Con mèo", "小猫"], dog: ["Con chó", "小狗"], di: ["Em trai", "弟弟"],
+  ge: ["Anh trai", "哥哥"], fr: ["Bạn ấy", "朋友"], tea: ["Cô giáo", "老师"], ming: ["Tiểu Minh", "小明"] };
+const PROPS = ["fruit", "baozi", "bag", "clothes", "laptop", "cup"];
+
+/* các điểm trong ngôi nhà */
+const P = { F2L: [300, 440], F2M: [520, 440], F2T: [640, 440], ST: [800, 600], F1S: [720, 745], F1M: [560, 745], F1L: [230, 745], F1D: [900, 745],
+  OUT: [1060, 790], YD: [1190, 800], YD2: [1300, 805], SW: [1420, 905], SW2: [1560, 905], FAR: [1560, 640], EXIT: [1760, 905] };
+const UP = ["F1M", "F1S", "ST", "F2T", "F2M"], DOWN = [...UP].reverse();
+const IN = ["YD2", "OUT", "F1D", "F1M"], OUTW = [...IN].reverse();
+const path = (...xs) => xs.flat().map(p => typeof p === "string" ? P[p] : p).filter((p, i, a) => i === 0 || p !== a[i - 1]);
+
+/* ---------- MÀN 1: 来 hay 去? ---------- */
+const LV1 = [
+  { me: "F2L", who: "cat", path: path(UP), sent: ["小猫上", "_", "了。"], ans: "来", py: "Xiǎo māo shàng lái le.", vi: "Con mèo lên (chỗ mình) rồi." },
+  { me: "F2L", who: "di", path: path(DOWN), sent: ["弟弟下", "_", "了。"], ans: "去", py: "Dìdi xià qù le.", vi: "Em trai xuống (dưới kia) rồi." },
+  { me: "F2L", who: "mom", path: path(IN), sent: ["妈妈进", "_", "了。"], ans: "来", py: "Māma jìn lái le.", vi: "Mẹ vào (trong nhà) rồi." },
+  { me: "F2L", who: "dog", path: path(OUTW), sent: ["小狗出", "_", "了。"], ans: "去", py: "Xiǎo gǒu chū qù le.", vi: "Con chó ra (ngoài kia) rồi." },
+  { me: "F1L", move: "Bây giờ bạn xuống TẦNG DƯỚI rồi!", who: "cat", path: path(UP), sent: ["小猫上", "_", "了。"], ans: "去", py: "Xiǎo māo shàng qù le.", vi: "Con mèo lên (trên kia) rồi." },
+  { me: "F1L", who: "di", path: path(DOWN), sent: ["弟弟下", "_", "了。"], ans: "来", py: "Dìdi xià lái le.", vi: "Em trai xuống (chỗ mình) rồi." },
+  { me: "YD", move: "Bây giờ bạn ra NGOÀI SÂN rồi!", who: "mom", path: path("F1M", "F1D", "OUT", [1080, 795]), sent: ["妈妈出", "_", "了。"], ans: "来", py: "Māma chū lái le.", vi: "Mẹ ra (ngoài này) rồi." },
+  { me: "YD", who: "dog", path: path([1310, 805], "OUT", "F1D", "F1M"), sent: ["小狗进", "_", "了。"], ans: "去", py: "Xiǎo gǒu jìn qù le.", vi: "Con chó vào (trong kia) rồi." }
+];
+/* ---------- MÀN 2: hướng nào? (chọn 1 thẻ hướng + 来/去) ---------- */
+const LV2 = [
+  { me: "F1L", who: "dad", prop: "laptop", path: path(DOWN), cap: "Bố cầm máy tính đi xuống.", subj: "爸爸", ans: "下来", py: "Bàba xiàlái le.", vi: "Bố xuống (đây) rồi." },
+  { me: "F1L", who: "fr", path: path(IN), cap: "Bạn ấy đi vào nhà.", subj: "朋友", ans: "进来", py: "Péngyou jìnlái le.", vi: "Bạn ấy vào (đây) rồi." },
+  { scene: "office", me: [1180, 760], who: "fr", path: [[860, 740], [560, 720], [250, 700]], fade: true, cap: "Hết giờ làm, bạn ấy về nhà.", subj: "朋友", ans: "回去", py: "Péngyou huíqù le.", vi: "Bạn ấy về (nhà) rồi." },
+  { me: "F1L", who: "ge", prop: "bag", path: path("SW", "YD2", IN), cap: "Anh trai mua đồ ăn mang về nhà.", subj: "哥哥", ans: "回来", py: "Gēge huílái le.", vi: "Anh trai về (nhà) rồi." },
+  { me: "SW", who: "dog", path: [P.FAR, [1560, 760], P.SW2], cap: "Con chó đi qua đường.", subj: "小狗", pre: "", ans: "过来", py: "Xiǎo gǒu guòlái le.", vi: "Con chó qua (đây) rồi." },
+  { me: "SW", who: "dog", path: [[1500, 905], [1560, 760], P.FAR], cap: "Con chó đi qua đường.", subj: "小狗", ans: "过去", py: "Xiǎo gǒu guòqù le.", vi: "Con chó qua (bên kia) rồi." },
+  { me: "F2L", who: "mom", path: path(UP), cap: "Mẹ đi lên tầng trên.", subj: "妈妈", ans: "上来", py: "Māma shànglái le.", vi: "Mẹ lên (đây) rồi." },
+  { me: "F1L", who: "cat", path: path(OUTW), cap: "Con mèo đi ra sân.", subj: "小猫", ans: "出去", py: "Xiǎo māo chūqù le.", vi: "Con mèo ra (ngoài kia) rồi." }
+];
+/* ---------- MÀN 3: xếp câu (place = từ chỉ nơi chốn, alt = các cách xếp cũng đúng) ---------- */
+const LV3 = [
+  { scene: "office", me: [1180, 760], who: "fr", path: [[860, 740], [560, 720], [250, 700]], fade: true, tiles: ["他", "回", "家", "去", "了"], place: "家", ans: ["他回家去了"], py: "Tā huí jiā qù le.", vi: "Anh ấy về nhà rồi." },
+  { scene: "class", me: [1080, 760], who: "tea", path: [[240, 700], [450, 715], [720, 730]], tiles: ["老师", "进", "教室", "来", "了"], place: "教室", ans: ["老师进教室来了"], py: "Lǎoshī jìn jiàoshì lái le.", vi: "Cô giáo vào lớp rồi." },
+  { me: "F1L", who: "dad", prop: "laptop", path: path(OUTW, "SW", "EXIT"), tiles: ["爸爸", "回", "公司", "去", "了"], place: "公司", ans: ["爸爸回公司去了"], py: "Bàba huí gōngsī qù le.", vi: "Bố quay lại công ty rồi." },
+  { me: "F1L", who: "mom", prop: "clothes", path: path(UP, "F2L"), tiles: ["妈妈", "进", "房间", "去", "了"], place: "房间", ans: ["妈妈进房间去了"], py: "Māma jìn fángjiān qù le.", vi: "Mẹ vào phòng rồi." },
+  { me: "F1L", who: "ming", path: path(OUTW, "SW", "EXIT"), tiles: ["小明", "回", "学校", "去", "了"], place: "学校", ans: ["小明回学校去了"], py: "Xiǎo Míng huí xuéxiào qù le.", vi: "Tiểu Minh quay lại trường rồi." },
+  { me: "F2L", who: "mom", prop: "fruit", path: path(UP), tiles: ["妈妈", "拿", "来", "一些水果"], ans: ["妈妈拿来一些水果", "妈妈拿一些水果来"], py: "Māma ná lái yìxiē shuǐguǒ.", vi: "Mẹ mang trái cây đến." },
+  { me: "F1L", who: "ge", prop: "baozi", path: path("SW", "YD2", IN), tiles: ["哥哥", "买", "来", "很多包子"], ans: ["哥哥买来很多包子", "哥哥买很多包子来"], py: "Gēge mǎi lái hěn duō bāozi.", vi: "Anh trai mua về rất nhiều bánh bao." },
+  { me: "F1L", who: "di", prop: "cup", path: path(UP), tiles: ["弟弟", "拿", "去", "一个杯子"], ans: ["弟弟拿去一个杯子", "弟弟拿一个杯子去"], py: "Dìdi ná qù yí ge bēizi.", vi: "Em trai cầm một cái cốc đi (lên trên)." }
+];
+const LEVELS = [
+  { name: "Màn 1 · 来 hay 去?", sub: "Nhìn xem nhân vật đi về phía bạn hay đi xa bạn.", qs: LV1 },
+  { name: "Màn 2 · Đi hướng nào?", sub: "Chọn hướng đi (上 下 进 出 回 过) và 来 / 去.", qs: LV2 },
+  { name: "Màn 3 · Xếp câu", sub: "Bấm các thẻ để xếp thành câu đúng.", qs: LV3 }
+];
+
+/* ======================= tiện ích ======================= */
+const $ = s => document.querySelector(s), sleep = ms => new Promise(r => setTimeout(r, ms));
+const store = { get(k, d){ try{ return JSON.parse(localStorage.getItem("qx_" + k)) ?? d; }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem("qx_" + k, JSON.stringify(v)); }catch(e){} } };
+const G = { lv: 0, i: 0, first: [], py: store.get("py", true), mute: store.get("mute", false), unlocked: store.get("unl", 1), stars: store.get("stars", [0, 0, 0]), busy: false, token: 0 };
+const IMG = {};
+function preload(){
+  const names = ["house.webp", "class.webp", "office.webp", ...PROPS.map(p => p + ".png")];
+  Object.keys(WHO).forEach(w => names.push(w + ".png", w + "_w0.png", w + "_w1.png"));
+  return Promise.all(names.map(n => new Promise(res => { const im = new Image(); im.onload = () => { IMG[n] = im; res(); }; im.onerror = res; im.src = DIR + n; })));
+}
+/* âm thanh 8-bit */
+let AC; function beep(seq){ if(G.mute) return; try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); let t = AC.currentTime;
+  seq.forEach(([f, d, type]) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type || "square"; o.frequency.value = f; g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); t += d * .9; }); }catch(e){} }
+const SND = { tap: () => beep([[660, .05]]), ok: () => beep([[523, .09], [659, .09], [784, .16]]), no: () => beep([[220, .14, "sawtooth"], [180, .2, "sawtooth"]]), win: () => beep([[523, .1], [659, .1], [784, .1], [1047, .3]]), step: () => beep([[140, .03, "triangle"]]) };
+function say(t){ if(G.mute || !window.speechSynthesis) return; try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "zh-CN"; u.rate = .85;
+  const v = speechSynthesis.getVoices().find(v => /zh[-_]CN/i.test(v.lang)); if(v) u.voice = v; speechSynthesis.speak(u); }catch(e){} }
+
+/* ======================= sân khấu & nhân vật ======================= */
+let STG, SC;
+function setScene(name){
+  SC = SCENES[name || "house"]; STG = $("#stage"); STG.style.backgroundImage = `url(${DIR + SC.bg})`;
+  STG.querySelectorAll(".sp,.mark,.bub,.toast,svg.ov").forEach(e => e.remove());
+}
+class Sprite {
+  constructor(name, x, y, prop){ this.name = name; this.x = x; this.y = y; this.flip = false; this.op = 1;
+    this.el = document.createElement("img"); this.el.className = "sp"; this.el.alt = ""; STG.appendChild(this.el); this.frame(name + ".png");
+    if(prop){ this.prop = document.createElement("img"); this.prop.className = "sp"; this.prop.src = DIR + prop + ".png"; this.propImg = IMG[prop + ".png"]; STG.appendChild(this.prop); }
+    this.draw(); }
+  frame(f){ this.img = IMG[f]; this.el.src = DIR + f; }
+  draw(){ const k = SC.k, w = (this.img ? this.img.naturalWidth : 24) * k, h = (this.img ? this.img.naturalHeight : 72) * k;
+    Object.assign(this.el.style, { left: (this.x - w / 2) / W * 100 + "%", top: (this.y - h) / H * 100 + "%", width: w / W * 100 + "%", zIndex: Math.round(this.y), opacity: this.op });
+    this.el.classList.toggle("flip", this.flip); this.h = h;
+    if(this.prop && this.propImg){ const pw = this.propImg.naturalWidth * k, ph = this.propImg.naturalHeight * k, px = this.x + (this.flip ? -1 : 1) * w * .32, py = this.y - h * .38;
+      Object.assign(this.prop.style, { left: (px - pw / 2) / W * 100 + "%", top: (py - ph / 2) / H * 100 + "%", width: pw / W * 100 + "%", zIndex: Math.round(this.y) + 1, opacity: this.op }); }
+    if(this.mark) Object.assign(this.mark.style, { left: this.x / W * 100 + "%", top: (this.y - h - 6) / H * 100 + "%" }); }
+  head(){ return [this.x, this.y - this.h - 10]; }
+  async walk(pts, tok, opt = {}){
+    const sp = opt.speed || 330; let f = 0, ft = 0;
+    for(let i = 0; i < pts.length; i++){
+      const [tx, ty] = pts[i]; if(i === 0 && opt.jump){ this.x = tx; this.y = ty; this.draw(); continue; }
+      const dx = tx - this.x, dy = ty - this.y, dist = Math.hypot(dx, dy); if(dist < 1) continue;
+      if(Math.abs(dx) > 2) this.flip = dx < 0;
+      const x0 = this.x, y0 = this.y, dur = dist / sp * 1000, t0 = performance.now();
+      await new Promise(res => { const step = now => { if(tok !== G.token) return res();
+        const p = Math.min(1, (now - t0) / dur); this.x = x0 + dx * p; this.y = y0 + dy * p;
+        if(now - ft > 160){ ft = now; f ^= 1; this.frame(this.name + "_w" + f + ".png"); if(f) SND.step(); }
+        if(opt.fade && i === pts.length - 1) this.op = 1 - p * .9;
+        this.draw(); p < 1 ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); });
+      if(tok !== G.token) return;
+    }
+    this.frame(this.name + ".png"); this.draw();
+  }
+  remove(){ this.el.remove(); this.prop && this.prop.remove(); this.mark && this.mark.remove(); }
+}
+function meMark(sp){ const m = document.createElement("div"); m.className = "mark"; m.innerHTML = "<b>我</b><i>▼</i>"; STG.appendChild(m); sp.mark = m; sp.draw(); }
+function bubble(sp, txt, ms = 1600){ const [x, y] = sp.head(); const b = document.createElement("div"); b.className = "bub"; b.textContent = txt;
+  Object.assign(b.style, { left: x / W * 100 + "%", top: (y - 40) / H * 100 + "%" }); STG.appendChild(b); setTimeout(() => b.remove(), ms); }
+function toast(txt, ms = 2200){ const t = document.createElement("div"); t.className = "toast"; t.textContent = txt; STG.appendChild(t); if(ms) setTimeout(() => t.remove(), ms); return t; }
+function hop(sp){ const y = sp.y; let t0 = performance.now(); const f = now => { const p = (now - t0) / 500; sp.y = y - Math.sin(Math.min(p, 1) * Math.PI) * 30; sp.draw(); if(p < 1) requestAnimationFrame(f); else { sp.y = y; sp.draw(); } }; requestAnimationFrame(f); }
+/* mũi tên chỉ hướng đi + vòng tròn quanh 我 */
+function arrow(pts, me, toward){
+  STG.querySelectorAll("svg.ov").forEach(e => e.remove());
+  const col = toward ? "#2C9A58" : "#C2513A", d = pts.map((p, i) => (i ? "L" : "M") + p[0] + " " + p[1]).join(" ");
+  const ov = document.createElementNS("http://www.w3.org/2000/svg", "svg"); ov.setAttribute("viewBox", `0 0 ${W} ${H}`); ov.setAttribute("class", "ov");
+  ov.innerHTML = `<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${col}"/></marker></defs>
+    <path d="${d}" fill="none" stroke="#fff" stroke-width="22" stroke-linejoin="round" opacity=".8"/><path d="${d}" fill="none" stroke="${col}" stroke-width="12" stroke-dasharray="26 14" stroke-linejoin="round" marker-end="url(#ah)"/>
+    <circle cx="${me.x}" cy="${me.y - me.h / 2}" r="${me.h * .75}" fill="none" stroke="#D7262E" stroke-width="8" stroke-dasharray="14 10"/>`;
+  STG.appendChild(ov);
+}
+
+/* ======================= màn hình chính ======================= */
+function topbar(title){
+  return `<div class="top"><h1>${title}</h1><div class="tools">
+    <button class="pbtn" id="tPy" aria-pressed="${G.py}">Pinyin</button><button class="pbtn" id="tMute" aria-pressed="${G.mute}">${G.mute ? "🔇 Tắt tiếng" : "🔊 Âm thanh"}</button>
+    ${title ? `<button class="pbtn" id="tHome">☰ Chọn màn</button>` : ""}</div></div>`;
+}
+function bindTop(redraw){
+  $("#tPy").onclick = () => { G.py = !G.py; store.set("py", G.py); redraw(); };
+  $("#tMute").onclick = () => { G.mute = !G.mute; store.set("mute", G.mute); if(G.mute) try{ speechSynthesis.cancel(); }catch(e){} redraw(); };
+  const h = $("#tHome"); if(h) h.onclick = () => { G.token++; home(); };
+}
+function home(){
+  G.token++;
+  $("#app").innerHTML = topbar("") + `<div class="px home"><div class="han" style="font-size:18px;color:var(--muted)">薇薇中文 · Bổ ngữ xu hướng</div><h2>来还是去？</h2>
+    <p>Quan sát nhân vật di chuyển trong nhà và chọn cách nói đúng. Nhân vật <b style="color:#D7262E">我</b> áo đỏ chính là <b>bạn</b>.</p>
+    <div class="lv">${LEVELS.map((L, i) => `<button data-lv="${i}" ${i >= G.unlocked ? "disabled" : ""}><b>${L.name}</b><small>${L.sub}</small><span class="st">${"★".repeat(G.stars[i] || 0)}${"☆".repeat(3 - (G.stars[i] || 0))}</span>${i >= G.unlocked ? "<small>🔒 Qua màn trước để mở</small>" : ""}</button>`).join("")}</div>
+    <button class="pbtn" id="unl" style="font-size:13px;padding:5px 10px">Giáo viên: mở hết các màn</button></div>`;
+  bindTop(home);
+  document.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => { SND.tap(); start(+b.dataset.lv); });
+  $("#unl").onclick = () => { G.unlocked = 3; store.set("unl", 3); home(); };
+}
+function start(lv){ G.lv = lv; G.i = 0; G.first = []; G.cur = null; G.curScene = null; question(); }
+
+/* ======================= một câu hỏi ======================= */
+let ME, MOV;
+async function question(){
+  const L = LEVELS[G.lv], q = L.qs[G.i], tok = ++G.token; G.tries = 0; G.done = false; G.sel = {}; G.line = [];
+  $("#app").innerHTML = topbar(L.name) + `<div class="px" style="padding:6px"><div class="stage" id="stage"><button class="pbtn replay" id="rep">▶ Xem lại</button></div></div>
+    <div class="px panel"><div class="qhead"><span>Câu ${G.i + 1} / ${L.qs.length}</span><div class="dots">${L.qs.map((_, k) => `<i class="${k < G.i ? (G.first[k] ? "ok" : "half") : k === G.i ? "cur" : ""}"></i>`).join("")}</div></div>
+    <div id="qa"></div><div class="fb" id="fb"></div>
+    <div class="full" id="full"><div class="han" id="fullH"></div><div class="py" id="fullP" ${G.py ? "" : "hidden"}></div><div class="vi" id="fullV"></div></div>
+    <div class="acts"><button class="pbtn" id="sayB" hidden>🔊 Nghe câu</button><button class="pbtn pri" id="next" hidden>Câu tiếp ▶</button></div></div>`;
+  bindTop(() => { G.token++; question(); });
+  const sc = q.scene || "house"; setScene(sc);
+  const mePos = typeof q.me === "string" ? P[q.me] : q.me;
+  /* nhân vật 我: nếu đổi chỗ trong cùng cảnh nhà thì cho đi bộ tới chỗ mới */
+  if(q.move && G.curScene === "house" && G.meAt && sc === "house"){
+    ME = new Sprite("me", G.meAt[0], G.meAt[1]); meMark(ME);
+    toast(q.move, 0); await sleep(500);
+    const route = q.me === "F1L" ? path("F2L", "F2M", DOWN, "F1L") : path(G.meAt, "F1M", "F1D", "OUT", q.me);
+    await ME.walk(route, tok, { speed: 380 }); if(tok !== G.token) return;
+    STG.querySelector(".toast") && STG.querySelector(".toast").remove(); await sleep(300);
+  } else { ME = new Sprite("me", mePos[0], mePos[1]); meMark(ME); ME.flip = mePos[0] > W / 2; ME.draw(); }
+  G.curScene = sc; G.meAt = mePos;
+  drawQA(q);
+  await play(q, tok);
+}
+async function play(q, tok){
+  if(MOV) MOV.remove(); STG.querySelectorAll("svg.ov,.bub").forEach(e => e.remove());
+  MOV = new Sprite(q.who, q.path[0][0], q.path[0][1], q.prop);
+  await sleep(400); if(tok !== G.token) return;
+  await MOV.walk(q.path, tok, { jump: true, fade: q.fade });
+  if(tok !== G.token) return;
+  const r = $("#rep"); if(r) r.onclick = () => { SND.tap(); const t = ++G.token; G.tokQ = t; play(q, t); };
+}
+/* vẽ phần trả lời theo từng màn */
+function drawQA(q){
+  const A = $("#qa");
+  if(G.lv === 0){
+    A.innerHTML = `<div class="sent">${q.sent.map(s => s === "_" ? `<span class="blank" id="bl">？</span>` : `<span>${s}</span>`).join("")}</div>
+      <div class="opts">${["来", "去"].map((o, k) => `<button class="pbtn" data-o="${o}">${o}<small style="font-size:14px;display:block;font-family:var(--body);color:var(--muted)">${k ? "qù" : "lái"} · phím ${k + 1}</small></button>`).join("")}</div>`;
+    A.querySelectorAll("[data-o]").forEach(b => b.onclick = () => check1(q, b.dataset.o, b));
+  } else if(G.lv === 1){
+    A.innerHTML = `<div class="cap">💬 ${q.cap}</div><div class="sent"><span>${q.subj}</span><span class="blank w2" id="bl">？？</span><span>了。</span></div>
+      <div class="row"><span>Hướng đi</span><div class="opts sm" style="margin:0">${["上", "下", "进", "出", "回", "过"].map(o => `<button class="pbtn" data-d="${o}">${o}</button>`).join("")}</div></div>
+      <div class="row"><span>来 / 去</span><div class="opts sm" style="margin:0">${["来", "去"].map(o => `<button class="pbtn" data-l="${o}">${o}</button>`).join("")}</div></div>`;
+    A.querySelectorAll("[data-d],[data-l]").forEach(b => b.onclick = () => { if(G.done) return; SND.tap(); const k = b.dataset.d ? "d" : "l";
+      G.sel[k] = b.dataset.d || b.dataset.l; A.querySelectorAll(`[data-${k}]`).forEach(x => x.classList.toggle("sel", x === b));
+      $("#bl").textContent = (G.sel.d || "？") + (G.sel.l || "？"); if(G.sel.d && G.sel.l) check2(q); });
+  } else {
+    const order = [...q.tiles.keys()].sort(() => Math.random() - .5);
+    if(order.every((v, i) => v === i)) order.reverse();
+    G.pool = order.map(i => q.tiles[i]); G.line = [];
+    A.innerHTML = `<div class="cap">Bấm thẻ để đưa vào câu · bấm thẻ trong câu để bỏ ra</div><div class="line" id="line"></div><div class="pool" id="pool"></div>
+      <div class="acts" style="justify-content:flex-start"><button class="pbtn" id="clr">↺ Xếp lại</button><button class="pbtn pri" id="chk" disabled>Kiểm tra</button></div>`;
+    drawTiles(q);
+    $("#clr").onclick = () => { if(G.done) return; G.pool = G.pool.concat(G.line); G.line = []; drawTiles(q); };
+    $("#chk").onclick = () => check3(q);
+  }
+  $("#next").onclick = () => { SND.tap(); G.i++; G.i >= LEVELS[G.lv].qs.length ? finish() : question(); };
+  $("#sayB").onclick = () => say(q.ans.join ? q.ans[0] : fullText(q));
+}
+function drawTiles(q){
+  const t = (w, i, where) => `<button class="tile" data-${where}="${i}">${w}</button>`;
+  $("#line").innerHTML = G.line.map((w, i) => t(w, i, "ln")).join("") || `<span style="color:var(--muted)">…</span>`;
+  $("#pool").innerHTML = G.pool.map((w, i) => t(w, i, "pl")).join("");
+  document.querySelectorAll("[data-pl]").forEach(b => b.onclick = () => { if(G.done) return; SND.tap(); G.line.push(G.pool.splice(+b.dataset.pl, 1)[0]); drawTiles(q); });
+  document.querySelectorAll("[data-ln]").forEach(b => b.onclick = () => { if(G.done) return; SND.tap(); G.pool.push(G.line.splice(+b.dataset.ln, 1)[0]); drawTiles(q); });
+  $("#chk").disabled = G.pool.length > 0;
+}
+const fullText = q => G.lv === 0 ? q.sent.map(s => s === "_" ? q.ans : s).join("") : G.lv === 1 ? q.subj + q.ans + "了。" : q.ans[0] + "。";
+function right(q){
+  G.done = true; if(G.first[G.i] === undefined) G.first[G.i] = G.tries === 0;
+  SND.ok(); hop(MOV); hop(ME); bubble(MOV, "✓", 1400);
+  $("#fb").className = "fb ok"; $("#fb").textContent = ["Đúng rồi! 太棒了！", "Chính xác! 很好！", "Giỏi quá! 对了！"][G.i % 3];
+  $("#fullH").textContent = fullText(q); $("#fullP").textContent = q.py; $("#fullV").textContent = q.vi; $("#full").style.display = "block";
+  $("#next").hidden = false; $("#sayB").hidden = false; $("#next").textContent = G.i + 1 >= LEVELS[G.lv].qs.length ? "Xem kết quả ▶" : "Câu tiếp ▶";
+  setTimeout(() => say(fullText(q).replace(/[。！]/g, "")), 400);
+  document.querySelectorAll("[data-o],[data-d],[data-l]").forEach(b => b.disabled = true);
+}
+function wrong(msg){ G.tries++; G.first[G.i] = false; SND.no(); bubble(MOV, "？", 1500); $("#fb").className = "fb no"; $("#fb").textContent = msg; }
+function towardOf(ans){ return ans.indexOf("来") >= 0; }
+function check1(q, o, b){
+  if(G.done) return; $("#bl").textContent = o;
+  if(o === q.ans) return right(q);
+  b.disabled = true; const t = towardOf(q.ans);
+  arrow(q.path, ME, t);
+  wrong(`${WHO[q.who][0]} đang đi ${t ? "VỀ PHÍA chỗ bạn (我) đứng" : "RA XA chỗ bạn (我) đứng"}. Nhìn mũi tên nhé!`);
+}
+function check2(q){
+  const a = G.sel.d + G.sel.l; if(a === q.ans) return right(q);
+  const dOk = G.sel.d === q.ans[0], lOk = G.sel.l === q.ans[1]; let m = [];
+  if(!dOk) m.push(`Hướng đi chưa đúng – đọc lại gợi ý “${q.cap}” và xem lại hình.`);
+  if(!lOk){ const t = towardOf(q.ans); arrow(q.path, ME, t); m.push(`${WHO[q.who][0]} đi ${t ? "VỀ PHÍA" : "RA XA"} bạn (我).`); }
+  wrong(m.join(" "));
+}
+function check3(q){
+  if(G.done) return; const s = G.line.join("");
+  if(q.ans.includes(s)) return right(q);
+  const iP = q.place ? G.line.indexOf(q.place) : -1, iL = G.line.findIndex(w => w === "来" || w === "去");
+  if(q.place && iP > iL && iL >= 0){ arrow(q.path, ME, towardOf(q.ans[0])); wrong(`Ơ, ${WHO[q.who][0].toLowerCase()} đi lạc rồi! Nơi chốn (${q.place}) phải đứng TRƯỚC 来/去 nhé.`); }
+  else wrong("Chưa đúng thứ tự, thử xếp lại nhé!");
+}
+/* ======================= kết thúc màn ======================= */
+function finish(){
+  G.token++; const L = LEVELS[G.lv], ok = G.first.filter(Boolean).length, n = L.qs.length;
+  const st = ok >= n - 1 ? 3 : ok >= Math.ceil(n * .6) ? 2 : 1;
+  G.stars[G.lv] = Math.max(G.stars[G.lv] || 0, st); store.set("stars", G.stars);
+  if(G.lv + 2 > G.unlocked){ G.unlocked = Math.min(3, G.lv + 2); store.set("unl", G.unlocked); }
+  SND.win();
+  $("#app").innerHTML = topbar(L.name) + `<div class="px home"><div class="stars">${"★".repeat(st)}${"☆".repeat(3 - st)}</div>
+    <h2 style="font-size:40px">${st === 3 ? "太棒了！" : st === 2 ? "很好！" : "加油！"}</h2><p>Đúng ngay lần đầu <b>${ok}/${n}</b> câu.</p>
+    ${G.lv === 2 || G.unlocked >= 3 && G.lv === 2 ? summary() : ""}
+    <div class="acts" style="justify-content:center"><button class="pbtn" id="again">↺ Chơi lại màn này</button>${G.lv < 2 ? `<button class="pbtn pri" id="nx">Màn ${G.lv + 2} ▶</button>` : `<button class="pbtn pri" id="sm">Xem bảng tổng kết</button>`}</div></div>`;
+  bindTop(finish);
+  $("#again").onclick = () => start(G.lv);
+  const nx = $("#nx"); if(nx) nx.onclick = () => start(G.lv + 1);
+  const sm = $("#sm"); if(sm) sm.onclick = summaryPage;
+}
+/* bảng tổng kết bằng hình: 我 đứng ở đâu, mũi tên đi về phía / ra xa 我 */
+function card(word, dir, toward){
+  /* dir: up/down/in/out ; nhà 2 tầng đơn giản */
+  const me = { up: toward ? [70, 34] : [70, 84], down: toward ? [70, 84] : [70, 34], in: toward ? [40, 90] : [174, 92], out: toward ? [174, 92] : [40, 90] }[dir];
+  const a = { up: "M95 86 L95 36", down: "M95 36 L95 86", in: { 1: "M170 88 L72 88", 0: "M150 88 L68 88" }[toward ? 1 : 0], out: { 1: "M62 88 L150 88", 0: "M62 88 L168 88" }[toward ? 1 : 0] }[dir];
+  return `<div><svg viewBox="0 0 190 110"><rect x="10" y="10" width="110" height="90" fill="#FFF7E8" stroke="#17332A" stroke-width="4"/><line x1="10" y1="56" x2="120" y2="56" stroke="#17332A" stroke-width="4"/>
+    <rect x="113" y="66" width="7" height="30" fill="#8a5a2b"/><line x1="120" y1="100" x2="185" y2="100" stroke="#7CC264" stroke-width="6"/>
+    <path d="${a}" stroke="${toward ? "#2C9A58" : "#C2513A"}" stroke-width="7" fill="none" marker-end="url(#m${toward ? 1 : 0})"/>
+    <defs><marker id="m${toward ? 1 : 0}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${toward ? "#2C9A58" : "#C2513A"}"/></marker></defs>
+    <circle cx="${me[0]}" cy="${me[1] - 12}" r="11" fill="#D7262E" stroke="#17332A" stroke-width="3"/><text x="${me[0]}" y="${me[1] - 7}" text-anchor="middle" font-size="13" fill="#fff" font-family="KaiTi,serif" font-weight="700">我</text></svg>
+    <b>${word}</b> <span class="py">${{ 上来: "shànglái", 上去: "shàngqù", 下来: "xiàlái", 下去: "xiàqù", 进来: "jìnlái", 进去: "jìnqù", 出来: "chūlái", 出去: "chūqù" }[word]}</span></div>`;
+}
+function summary(){ return `<div class="sum">${[["上来", "up", 1], ["上去", "up", 0], ["下来", "down", 1], ["下去", "down", 0], ["进来", "in", 1], ["进去", "in", 0], ["出来", "out", 1], ["出去", "out", 0]].map(c => card(...c)).join("")}</div>
+  <p style="font-size:15px"><b style="color:#2C9A58">Mũi tên xanh</b> = đi về phía 我 → <b class="han">来</b> · <b style="color:#C2513A">Mũi tên đỏ</b> = đi ra xa 我 → <b class="han">去</b></p>`; }
+function summaryPage(){ $("#app").innerHTML = topbar("Tổng kết") + `<div class="px home"><h2 style="font-size:40px">来 · 去</h2>${summary()}<div class="acts" style="justify-content:center"><button class="pbtn pri" id="hm">Về màn hình chính</button></div></div>`;
+  bindTop(summaryPage); $("#hm").onclick = home; }
+
+/* phím tắt: 1/2 chọn 来/去 ở màn 1, Enter = câu tiếp */
+document.addEventListener("keydown", e => {
+  if(e.key === "Enter"){ const n = $("#next"); if(n && !n.hidden){ e.preventDefault(); n.click(); } }
+  if(G.lv === 0 && (e.key === "1" || e.key === "2")){ const b = document.querySelectorAll("[data-o]")[+e.key - 1]; if(b && !b.disabled) b.click(); }
+});
+preload().then(home);
+</script>
+</body>
+</html>
