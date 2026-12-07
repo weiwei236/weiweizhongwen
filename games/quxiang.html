@@ -12,7 +12,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body)
 button{font:inherit;color:inherit;cursor:pointer}
 .han{font-family:var(--han)}
 .py{font-family:"Noto Sans","Segoe UI",Arial,sans-serif;color:var(--muted)}
-#app{max-width:min(1180px,calc(52vh * 1.777 + 60px));margin:0 auto;padding:14px}
+#app{max-width:1760px;margin:0 auto;padding:14px}
 /* khung & nút kiểu pixel */
 .px{background:#fff;border:4px solid var(--ink);box-shadow:6px 6px 0 rgba(23,51,42,.25)}
 .pbtn{background:#fff;border:4px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:10px 18px;font-weight:700;transition:transform .06s}
@@ -39,6 +39,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .toast{position:absolute;left:50%;top:6%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;font-weight:700;z-index:999;border:3px solid #fff;box-shadow:4px 4px 0 rgba(0,0,0,.3);text-align:center;max-width:90%}
 svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:800}
 .replay{position:absolute;right:10px;bottom:10px;z-index:990;padding:6px 12px;font-size:14px}
+/* bố cục: sân khấu bên trái, khu trả lời bên phải */
+.play{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:16px;align-items:start}
+.play .stbox{padding:6px;width:100%;max-width:calc((100vh - 100px) * 1.777);justify-self:center}
+.play .panel{margin-top:0;position:sticky;top:10px}
+.play .sent{font-size:clamp(28px,2.6vw,40px)} .play .tile{font-size:clamp(20px,2vw,28px)}
+@media (max-width:1050px){.play{grid-template-columns:1fr}.play .panel{position:static}}
+.alt{margin-top:6px;font-size:15px}
+.alt .han{font-size:22px!important}
 /* khu trả lời */
 .panel{margin-top:14px;padding:16px 18px}
 .qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-size:14px;font-weight:700}
@@ -145,9 +153,9 @@ const LV3 = [
   { me: "F1L", who: "dad", prop: "laptop", path: path(OUTW, "SW", "EXIT"), tiles: ["爸爸", "回", "公司", "去", "了"], place: "公司", ans: ["爸爸回公司去了"], py: "Bàba huí gōngsī qù le.", vi: "Bố quay lại công ty rồi." },
   { me: "F1L", who: "mom", prop: "clothes", path: path(UP, "F2L"), tiles: ["妈妈", "进", "房间", "去", "了"], place: "房间", ans: ["妈妈进房间去了"], py: "Māma jìn fángjiān qù le.", vi: "Mẹ vào phòng rồi." },
   { me: "F1L", who: "ming", path: path(OUTW, "SW", "EXIT"), tiles: ["小明", "回", "学校", "去", "了"], place: "学校", ans: ["小明回学校去了"], py: "Xiǎo Míng huí xuéxiào qù le.", vi: "Tiểu Minh quay lại trường rồi." },
-  { me: "F2L", who: "mom", prop: "fruit", path: path(UP), tiles: ["妈妈", "拿", "来", "一些水果"], ans: ["妈妈拿来一些水果", "妈妈拿一些水果来"], py: "Māma ná lái yìxiē shuǐguǒ.", vi: "Mẹ mang trái cây đến." },
-  { me: "F1L", who: "ge", prop: "baozi", path: path("SW", "YD2", IN), tiles: ["哥哥", "买", "来", "很多包子"], ans: ["哥哥买来很多包子", "哥哥买很多包子来"], py: "Gēge mǎi lái hěn duō bāozi.", vi: "Anh trai mua về rất nhiều bánh bao." },
-  { me: "F1L", who: "di", prop: "cup", path: path(UP), tiles: ["弟弟", "拿", "去", "一个杯子"], ans: ["弟弟拿去一个杯子", "弟弟拿一个杯子去"], py: "Dìdi ná qù yí ge bēizi.", vi: "Em trai cầm một cái cốc đi (lên trên)." }
+  { me: "F2L", who: "mom", prop: "fruit", path: path(UP), tiles: ["妈妈", "拿", "来", "一些水果"], ans: ["妈妈拿来一些水果", "妈妈拿一些水果来"], py: ["Māma ná lái yìxiē shuǐguǒ.", "Māma ná yìxiē shuǐguǒ lái."], vi: "Mẹ mang trái cây đến." },
+  { me: "F1L", who: "ge", prop: "baozi", path: path("SW", "YD2", IN), tiles: ["哥哥", "买", "来", "很多包子"], ans: ["哥哥买来很多包子", "哥哥买很多包子来"], py: ["Gēge mǎi lái hěn duō bāozi.", "Gēge mǎi hěn duō bāozi lái."], vi: "Anh trai mua về rất nhiều bánh bao." },
+  { me: "F1L", who: "di", prop: "cup", path: path(UP), tiles: ["弟弟", "拿", "去", "一个杯子"], ans: ["弟弟拿去一个杯子", "弟弟拿一个杯子去"], py: ["Dìdi ná qù yí ge bēizi.", "Dìdi ná yí ge bēizi qù."], vi: "Em trai cầm một cái cốc đi (lên trên)." }
 ];
 const LEVELS = [
   { name: "Màn 1 · 来 hay 去?", sub: "Nhìn xem nhân vật đi về phía bạn hay đi xa bạn.", qs: LV1 },
@@ -255,11 +263,11 @@ function start(lv){ G.lv = lv; G.i = 0; G.first = []; G.cur = null; G.curScene =
 let ME, MOV;
 async function question(){
   const L = LEVELS[G.lv], q = L.qs[G.i], tok = ++G.token; G.tries = 0; G.done = false; G.sel = {}; G.line = [];
-  $("#app").innerHTML = topbar(L.name) + `<div class="px" style="padding:6px"><div class="stage" id="stage"><button class="pbtn replay" id="rep">▶ Xem lại</button></div></div>
+  $("#app").innerHTML = topbar(L.name) + `<div class="play"><div class="px stbox"><div class="stage" id="stage"><button class="pbtn replay" id="rep">▶ Xem lại</button></div></div>
     <div class="px panel"><div class="qhead"><span>Câu ${G.i + 1} / ${L.qs.length}</span><div class="dots">${L.qs.map((_, k) => `<i class="${k < G.i ? (G.first[k] ? "ok" : "half") : k === G.i ? "cur" : ""}"></i>`).join("")}</div></div>
     <div id="qa"></div><div class="fb" id="fb"></div>
     <div class="full" id="full"><div class="han" id="fullH"></div><div class="py" id="fullP" ${G.py ? "" : "hidden"}></div><div class="vi" id="fullV"></div></div>
-    <div class="acts"><button class="pbtn" id="sayB" hidden>🔊 Nghe câu</button><button class="pbtn pri" id="next" hidden>Câu tiếp ▶</button></div></div>`;
+    <div class="acts"><button class="pbtn" id="sayB" hidden>🔊 Nghe câu</button><button class="pbtn pri" id="next" hidden>Câu tiếp ▶</button></div></div></div>`;
   bindTop(() => { G.token++; question(); });
   const sc = q.scene || "house"; setScene(sc);
   const mePos = typeof q.me === "string" ? P[q.me] : q.me;
@@ -301,7 +309,7 @@ function drawQA(q){
     const order = [...q.tiles.keys()].sort(() => Math.random() - .5);
     if(order.every((v, i) => v === i)) order.reverse();
     G.pool = order.map(i => q.tiles[i]); G.line = [];
-    A.innerHTML = `<div class="cap">Bấm thẻ để đưa vào câu · bấm thẻ trong câu để bỏ ra</div><div class="line" id="line"></div><div class="pool" id="pool"></div>
+    A.innerHTML = `<div class="cap">Bấm thẻ để đưa vào câu · bấm thẻ trong câu để bỏ ra</div>${q.ans.length > 1 ? `<div class="cap" style="color:var(--accent);font-weight:700">💡 Câu này có <b>2 cách xếp đúng</b> – 来/去 đứng trước hoặc sau đồ vật đều được.</div>` : ""}<div class="line" id="line"></div><div class="pool" id="pool"></div>
       <div class="acts" style="justify-content:flex-start"><button class="pbtn" id="clr">↺ Xếp lại</button><button class="pbtn pri" id="chk" disabled>Kiểm tra</button></div>`;
     drawTiles(q);
     $("#clr").onclick = () => { if(G.done) return; G.pool = G.pool.concat(G.line); G.line = []; drawTiles(q); };
@@ -318,12 +326,14 @@ function drawTiles(q){
   document.querySelectorAll("[data-ln]").forEach(b => b.onclick = () => { if(G.done) return; SND.tap(); G.pool.push(G.line.splice(+b.dataset.ln, 1)[0]); drawTiles(q); });
   $("#chk").disabled = G.pool.length > 0;
 }
-const fullText = q => G.lv === 0 ? q.sent.map(s => s === "_" ? q.ans : s).join("") : G.lv === 1 ? q.subj + q.ans + "了。" : q.ans[0] + "。";
+const fullText = q => G.lv === 0 ? q.sent.map(s => s === "_" ? q.ans : s).join("") : G.lv === 1 ? q.subj + q.ans + "了。" : (G.line.length ? G.line.join("") : q.ans[0]) + "。";
 function right(q){
   G.done = true; if(G.first[G.i] === undefined) G.first[G.i] = G.tries === 0;
   SND.ok(); hop(MOV); hop(ME); bubble(MOV, "✓", 1400);
   $("#fb").className = "fb ok"; $("#fb").textContent = ["Đúng rồi! 太棒了！", "Chính xác! 很好！", "Giỏi quá! 对了！"][G.i % 3];
-  $("#fullH").textContent = fullText(q); $("#fullP").textContent = q.py; $("#fullV").textContent = q.vi; $("#full").style.display = "block";
+  $("#fullH").textContent = fullText(q); $("#fullP").textContent = Array.isArray(q.py) ? q.py[Math.max(0, q.ans.indexOf(G.line.join("")))] : q.py; $("#fullV").textContent = q.vi; $("#full").style.display = "block";
+  if(G.lv === 2 && q.ans.length > 1){ const other = q.ans.filter(a => a !== G.line.join("")), d = document.createElement("div"); d.className = "alt";
+    d.innerHTML = `✅ Cách xếp khác cũng đúng: <span class="han">${other.map(a => a + "。").join(" ")}</span>`; $("#full").appendChild(d); }
   $("#next").hidden = false; $("#sayB").hidden = false; $("#next").textContent = G.i + 1 >= LEVELS[G.lv].qs.length ? "Xem kết quả ▶" : "Câu tiếp ▶";
   setTimeout(() => say(fullText(q).replace(/[。！]/g, "")), 400);
   setTimeout(() => { const n = $("#next"); if(n) n.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 150);
