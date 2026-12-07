@@ -98,7 +98,11 @@ svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
    ===================================================================== */
 const DIR = "quxiang/";
 const W = 1672, H = 941;
-const SCENES = { house: { bg: "house.webp", k: 2.45 }, class: { bg: "class.webp", k: 4.1 }, office: { bg: "office.webp", k: 4.1 } };
+/* k = độ phóng to nhân vật; depth = [y xa, k xa, y gần, k gần] để nhân vật ở xa (gần cửa) nhỏ hơn; fg = vùng bàn ghế vẽ đè lên nhân vật (đứng sau bàn) */
+const SCENES = { house: { bg: "house.webp", k: 2.45 },
+  class: { bg: "class.webp", k: 4.0, fg: [[462, 632, 262, 140], [778, 632, 334, 140], [1180, 632, 326, 140]] },
+  office: { bg: "office.webp", k: 4.2, depth: [700, 3.8, 900, 4.6] } };
+const kAt = y => { const d = SC.depth; if(!d) return SC.k; const t = Math.max(0, Math.min(1, (y - d[0]) / (d[2] - d[0]))); return d[1] + (d[3] - d[1]) * t; };
 /* nhân vật: tên hiển thị tiếng Việt / chữ Hán */
 const WHO = { me: ["Bạn", "我"], mom: ["Mẹ", "妈妈"], dad: ["Bố", "爸爸"], cat: ["Con mèo", "小猫"], dog: ["Con chó", "小狗"], di: ["Em trai", "弟弟"],
   ge: ["Anh trai", "哥哥"], fr: ["Bạn ấy", "朋友"], tea: ["Cô giáo", "老师"], ming: ["Tiểu Minh", "小明"] };
@@ -127,7 +131,7 @@ const LV1 = [
 const LV2 = [
   { me: "F1L", who: "dad", prop: "laptop", path: path(DOWN), cap: "Bố cầm máy tính đi xuống.", subj: "爸爸", ans: "下来", py: "Bàba xiàlái le.", vi: "Bố xuống (đây) rồi." },
   { me: "F1L", who: "fr", path: path(IN), cap: "Bạn ấy đi vào nhà.", subj: "朋友", ans: "进来", py: "Péngyou jìnlái le.", vi: "Bạn ấy vào (đây) rồi." },
-  { scene: "office", me: [1180, 760], who: "fr", path: [[860, 740], [560, 720], [250, 700]], fade: true, cap: "Hết giờ làm, bạn ấy về nhà.", subj: "朋友", ans: "回去", py: "Péngyou huíqù le.", vi: "Bạn ấy về (nhà) rồi." },
+  { scene: "office", me: [1170, 885], who: "fr", path: [[1000, 815], [620, 780], [330, 715], [245, 698]], fade: true, cap: "Hết giờ làm, bạn ấy về nhà.", subj: "朋友", ans: "回去", py: "Péngyou huíqù le.", vi: "Bạn ấy về (nhà) rồi." },
   { me: "F1L", who: "ge", prop: "bag", path: path("SW", "YD2", IN), cap: "Anh trai mua đồ ăn mang về nhà.", subj: "哥哥", ans: "回来", py: "Gēge huílái le.", vi: "Anh trai về (nhà) rồi." },
   { me: "SW", who: "dog", path: [P.FAR, [1560, 760], P.SW2], cap: "Con chó đi qua đường.", subj: "小狗", pre: "", ans: "过来", py: "Xiǎo gǒu guòlái le.", vi: "Con chó qua (đây) rồi." },
   { me: "SW", who: "dog", path: [[1500, 905], [1560, 760], P.FAR], cap: "Con chó đi qua đường.", subj: "小狗", ans: "过去", py: "Xiǎo gǒu guòqù le.", vi: "Con chó qua (bên kia) rồi." },
@@ -136,8 +140,8 @@ const LV2 = [
 ];
 /* ---------- MÀN 3: xếp câu (place = từ chỉ nơi chốn, alt = các cách xếp cũng đúng) ---------- */
 const LV3 = [
-  { scene: "office", me: [1180, 760], who: "fr", path: [[860, 740], [560, 720], [250, 700]], fade: true, tiles: ["他", "回", "家", "去", "了"], place: "家", ans: ["他回家去了"], py: "Tā huí jiā qù le.", vi: "Anh ấy về nhà rồi." },
-  { scene: "class", me: [1080, 760], who: "tea", path: [[240, 700], [450, 715], [720, 730]], tiles: ["老师", "进", "教室", "来", "了"], place: "教室", ans: ["老师进教室来了"], py: "Lǎoshī jìn jiàoshì lái le.", vi: "Cô giáo vào lớp rồi." },
+  { scene: "office", me: [1170, 885], who: "fr", path: [[1000, 815], [620, 780], [330, 715], [245, 698]], fade: true, tiles: ["他", "回", "家", "去", "了"], place: "家", ans: ["他回家去了"], py: "Tā huí jiā qù le.", vi: "Anh ấy về nhà rồi." },
+  { scene: "class", me: [1000, 690], who: "tea", path: [[235, 688], [420, 690], [640, 690]], tiles: ["老师", "进", "教室", "来", "了"], place: "教室", ans: ["老师进教室来了"], py: "Lǎoshī jìn jiàoshì lái le.", vi: "Cô giáo vào lớp rồi." },
   { me: "F1L", who: "dad", prop: "laptop", path: path(OUTW, "SW", "EXIT"), tiles: ["爸爸", "回", "公司", "去", "了"], place: "公司", ans: ["爸爸回公司去了"], py: "Bàba huí gōngsī qù le.", vi: "Bố quay lại công ty rồi." },
   { me: "F1L", who: "mom", prop: "clothes", path: path(UP, "F2L"), tiles: ["妈妈", "进", "房间", "去", "了"], place: "房间", ans: ["妈妈进房间去了"], py: "Māma jìn fángjiān qù le.", vi: "Mẹ vào phòng rồi." },
   { me: "F1L", who: "ming", path: path(OUTW, "SW", "EXIT"), tiles: ["小明", "回", "学校", "去", "了"], place: "学校", ans: ["小明回学校去了"], py: "Xiǎo Míng huí xuéxiào qù le.", vi: "Tiểu Minh quay lại trường rồi." },
@@ -172,7 +176,10 @@ function say(t){ if(G.mute || !window.speechSynthesis) return; try{ speechSynthe
 let STG, SC;
 function setScene(name){
   SC = SCENES[name || "house"]; STG = $("#stage"); STG.style.backgroundImage = `url(${DIR + SC.bg})`;
-  STG.querySelectorAll(".sp,.mark,.bub,.toast,svg.ov").forEach(e => e.remove());
+  STG.querySelectorAll(".sp,.mark,.bub,.toast,svg.ov,.fg").forEach(e => e.remove());
+  (SC.fg || []).forEach(([x, y, w, h]) => { const d = document.createElement("div"); d.className = "fg";
+    Object.assign(d.style, { position: "absolute", left: x / W * 100 + "%", top: y / H * 100 + "%", width: w / W * 100 + "%", height: h / H * 100 + "%", zIndex: 2000, pointerEvents: "none",
+      backgroundImage: `url(${DIR + SC.bg})`, backgroundSize: `${W / w * 100}% ${H / h * 100}%`, backgroundPosition: `${x / (W - w) * 100}% ${y / (H - h) * 100}%` }); STG.appendChild(d); });
 }
 class Sprite {
   constructor(name, x, y, prop){ this.name = name; this.x = x; this.y = y; this.flip = false; this.op = 1;
@@ -180,7 +187,7 @@ class Sprite {
     if(prop){ this.prop = document.createElement("img"); this.prop.className = "sp"; this.prop.src = DIR + prop + ".png"; this.propImg = IMG[prop + ".png"]; STG.appendChild(this.prop); }
     this.draw(); }
   frame(f){ this.img = IMG[f]; this.el.src = DIR + f; }
-  draw(){ const k = SC.k, w = (this.img ? this.img.naturalWidth : 24) * k, h = (this.img ? this.img.naturalHeight : 72) * k;
+  draw(){ const k = kAt(this.y), w = (this.img ? this.img.naturalWidth : 24) * k, h = (this.img ? this.img.naturalHeight : 72) * k;
     Object.assign(this.el.style, { left: (this.x - w / 2) / W * 100 + "%", top: (this.y - h) / H * 100 + "%", width: w / W * 100 + "%", zIndex: Math.round(this.y), opacity: this.op });
     this.el.classList.toggle("flip", this.flip); this.h = h;
     if(this.prop && this.propImg){ const pw = this.propImg.naturalWidth * k, ph = this.propImg.naturalHeight * k, px = this.x + (this.flip ? -1 : 1) * w * .32, py = this.y - h * .38;
