@@ -27,8 +27,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tools .pbtn{padding:6px 12px;font-size:14px}
 .tools .pbtn[aria-pressed=true]{background:var(--ink);color:#fff}
 /* sân khấu */
-.stage{position:relative;width:100%;aspect-ratio:1672/941;background-size:100% 100%;overflow:hidden;image-rendering:pixelated}
-.stage img.sp{position:absolute;image-rendering:pixelated;pointer-events:none;transform-origin:50% 100%}
+.stage{position:relative;width:100%;aspect-ratio:1672/941;background-size:100% 100%;overflow:hidden}
+.stage img.sp{position:absolute;pointer-events:none;transform-origin:50% 100%}
 .stage img.sp.flip{transform:scaleX(-1)}
 .mark{position:absolute;transform:translate(-50%,-100%);pointer-events:none;text-align:center;font-weight:800;color:#fff;font-size:clamp(11px,1.6vw,18px);line-height:1;z-index:900}
 .mark b{display:inline-block;background:#D7262E;border:3px solid var(--ink);padding:3px 7px;font-family:var(--han);box-shadow:3px 3px 0 rgba(0,0,0,.3)}
@@ -104,7 +104,7 @@ svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
    Toạ độ theo ảnh nền gốc 1672 × 941, tính ở CHÂN nhân vật.
    ===================================================================== */
 const DIR = "quxiang/";
-const W = 1672, H = 941;
+const W = 1672, H = 941, RES = 4;   /* ảnh nhân vật lưu ở độ phân giải ×4 */
 const SCENES = { house: { bg: "house.webp", k: 2.45 }, lou: { bg: "lou.webp", k: 2.45 },
   class: { bg: "class.webp", k: 4.0, fg: [[462, 632, 262, 140], [778, 632, 334, 140], [1180, 632, 326, 140]] },
   office: { bg: "office.webp", k: 4.2, depth: [700, 3.8, 900, 4.6] },
@@ -211,7 +211,7 @@ class Sprite {
     if(prop){ this.prop = document.createElement("img"); this.prop.className = "sp"; this.prop.src = DIR + prop + ".png"; this.propImg = IMG[prop + ".png"]; STG.appendChild(this.prop); }
     this.draw(); }
   frame(f){ this.img = IMG[f]; this.el.src = DIR + f; }
-  draw(){ const k = kAt(this.y), w = (this.img ? this.img.naturalWidth : 24) * k, h = (this.img ? this.img.naturalHeight : 72) * k;
+  draw(){ const k = kAt(this.y) / RES, w = (this.img ? this.img.naturalWidth : 96) * k, h = (this.img ? this.img.naturalHeight : 288) * k;
     Object.assign(this.el.style, { left: (this.x - w / 2) / W * 100 + "%", top: (this.y - h - (this.bob || 0)) / H * 100 + "%", width: w / W * 100 + "%", zIndex: Math.round(this.y), opacity: this.op });
     this.el.classList.toggle("flip", this.flip); this.h = h;
     if(this.prop && this.propImg){ const pw = this.propImg.naturalWidth * k, ph = this.propImg.naturalHeight * k, px = this.x + (this.flip ? -1 : 1) * w * .32, py = this.y - h * .38;
