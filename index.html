@@ -2009,6 +2009,13 @@ body.hw-lock{overflow:hidden}
 .gr-gtxt span{font-size:14.5px;color:var(--ink)}
 .gr-gtxt i{font-style:normal;font-weight:800;align-self:flex-start;margin-top:4px;background:var(--accent);color:#fff;padding:6px 14px;border-radius:999px;font-size:14px;animation:grPulse 2.4s ease-in-out infinite}
 @keyframes grPulse{0%,100%{box-shadow:0 0 0 0 #21836A55}50%{box-shadow:0 0 0 7px #21836A00}}
+.gr-pwrap{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:22px;align-items:start}
+.gr-pwrap .gr-prac{min-width:0}
+.gr-gcard.side{flex-direction:column;text-align:center;margin:8px 0 0;padding:14px 16px 16px;position:sticky;top:12px}
+.gr-gcard.side img{width:150px}
+.gr-gcard.side .gr-gtxt{align-items:center}
+.gr-gcard.side .gr-gtxt i{align-self:center}
+@media (max-width:820px){.gr-pwrap{grid-template-columns:1fr}.gr-gcard.side{flex-direction:row;text-align:left;position:static}.gr-gcard.side img{width:110px}.gr-gcard.side .gr-gtxt{align-items:flex-start}.gr-gcard.side .gr-gtxt i{align-self:flex-start}}
 @media (max-width:520px){.gr-gcard img{width:84px}.gr-gtxt b{font-size:22px}}
 .cul-play{position:fixed;inset:0;z-index:950;background:#0b0b14;display:flex;flex-direction:column}
 .cul-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#14141f;color:#fff}.cul-bar b{flex:1;font-size:17px}
@@ -15858,13 +15865,18 @@ const Grammar = {
     return `<article class="gr-pt" id="gr-${lv}-${n}-${p.id}">
       <header><span class="gr-les">Bài ${n}</span><h3><span class="han">${esc(p.zh)}</span> <small>${esc(p.vi)}</small></h3></header>
       <p class="gr-desc">${esc(p.desc)}</p>
-      ${p.game ? `<button class="gr-gcard" data-grgame="${esc(p.game[0])}" data-grt="${esc(p.game[1])}"><img src="img/xiaoyu-game.webp" alt="" loading="lazy">
-        <span class="gr-gtxt"><small>🎮 Trò chơi ngữ pháp · 3 màn · khoảng 10 phút</small><b class="han">${esc(p.game[1])}</b><span>${esc(p.game[2] || "")}</span><i>Chơi ngay ▶</i></span></button>` : ""}
+      ${p.game && !(p.practice && p.practice.length) ? this.gameCard(p.game) : ""}
       ${p.table ? `<div class="gr-tab"><b>${esc(p.table.title)}</b><div class="gr-tcells">${p.table.cells.map(([h, py, vi]) => `<button class="gr-tc" data-say="${esc(h.split("/")[0])}"><small>${esc(py)}</small><span class="han">${esc(h)}</span><em>${esc(vi)}</em></button>`).join("")}</div></div>` : ""}
       ${(p.forms || []).map((f, k) => this.form(f, p.id, k)).join("")}
       ${p.notes && p.notes.length ? `<div class="gr-note"><b>Ghi nhớ</b>${p.notes.map(x => `<p>${esc(x)}</p>`).join("")}</div>` : ""}
-      ${p.practice && p.practice.length ? `<div class="gr-prac"><h4>Luyện tập</h4>${p.practice.map(b => this.prac(b)).join("")}</div>` : ""}
+      ${p.practice && p.practice.length ? (p.game ? `<div class="gr-pwrap"><div class="gr-prac"><h4>Luyện tập</h4>${p.practice.map(b => this.prac(b)).join("")}</div>${this.gameCard(p.game, true)}</div>`
+        : `<div class="gr-prac"><h4>Luyện tập</h4>${p.practice.map(b => this.prac(b)).join("")}</div>`) : ""}
     </article>`;
+  },
+  /* thẻ giới thiệu trò chơi; side = đặt dọc bên phải phần luyện tập */
+  gameCard(g, side){
+    return `<button class="gr-gcard${side ? " side" : ""}" data-grgame="${esc(g[0])}" data-grt="${esc(g[1])}"><img src="img/xiaoyu-game.webp" alt="" loading="lazy">
+      <span class="gr-gtxt"><small>🎮 Trò chơi ngữ pháp · 3 màn · khoảng 10 phút</small><b class="han">${esc(g[1])}</b><span>${esc(g[2] || "")}</span><i>Chơi ngay ▶</i></span></button>`;
   },
   /* luyện tập: hội thoại – mỗi câu thoại 1 dòng, các câu thoại cùng 1 câu thẳng hàng; {đáp án} = ô trống bấm để hiện */
   prac(b){
