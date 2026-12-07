@@ -252,7 +252,8 @@ function home(){
   $("#app").innerHTML = topbar("") + `<div class="px home"><div class="han" style="font-size:18px;color:var(--muted)">薇薇中文 · Bổ ngữ xu hướng</div><h2>来还是去？</h2>
     <p>Quan sát nhân vật di chuyển trong nhà và chọn cách nói đúng. Nhân vật <b style="color:#D7262E">我</b> áo đỏ chính là <b>bạn</b>.</p>
     <div class="lv">${LEVELS.map((L, i) => `<button data-lv="${i}" ${i >= G.unlocked ? "disabled" : ""}><b>${L.name}</b><small>${L.sub}</small><span class="st">${"★".repeat(G.stars[i] || 0)}${"☆".repeat(3 - (G.stars[i] || 0))}</span>${i >= G.unlocked ? "<small>🔒 Qua màn trước để mở</small>" : ""}</button>`).join("")}</div>
-    <button class="pbtn" id="unl" style="font-size:13px;padding:5px 10px">Giáo viên: mở hết các màn</button></div>`;
+    <button class="pbtn" id="unl" style="font-size:13px;padding:5px 10px">Giáo viên: mở hết các màn</button>
+    <p style="margin-top:14px;font-size:14px"><a href="quxiang2.html" style="color:var(--accent)">Tiếp: bổ ngữ xu hướng kép (走上来！) →</a></p></div>`;
   bindTop(home);
   document.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => { SND.tap(); start(+b.dataset.lv); });
   $("#unl").onclick = () => { G.unlocked = 3; store.set("unl", 3); home(); };
