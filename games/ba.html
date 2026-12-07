@@ -120,9 +120,10 @@ const DIR = "quxiang/";
 const W = 1672, H = 941, RES = 4, ITEM_K = 3.3;
 const SCENES = { room: { bg: "room.webp", k: 4.4, depth: [600, 3.9, 920, 4.9] } };
 const kAt = y => { const d = SC.depth; if(!d) return SC.k; const t = Math.max(0, Math.min(1, (y - d[0]) / (d[2] - d[0]))); return d[1] + (d[3] - d[1]) * t; };
-const WHO = { me: ["Bạn", "我"], mom: ["Mẹ", "妈妈"], dad: ["Bố", "爸爸"], tea: ["Cô giáo", "老师"], ge: ["Anh trai", "哥哥"], fr: ["Bạn ấy", "朋友"], di: ["Em trai", "弟弟"] };
+const WHO = { me: ["Bạn", "我"], mom: ["Mẹ", "妈妈"], dad: ["Bố", "爸爸"], tea: ["Cô giáo", "老师"], ge: ["Anh trai", "哥哥"], fr: ["Bạn ấy", "朋友"], di: ["Em trai", "弟弟"], nb: ["Bà hàng xóm", "邻居"] };
 const ITEMS = { cake: ["蛋糕", "bánh kem"], shoes: ["鞋", "đôi giày"], backpack: ["书包", "cặp sách"], fruit: ["水果", "trái cây"], clothes: ["衣服", "quần áo"],
-  cup: ["杯子", "cái cốc"], suitcase: ["箱子", "va li"], hwbook: ["作业本", "vở bài tập"], book: ["书", "quyển sách"], gift: ["礼物", "món quà"], photo: ["照片", "tấm ảnh"], bowl: ["碗", "cái bát"] };
+  cup: ["杯子", "cái cốc"], suitcase: ["箱子", "va li"], hwbook: ["作业本", "vở bài tập"], book: ["书", "quyển sách"], gift: ["礼物", "món quà"], photo: ["照片", "tấm ảnh"], bowl: ["碗", "bát cơm"], plate: ["盘子", "cái đĩa"],
+  shirt_d: ["衣服", "áo (bẩn)"], shirt_c: ["衣服", "áo (sạch)"], hw_open: ["作业", "vở bài tập (chưa làm)"], hw_done: ["作业", "vở bài tập (làm xong)"] };
 const FILES = ["room.webp", ...Object.keys(ITEMS).map(i => i + ".png")];
 Object.keys(WHO).forEach(w => FILES.push(w + ".png", w + "_w0.png", w + "_w1.png"));
 /* chỗ đặt đồ: rect = vùng thả [x1,y1,x2,y2] (có thể nhiều vùng), at = chỗ đồ vật nằm (đáy giữa) */
@@ -131,8 +132,11 @@ const SPOTS = {
   chair: { zh: "椅子上", vi: "trên ghế", rect: [[383, 455, 488, 560], [738, 455, 838, 560]], at: [790, 516] },
   sofa: { zh: "沙发上", vi: "trên ghế sofa", rect: [[1085, 375, 1445, 530]], at: [1262, 508] },
   fridge: { zh: "冰箱里", vi: "trong tủ lạnh", rect: [[0, 240, 150, 618]], at: [75, 430], inside: true },
-  door: { zh: "门口", vi: "ở cửa ra vào", rect: [[1415, 480, 1665, 625]], at: [1545, 600] }
+  door: { zh: "门口", vi: "ở cửa ra vào", rect: [[1415, 480, 1665, 625]], at: [1545, 600] },
+  out: { zh: "外边", vi: "ra ngoài cửa", rect: [[1415, 170, 1665, 625]], at: [1545, 560], inside: true }
 };
+const FLOOR4 = [[300, 890], [470, 915], [690, 890], [910, 915], [1110, 890]];
+const ME4 = [1330, 830];
 const FLOOR = [[300, 885], [540, 915], [780, 885], [1010, 915], [1240, 885], [1460, 915]];
 const PEOPLE = { mom: [250, 805], dad: [570, 805], tea: [890, 805], ge: [1200, 805], fr: [1490, 805] };
 const LINE_ITEMS = [[105, 918], [410, 925], [730, 925], [1050, 925], [1345, 925], [1620, 918]];
@@ -161,12 +165,40 @@ const LV2 = [
   { t: "build", who: "me", prop: "book", path: [[1250, 830]], still: true, people: ["tea"], peopleAt: { tea: [420, 815] }, hint: "Bạn CHƯA trả quyển sách cho cô giáo.",
     tiles: ["我", "还", "没", "把", "书", "还", "给", "老师"], ans: ["我还没把书还给老师"], py: "Wǒ hái méi bǎ shū huán gěi lǎoshī.", vi: "Tôi vẫn chưa trả sách cho cô giáo." }
 ];
-const LEVELS = [
-  { name: "Màn 1 · Đặt vào đâu?", sub: "把 + đồ vật + 放在 + nơi chốn", qs: LV1 },
-  { name: "Màn 2 · Đưa cho ai?", sub: "把 + đồ vật + 送/还/带/拿 + 给 + người", qs: LV2 }
+
+/* ---------- MÀN 3: 把 + động từ + bổ ngữ kết quả (bài 11) ---------- */
+const MESS = [["backpack", 520, 905, "chair"], ["shoes", 760, 890, "door"], ["clothes", 1000, 915, "sofa"], ["cup", 1240, 890, "table"]];
+const LV3 = [
+  { t: "choose", people: ["mom"], peopleAt: { mom: [1050, 815] }, extra: [["shirt_d", 1190, 905]], sent: ["妈妈把衣服洗", "_", "了。"], opts: ["干净", "完", "错"], ans: "干净", fx: { i: 0, swap: "shirt_c" }, py: "Māma bǎ yīfu xǐ gānjìng le.", vi: "Mẹ giặt sạch quần áo rồi." },
+  { t: "choose", people: ["di"], peopleAt: { di: [470, 820] }, extra: [["hw_open", 615, 476]], sent: ["弟弟把作业写", "_", "了。"], opts: ["完", "干净", "错"], ans: "完", fx: { i: 0, swap: "hw_done" }, py: "Dìdi bǎ zuòyè xiě wán le.", vi: "Em trai làm xong bài tập rồi." },
+  { t: "build", who: "ge", path: [[1450, 805], [900, 800], [720, 790]], extra: [["cake", 615, 476]], fx: [{ bub: "好吃！" }, { i: 0, vanish: 1 }], tiles: ["哥哥", "把", "蛋糕", "吃", "完", "了"], ans: ["哥哥把蛋糕吃完了"], py: "Gēge bǎ dàngāo chī wán le.", vi: "Anh trai ăn hết bánh kem rồi." },
+  { t: "choose", people: ["dad"], peopleAt: { dad: [330, 815] }, sent: ["爸爸把饭做", "_", "了。"], opts: ["好", "干净", "错"], ans: "好", fx: { appear: "bowl", at: [615, 476] }, py: "Bàba bǎ fàn zuò hǎo le.", vi: "Bố nấu cơm xong rồi." },
+  { t: "build", who: "me", path: [[300, 830], [800, 845], [1350, 830]], extra: MESS, fx: { clean: 1 }, tiles: ["我们", "把", "房间", "打扫", "干净", "了"], ans: ["我们把房间打扫干净了"], py: "Wǒmen bǎ fángjiān dǎsǎo gānjìng le.", vi: "Chúng tôi dọn sạch căn phòng rồi." },
+  { t: "choose", people: ["me"], peopleAt: { me: [470, 825] }, extra: [["hw_open", 615, 476]], hint: "Vở bài tập vẫn còn trống – bạn CHƯA làm xong.", sent: ["我还没把作业写", "_", "。"], opts: ["完", "干净", "错"], ans: "完", py: "Wǒ hái méi bǎ zuòyè xiě wán.", vi: "Tôi vẫn chưa làm xong bài tập." },
+  { t: "build", who: "mom", path: [[330, 815]], still: true, bub: "等一下！", people: ["di"], peopleAt: { di: [900, 820] }, hint: "Mẹ CHƯA nấu xong cơm (bàn ăn vẫn trống).",
+    tiles: ["妈妈", "还", "没", "把", "饭", "做", "好"], ans: ["妈妈还没把饭做好"], py: "Māma hái méi bǎ fàn zuò hǎo.", vi: "Mẹ vẫn chưa nấu xong cơm." },
+  { t: "build", who: "ge", path: [[1400, 805], [900, 800], [770, 790]], extra: [["hw_open", 615, 476]], fx: { i: 0, swap: "hw_done" }, tiles: ["哥哥", "把", "作业", "写", "完", "了"], ans: ["哥哥把作业写完了"], py: "Gēge bǎ zuòyè xiě wán le.", vi: "Anh trai làm xong bài tập rồi." }
 ];
-const SETS = { "1": LV1, "2": LV2, "all": LV1.concat(LV2) };
-const SETNAME = { "1": "Màn 1 · Đặt vào đâu?", "2": "Màn 2 · Đưa cho ai?", "all": "Cả 2 màn (16 câu)" };
+/* ---------- MÀN 4: 把 + động từ + bổ ngữ xu hướng / trạng thái (bài 13) ---------- */
+const Z4 = ["me", "fridge", "out"];
+const LV4 = [
+  { t: "drag", cmd: "请把盘子拿过来。", py: "Qǐng bǎ pánzi ná guòlái.", vi: "Hãy mang cái đĩa lại đây (chỗ bạn).", item: "plate", to: "me", people: ["me"], peopleAt: { me: ME4 }, zones: Z4, pos: FLOOR4, items: ["cup", "plate", "shoes", "fruit"] },
+  { t: "drag", cmd: "请把水果放进冰箱里。", py: "Qǐng bǎ shuǐguǒ fàng jìn bīngxiāng li.", vi: "Hãy cất trái cây vào tủ lạnh.", item: "fruit", to: "fridge", people: ["me"], peopleAt: { me: ME4 }, zones: Z4, pos: FLOOR4, items: ["fruit", "plate", "suitcase", "gift"] },
+  { t: "build", who: "mom", prop: "plate", path: [[250, 810], [800, 830], [1190, 830]], give: "me", people: ["me"], peopleAt: { me: ME4 }, tiles: ["妈妈", "把", "盘子", "拿", "过来", "了"], ans: ["妈妈把盘子拿过来了"], py: "Māma bǎ pánzi ná guòlái le.", vi: "Mẹ mang cái đĩa lại đây rồi." },
+  { t: "drag", cmd: "请把箱子搬出去。", py: "Qǐng bǎ xiāngzi bān chūqù.", vi: "Hãy khiêng va li ra ngoài.", item: "suitcase", to: "out", people: ["me"], peopleAt: { me: ME4 }, zones: Z4, pos: FLOOR4, items: ["cake", "suitcase", "shoes", "bowl"] },
+  { t: "drag", cmd: "邻居在那儿，请把蛋糕送过去。", py: "Línjū zài nàr, qǐng bǎ dàngāo sòng guòqù.", vi: "Bà hàng xóm ở đằng kia, hãy mang bánh kem sang cho bà.", item: "cake", to: "nb", people: ["me", "nb"], peopleAt: { me: ME4, nb: [290, 815] }, zones: ["nb", "me", "fridge", "out"], pos: FLOOR4, items: ["gift", "cake", "plate", "book"] },
+  { t: "build", who: "ge", prop: "suitcase", path: [[1560, 800], [1300, 815], [930, 830]], fx: { drop: [800, 905] }, people: ["me"], peopleAt: { me: [470, 830] }, tiles: ["哥哥", "把", "箱子", "搬", "进来", "了"], ans: ["哥哥把箱子搬进来了"], py: "Gēge bǎ xiāngzi bān jìnlái le.", vi: "Anh trai khiêng va li vào đây rồi." },
+  { t: "build", who: "mom", path: [[250, 815], [900, 835], [1350, 820]], extra: MESS, fx: { clean: 1 }, tiles: ["妈妈", "把", "房间", "打扫得", "干干净净的"], ans: ["妈妈把房间打扫得干干净净的"], py: "Māma bǎ fángjiān dǎsǎo de gāngānjìngjìng de.", vi: "Mẹ dọn phòng sạch bong." },
+  { t: "drag", cmd: "请把鞋拿出去。", py: "Qǐng bǎ xié ná chūqù.", vi: "Hãy mang đôi giày ra ngoài.", item: "shoes", to: "out", people: ["me"], peopleAt: { me: ME4 }, zones: Z4, pos: FLOOR4, items: ["clothes", "shoes", "cup", "backpack"] }
+];
+const LEVELS = [
+  { name: "Màn 1 · Đặt vào đâu?", sub: "把 + đồ vật + 放在 + nơi chốn", tag: "Bài 10", qs: LV1 },
+  { name: "Màn 2 · Đưa cho ai?", sub: "把 + đồ vật + 送/还/带/拿 + 给 + người", tag: "Bài 10", qs: LV2 },
+  { name: "Màn 3 · Làm xong chưa?", sub: "把 + động từ + 干净 / 完 / 好", tag: "Bài 11", qs: LV3 },
+  { name: "Màn 4 · Mang đi đâu?", sub: "把 + động từ + 过来 / 进去 / 出去 …", tag: "Bài 13", qs: LV4 }
+];
+const SETS = { "12": LV1.concat(LV2), "1": LV1, "2": LV2, "3": LV3, "4": LV4, "34": LV3.concat(LV4), "all": LV1.concat(LV2, LV3, LV4) };
+const SETNAME = { "12": "Màn 1 + 2 · bài 10 (16 câu)", "1": "Màn 1 · Đặt vào đâu?", "2": "Màn 2 · Đưa cho ai?", "3": "Màn 3 · Làm xong chưa? (bài 11)", "4": "Màn 4 · Mang đi đâu? (bài 13)", "34": "Màn 3 + 4 · bài 11–13 (16 câu)", "all": "Cả 4 màn (32 câu)" };
 /* ======================= tiện ích ======================= */
 const $ = s => document.querySelector(s), sleep = ms => new Promise(r => setTimeout(r, ms));
 const store = { get(k, d){ try{ return JSON.parse(localStorage.getItem("ba_" + k)) ?? d; }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem("ba_" + k, JSON.stringify(v)); }catch(e){} } };
@@ -302,9 +334,9 @@ function bindTop(redraw){
 }
 function home(){
   G.token++;
-  $("#app").innerHTML = topbar("") + `<div class="px home"><div class="han" style="font-size:18px;color:var(--muted)">薇薇中文 · Câu chữ 把 (HSK3 bài 10)</div><h2>把它放好！</h2>
+  $("#app").innerHTML = topbar("") + `<div class="px home"><div class="han" style="font-size:18px;color:var(--muted)">薇薇中文 · Câu chữ 把 (HSK3 bài 10 · 11 · 13)</div><h2>把它放好！</h2>
     <p>Đọc câu lệnh rồi <b>kéo đồ vật</b> đến đúng chỗ, đúng người. Xem nhân vật làm rồi <b>xếp câu</b> có 把.</p>
-    <div class="lv">${LEVELS.map((L, i) => `<button data-lv="${i}"><b>${L.name}</b><small class="han" style="font-size:15px">${L.sub}</small><span class="st">${"★".repeat(G.stars[i] || 0)}${"☆".repeat(3 - (G.stars[i] || 0))}</span></button>`).join("")}
+    <div class="lv">${LEVELS.map((L, i) => `<button data-lv="${i}"><small style="font-weight:800;color:var(--accent)">${L.tag}</small><b>${L.name}</b><small class="han" style="font-size:15px">${L.sub}</small><span class="st">${"★".repeat(G.stars[i] || 0)}${"☆".repeat(3 - (G.stars[i] || 0))}</span></button>`).join("")}
       <button id="join" style="background:#FFF7D6"><b>👥 Vào phòng chơi của lớp</b><small>Nhập mã phòng cô đưa để chơi cùng cả lớp.</small></button></div>
     <button class="pbtn" id="host" style="font-size:13px;padding:5px 10px">Giáo viên: mở phòng chơi cho lớp</button></div>`;
   bindTop(home);
@@ -324,14 +356,10 @@ function layout(title, side){
 /* dựng cảnh của câu q (chưa chạy phim) */
 function stageFor(q){
   setScene("room"); ITS = []; PPL = {}; MOV = null; ME = null;
-  if(q.t === "drag"){
-    if(G.isL2(q)) Object.keys(PEOPLE).forEach(p => { const s = new Sprite(p, PEOPLE[p][0], PEOPLE[p][1]); s.flip = PEOPLE[p][0] > W / 2; s.draw(); PPL[p] = s; });
-    const pos = G.isL2(q) ? LINE_ITEMS : FLOOR;
-    q.items.forEach((id, k) => ITS.push(new Item(id, pos[k + (G.isL2(q) ? 1 : 1)][0], pos[k + 1][1])));
-  } else {
-    (q.people || []).forEach(p => { const at = (q.peopleAt || {})[p] || PEOPLE[p]; const s = new Sprite(p, at[0], at[1]); s.flip = at[0] > W / 2; s.draw(); PPL[p] = s; });
-    (q.extra || []).forEach(([id, x, y]) => ITS.push(new Item(id, x, y)));
-  }
+  const ppl = q.people || (q.t === "drag" && G.isL2(q) ? Object.keys(PEOPLE) : []);
+  ppl.forEach(p => { const at = (q.peopleAt || {})[p] || PEOPLE[p]; const sp = new Sprite(p, at[0], at[1]); if(p === "me") meMark(sp); sp.flip = at[0] > W / 2; sp.draw(); PPL[p] = sp; });
+  if(q.t === "drag"){ const pos = q.pos || (G.isL2(q) ? LINE_ITEMS : FLOOR); q.items.forEach((id, k) => ITS.push(new Item(id, pos[k + 1][0], pos[k + 1][1]))); }
+  (q.extra || []).forEach(([id, x, y, spot]) => { const it = new Item(id, x, y); it.spot = spot; ITS.push(it); });
 }
 G.isL2 = q => LV2.includes(q);
 /* phim của câu xếp thẻ */
@@ -341,14 +369,33 @@ async function playBuild(q, tok){
   MOV = new Sprite(q.who, q.path[0][0], q.path[0][1], q.prop); if(q.who === "me") meMark(MOV);
   MOV.flip = q.path.length > 1 ? q.path[1][0] < q.path[0][0] : q.path[0][0] > W / 2; MOV.draw();
   await sleep(500); if(tok !== G.token) return;
-  if(q.still){ bubble(MOV, "…", 1800); return; }
+  if(q.still){ bubble(MOV, q.bub || "…", 2200); return; }
   await MOV.walk(q.path, tok, { jump: true }); if(tok !== G.token) return;
   if(q.place){ const k = kAt(MOV.y) / RES, w = MOV.img.naturalWidth * k, h = MOV.img.naturalHeight * k;
     const it = new Item(q.prop, MOV.x + (MOV.flip ? -1 : 1) * w * .32, MOV.y - h * .38 + 30); it.fromProp = true; ITS.push(it); MOV.setProp(null);
     await it.placeAt(q.place); }
   if(q.give){ await sleep(200); MOV.setProp(null); PPL[q.give].setProp(q.prop); hop(PPL[q.give]); bubble(PPL[q.give], "谢谢！", 1500); }
+  if(q.fx) await runFx(q.fx, tok);
+}
+function sparkle(it){ const b = document.createElement("div"); b.className = "bub"; b.textContent = "✨";
+  Object.assign(b.style, { left: it.x / W * 100 + "%", top: (it.y - it.h - 10) / H * 100 + "%" }); STG.appendChild(b); setTimeout(() => b.remove(), 900); }
+/* hiệu ứng kết quả: đổi hình (bẩn → sạch), biến mất (ăn hết), xuất hiện (nấu xong), dọn phòng, đặt đồ xuống */
+async function runFx(fx, tok){
+  for(const f of [].concat(fx || [])){
+    if(tok !== G.token) return; const it = f.i != null ? ITS[f.i] : null;
+    if(f.bub && MOV){ bubble(MOV, f.bub, 1300); await sleep(700); }
+    if(f.swap && it){ await it.moveTo(it.x, it.y, 250, { sc: 1.2 }); it.el.src = DIR + f.swap + ".png"; it.img = IMG[f.swap + ".png"]; it.id = f.swap; await it.moveTo(it.x, it.y, 250, { sc: 1 }); sparkle(it); SND.ok(); }
+    if(f.vanish && it){ await it.moveTo(it.x, it.y, 600, { sc: .2, op: 0 }); }
+    if(f.appear){ const n = new Item(f.appear, f.at[0], f.at[1]); n.sc = .2; n.op = 0; n.draw(); ITS.push(n); await n.moveTo(f.at[0], f.at[1], 500, { sc: 1, op: 1 }); sparkle(n); }
+    if(f.clean){ for(const x of ITS.filter(x => x.spot)){ if(tok !== G.token) return; await x.placeAt(x.spot); } sparkle({ x: W / 2, y: 520, h: 0 }); }
+    if(f.drop && MOV && MOV.propImg){ const id = MOV.prop.src.split("/").pop().replace(".png", ""), k = kAt(MOV.y) / RES, w = MOV.img.naturalWidth * k, h = MOV.img.naturalHeight * k;
+      const n = new Item(id, MOV.x + (MOV.flip ? -1 : 1) * w * .32, MOV.y - h * .38 + 30); n.fromProp = true; ITS.push(n); MOV.setProp(null); await n.moveTo(f.drop[0], f.drop[1], 400); }
+  }
 }
 function cmdHTML(q){
+  if(q.t === "choose") return `<div class="cap">Nhìn hình, chọn từ điền vào chỗ trống${q.hint ? `:<br><b style="color:var(--ink)">💬 ${q.hint}</b>` : ":"}</div>
+    <div class="sent">${q.sent.map(x => x === "_" ? `<span class="blank" id="bl">？</span>` : `<span>${x}</span>`).join("")}</div>
+    <div class="opts">${q.opts.map(o => `<button class="pbtn" data-o="${o}">${o}</button>`).join("")}</div>`;
   if(q.t === "drag") return `<div class="cap">Đọc câu lệnh rồi kéo đồ vật:</div><div class="sent" style="font-size:clamp(26px,2.4vw,36px)">${q.cmd}</div><div class="py pyl" ${G.py ? "" : "hidden"}>${q.py}</div>
     <button class="pbtn" id="sayQ" style="margin-top:8px;font-size:14px;padding:5px 12px">🔊 Nghe câu lệnh</button>`;
   return `<div class="cap">Xem phim rồi bấm thẻ để xếp câu${q.hint ? `:<br><b style="color:var(--ink)">💬 ${q.hint}</b>` : ""}</div><div class="line" id="line"></div><div class="pool" id="pool"></div>
@@ -359,14 +406,20 @@ async function runQ(q, tok, at){
   stageFor(q);
   if(at){ const wait = at - (Date.now() + LIVE.skew); if(wait > 0){ const t = toast("Chuẩn bị…", 0); await sleep(wait); t.remove(); } if(tok !== G.token) return; }
   if(q.t === "drag"){ say(q.cmd.replace(/[。！]/g, "")); }
-  else await playBuild(q, tok);
+  else if(q.t === "build") await playBuild(q, tok);
 }
-const qSentence = q => q.t === "drag" ? q.cmd.replace("请", "我") .replace("。", "了。") : q.ans[0] + "。";
+const fullOf = q => q.t === "drag" ? q.cmd : q.t === "choose" ? q.sent.map(x => x === "_" ? q.ans : x).join("") : q.ans[0] + "。";
+const qSentence = fullOf;
+const RES_VI = { 干净: "sạch", 完: "xong / hết", 好: "xong (hoàn chỉnh)", 错: "sai" };
+const judgeChoose = (q, o) => o === q.ans ? "" : `“${o}” nghĩa là ${RES_VI[o] || "…"}. Nhìn hình xem kết quả là gì nhé.`;
 
 /* ---------- tương tác: kéo thả ---------- */
+const zonesOf = q => q.zones || (G.isL2(q) ? Object.keys(PPL) : ["table", "chair", "sofa", "fridge", "door"]);
 function dropTarget(q, x, y){
-  if(G.isL2(q)){ for(const p in PPL){ const b = PPL[p].bbox(); if(x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]) return p; } return null; }
-  for(const s in SPOTS) if(SPOTS[s].rect.some(r => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3])) return s;
+  for(const z of zonesOf(q)){
+    if(PPL[z]){ const b = PPL[z].bbox(); if(x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]) return z; }
+    else if(SPOTS[z] && SPOTS[z].rect.some(r => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3])) return z;
+  }
   return null;
 }
 function enableDrag(q, onDrop){
@@ -382,14 +435,14 @@ function enableDrag(q, onDrop){
     const tg = dropTarget(q, bx, by); if(!tg){ it.moveTo(it.home[0], it.home[1], 300); return; } onDrop(it, tg); };
 }
 function hiTarget(q, tg){ let b;
-  if(G.isL2(q)) b = PPL[tg].bbox(); else { const rs = SPOTS[tg].rect; b = [Math.min(...rs.map(r => r[0])), Math.min(...rs.map(r => r[1])), Math.max(...rs.map(r => r[2])), Math.max(...rs.map(r => r[3]))]; }
+  if(PPL[tg]) b = PPL[tg].bbox(); else { const rs = SPOTS[tg].rect; b = [Math.min(...rs.map(r => r[0])), Math.min(...rs.map(r => r[1])), Math.max(...rs.map(r => r[2])), Math.max(...rs.map(r => r[3]))]; }
   const d = document.createElement("div"); d.className = "hl";
   Object.assign(d.style, { position: "absolute", left: b[0] / W * 100 + "%", top: b[1] / H * 100 + "%", width: (b[2] - b[0]) / W * 100 + "%", height: (b[3] - b[1]) / H * 100 + "%",
     border: "4px dashed #FDE68A", background: "rgba(253,230,138,.18)", borderRadius: "10px", zIndex: 5000, pointerEvents: "none" }); STG.appendChild(d); }
 async function deliver(q, it, tg){ /* đặt đồ vật đến chỗ / người tg */
-  if(G.isL2(q)){ const p = PPL[tg]; it.remove(); ITS = ITS.filter(x => x !== it); p.setProp(it.id); hop(p); bubble(p, "谢谢！", 1400); }
+  if(PPL[tg]){ const p = PPL[tg]; it.remove(); ITS = ITS.filter(x => x !== it); p.setProp(it.id); hop(p); bubble(p, "谢谢！", 1400); }
   else await it.placeAt(tg); }
-const nameOf = (q, tg) => G.isL2(q) ? WHO[tg][1] + " (" + WHO[tg][0].toLowerCase() + ")" : SPOTS[tg].zh + " (" + SPOTS[tg].vi + ")";
+const nameOf = (q, tg) => WHO[tg] ? WHO[tg][1] + " (" + WHO[tg][0].toLowerCase() + ")" : SPOTS[tg].zh + " (" + SPOTS[tg].vi + ")";
 function judgeDrag(q, it, tg){
   if(it.id === q.item && tg === q.to) return "";
   if(it.id !== q.item) return `Đây là ${ITEMS[it.id][0]} (${ITEMS[it.id][1]}), câu lệnh cần ${ITEMS[q.item][0]}.`;
@@ -429,6 +482,8 @@ async function question(q){
   const sq = $("#sayQ"); if(sq) sq.onclick = () => say(q.cmd.replace(/[。！]/g, ""));
   if(q.t === "drag") enableDrag(q, async (it, tg) => { const m = judgeDrag(q, it, tg);
     if(!m){ G.noDrag = true; await deliver(q, it, tg); right(q); } else { wrong(m); it.moveTo(it.home[0], it.home[1], 320); } });
+  else if(q.t === "choose") document.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { if(G.done) return; const o = b.dataset.o, m = judgeChoose(q, o);
+    $("#bl").textContent = o; if(m){ b.disabled = true; wrong(m); } else { document.querySelectorAll("[data-o]").forEach(x => x.disabled = true); right(q); runFx(q.fx, G.token); } });
   else setupTiles(q, s => { if(G.done) return; const m = judgeBuild(q, s); m ? wrong(m) : right(q); });
   G.noDrag = false;
   await runQ(q, tok);
@@ -438,10 +493,10 @@ function showFull(q, s){ $("#fullH").textContent = s || qSentence(q); $("#fullP"
 function right(q){
   G.done = true; if(G.first[G.i] === undefined) G.first[G.i] = G.tries === 0; SND.ok();
   $("#fb").className = "fb ok"; $("#fb").textContent = ["Đúng rồi! 太棒了！", "Chính xác! 很好！", "Giỏi quá! 对了！"][G.i % 3];
-  showFull(q, q.t === "drag" ? q.cmd : q.ans[0] + "。"); $("#next").hidden = false; $("#sayB").hidden = false;
+  showFull(q, fullOf(q)); $("#next").hidden = false; $("#sayB").hidden = false;
   $("#next").textContent = G.i + 1 >= G.qs.length ? "Xem kết quả ▶" : "Câu tiếp ▶";
-  $("#sayB").onclick = () => say((q.t === "drag" ? q.cmd : q.ans[0]).replace(/[。！]/g, ""));
-  if(q.t === "build") setTimeout(() => say(q.ans[0]), 300);
+  $("#sayB").onclick = () => say(fullOf(q).replace(/[。！，]/g, ""));
+  if(q.t !== "drag") setTimeout(() => say(fullOf(q).replace(/[。！，]/g, "")), 300);
   setTimeout(() => { const n = $("#next"); if(n) n.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 150);
 }
 function wrong(msg){ G.tries++; G.first[G.i] = false; SND.no(); $("#fb").className = "fb no"; $("#fb").textContent = msg; }
@@ -457,8 +512,10 @@ function finish(){
 function summary(){ return `<div style="text-align:left;max-width:640px;margin:14px auto;font-size:16px;line-height:1.9">
   <div class="han" style="font-size:24px">我 <b style="color:var(--accent)">把</b> 蛋糕 <b>放在</b> 桌子上。</div>
   <div class="han" style="font-size:24px">我 <b style="color:var(--accent)">把</b> 礼物 <b>送给</b> 妈妈。</div>
+  <div class="han" style="font-size:24px">妈妈 <b style="color:var(--accent)">把</b> 衣服 <b>洗干净</b> 了。</div>
+  <div class="han" style="font-size:24px">请 <b style="color:var(--accent)">把</b> 盘子 <b>拿过来</b>。</div>
   <div class="han" style="font-size:24px">弟弟 <b style="color:#C2513A">没</b> <b style="color:var(--accent)">把</b> 作业本 放在书包里。</div>
-  <p style="font-size:15px;color:var(--muted)">Ai + <b class="han">把</b> + cái gì (đã xác định) + làm gì + ở đâu / cho ai · <b class="han">没 / 不 / 要</b> đứng trước <b class="han">把</b></p></div>`; }
+  <p style="font-size:15px;color:var(--muted)">Ai + <b class="han">把</b> + cái gì (đã xác định) + làm gì + ở đâu / cho ai / kết quả / hướng · <b class="han">没 / 不 / 要</b> đứng trước <b class="han">把</b></p></div>`; }
 
 /* ======================= PHÒNG CHƠI CHUNG ======================= */
 let LIVE = null;
@@ -469,7 +526,7 @@ function hostScreen(){
     <p>Cả lớp vào cùng một phòng. Cô điều khiển từng câu, các bạn trả lời trên máy mình, cô thấy ngay ai đúng ai sai.</p>
     <div style="text-align:left;display:grid;gap:12px;max-width:420px;margin:0 auto">
       ${tkey() ? "" : `<label><b>Mật khẩu giáo viên</b><br><input id="hk" type="password" class="tile" style="width:100%;font-family:var(--body);font-size:18px;padding:8px" autocomplete="current-password"></label>`}
-      <label><b>Chơi phần nào?</b><br><select id="hs" class="tile" style="width:100%;font-family:var(--body);font-size:17px;padding:8px">${Object.keys(SETNAME).map(k => `<option value="${k}" ${k === "all" ? "selected" : ""}>${SETNAME[k]}</option>`).join("")}</select></label>
+      <label><b>Chơi phần nào?</b><br><select id="hs" class="tile" style="width:100%;font-family:var(--body);font-size:17px;padding:8px">${Object.keys(SETNAME).map(k => `<option value="${k}" ${k === "12" ? "selected" : ""}>${SETNAME[k]}</option>`).join("")}</select></label>
       <button class="pbtn pri" id="hgo">Tạo phòng ▶</button><p class="fb no" id="hmsg"></p></div>
     <p><button class="pbtn" id="hback" style="font-size:13px;padding:5px 10px">← Quay lại</button></p></div>`;
   bindTop(hostScreen); $("#hback").onclick = home;
@@ -540,7 +597,7 @@ async function liveQuestion(q, revealNow){
   const st = LIVE.st, host = LIVE.role === "host", tok = ++G.token, qs = liveQs(); G.done = false; LIVE.sent = false; G.noDrag = host;
   layout(`Phòng ${LIVE.code} · Câu ${st.q + 1}/${qs.length}`, `
     <div class="qhead"><span>Câu ${st.q + 1} / ${qs.length}</span><span id="netw" hidden style="color:var(--bad)">Mạng chập chờn…</span></div>
-    ${host ? `<div id="qa">${q.t === "drag" ? cmdHTML(q) : `<div class="cap">Các bạn đang xem phim và xếp câu.${q.hint ? `<br><b style="color:var(--ink)">💬 ${q.hint}</b>` : ""}</div>`}</div>
+    ${host ? `<div id="qa">${q.t === "drag" ? cmdHTML(q) : q.t === "choose" ? cmdHTML(q).replace(/data-o=/g, "disabled data-o=") : `<div class="cap">Các bạn đang xem phim và xếp câu.${q.hint ? `<br><b style="color:var(--ink)">💬 ${q.hint}</b>` : ""}</div>`}</div>
       <div id="hst" class="hst"></div><div class="full" id="full"><div class="han" id="fullH"></div><div class="py" id="fullP" ${G.py ? "" : "hidden"}></div><div class="vi" id="fullV"></div></div>
       <div class="acts hctl" style="flex-wrap:wrap"><button class="pbtn" id="hrep">▶ Phát lại</button><button class="pbtn" id="hrev">Công bố đáp án</button>
         ${st.q + 1 < qs.length ? `<button class="pbtn pri" id="hnext">Câu tiếp ▶</button>` : `<button class="pbtn pri" id="hend">Kết thúc · xem điểm</button>`}</div>`
@@ -555,7 +612,9 @@ async function liveQuestion(q, revealNow){
     const r = await api("roomAnswer", { code: LIVE.code, u: AUTH.u, sid: LIVE.sid, q: st.q, ans, ok, ms: Math.max(0, Date.now() + LIVE.skew - t0) });
     if(!r.ok && r.error === "closed") $("#fb").textContent = "Hết giờ trả lời câu này rồi."; };
   if(!host){
-    if(q.t === "drag") enableDrag(q, async (it, tg) => { const ok = !judgeDrag(q, it, tg); LIVE.drop = { it, tg }; if(G.isL2(q)) await deliver(q, it, tg); else await it.placeAt(tg); send({ item: it.id, to: tg }, ok); });
+    if(q.t === "drag") enableDrag(q, async (it, tg) => { const ok = !judgeDrag(q, it, tg); LIVE.drop = { it, tg }; await deliver(q, it, tg); send({ item: it.id, to: tg }, ok); });
+    else if(q.t === "choose") document.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { if(LIVE.sent) return; const o = b.dataset.o; $("#bl").textContent = o;
+      document.querySelectorAll("[data-o]").forEach(x => { x.disabled = true; x.classList.toggle("sel", x === b); }); send({ pick: o }, o === q.ans); });
     else setupTiles(q, s => send({ s, line: G.line.slice() }, !judgeBuild(q, s)));
   }
   if(revealNow){ stageFor(q); return liveReveal(q); }
@@ -565,24 +624,25 @@ function hostStatus(){
   const box = $("#hst"); if(!box) return; const q = liveQs()[LIVE.st.q], rev = LIVE.st.phase === "reveal";
   box.innerHTML = LIVE.players.map(p => { const a = LIVE.answers[p.u]; let txt = "⏳ đang làm…", cls = "";
     if(a){ let v = {}; try{ v = JSON.parse(a.ans); }catch(e){}
-      const shown = q.t === "drag" ? `${ITEMS[v.item] ? ITEMS[v.item][0] : "?"} → ${v.to ? (G.isL2(q) ? WHO[v.to][1] : SPOTS[v.to].zh) : "?"}` : (v.s || "");
+      const shown = q.t === "drag" ? `${ITEMS[v.item] ? ITEMS[v.item][0] : "?"} → ${v.to ? (WHO[v.to] ? WHO[v.to][1] : SPOTS[v.to] ? SPOTS[v.to].zh : "?") : "?"}` : q.t === "choose" ? q.sent.map(x => x === "_" ? "[" + (v.pick || "?") + "]" : x).join("") : (v.s || "");
       txt = rev ? `${a.ok ? "✅" : "❌"} <span class="han">${esc(shown)}</span> <small>${(a.ms / 1000).toFixed(1)}s</small>` : `✔ đã trả lời <small>${(a.ms / 1000).toFixed(1)}s</small>`; cls = rev ? (a.ok ? "ok" : "no") : "done"; }
     return `<div class="hrow ${cls}"><b>${esc(p.name)}</b><span>${txt}</span><em>${(LIVE.scores[p.u] || {}).p || 0}</em></div>`; }).join("") || `<p style="color:var(--muted)">Chưa có bạn nào trong phòng.</p>`;
 }
 async function liveReveal(q){
   G.token++; G.noDrag = true; const host = LIVE.role === "host";
-  showFull(q, q.t === "drag" ? q.cmd : q.ans[0] + "。"); G.done = true;
-  if(host){ hostStatus(); say((q.t === "drag" ? q.cmd : q.ans[0]).replace(/[。！]/g, "")); }
+  showFull(q, fullOf(q)); G.done = true; const bl = $("#bl"); if(bl && q.t === "choose") bl.textContent = q.ans;
+  if(host){ hostStatus(); say(fullOf(q).replace(/[。！，]/g, "")); }
   else { const a = LIVE.answers[AUTH.u.toLowerCase()], my = $("#myres"), sc = (LIVE.scores[AUTH.u.toLowerCase()] || {}).p || 0;
     if(!a){ $("#fb").className = "fb no"; $("#fb").textContent = "Bạn chưa trả lời câu này."; }
     else if(a.ok){ SND.ok(); $("#fb").className = "fb ok"; $("#fb").textContent = "Đúng rồi! 太棒了！"; }
     else { SND.no(); let v = {}; try{ v = JSON.parse(a.ans); }catch(e){}
-      $("#fb").className = "fb no"; $("#fb").textContent = q.t === "drag" ? "Chưa đúng: " + judgeDrag(q, { id: v.item }, v.to) : "Chưa đúng: " + (v.s || ""); }
+      $("#fb").className = "fb no"; $("#fb").textContent = q.t === "drag" ? "Chưa đúng: " + judgeDrag(q, { id: v.item }, v.to) : q.t === "choose" ? "Chưa đúng: " + judgeChoose(q, v.pick) : "Chưa đúng: " + (v.s || ""); }
     if(my) my.innerHTML = `<p style="margin-top:8px;font-weight:700">Điểm của bạn: <span style="color:var(--accent);font-size:22px">${sc}</span></p>`; }
+  if(q.t === "choose") return runFx(q.fx, G.token);
   if(q.t === "drag"){ /* đưa đồ vật đúng về đúng chỗ trên màn hình */
-    if(!host && LIVE.drop && !(LIVE.drop.it.id === q.item && LIVE.drop.tg === q.to) && G.isL2(q) && PPL[LIVE.drop.tg]) PPL[LIVE.drop.tg].setProp(null);
+    if(!host && LIVE.drop && !(LIVE.drop.it.id === q.item && LIVE.drop.tg === q.to) && PPL[LIVE.drop.tg]) PPL[LIVE.drop.tg].setProp(null);
     const it = ITS.find(i => i.id === q.item && document.body.contains(i.el));
-    if(it){ await sleep(300); await deliver(q, it, q.to); } else if(G.isL2(q) && PPL[q.to]) PPL[q.to].setProp(q.item); }
+    if(it){ await sleep(300); await deliver(q, it, q.to); } else if(PPL[q.to]) PPL[q.to].setProp(q.item); }
 }
 function liveEnd(){
   G.token++; const rows = LIVE.players.map(p => ({ ...p, ...(LIVE.scores[p.u] || { p: 0, ok: 0, n: 0 }) })).sort((a, b) => b.p - a.p);
