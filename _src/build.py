@@ -21,6 +21,7 @@ for d in sorted(x for x in os.listdir(HERE) if x.startswith('ex') and os.path.is
 s = open(p('src.html'), encoding='utf-8').read()
 src = (s.replace('__LOGO__', open(p('logo.b64')).read().strip())
         .replace('__TEACHER_API__', open(p('teacher_api.txt')).read().strip())
+        .replace('__BUILD__', __import__('time').strftime('%y%m%d%H%M'))
         )
 art = src.replace('__EX_IMG__', 'const EX_IMG=' + json.dumps({**imgs, **imgs2}) + ';\n')
 # index.html (GitHub Pages): ảnh để thành file riêng cho trang nhẹ; bản xem trước (--artifact) vẫn nhúng ảnh

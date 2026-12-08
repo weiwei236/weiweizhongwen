@@ -15956,7 +15956,7 @@ const GrGame = {
     const P = document.createElement("div"); P.className = "cul-play"; P.id = "grPlay";
     P.innerHTML = `<div class="cul-bar"><button class="btn sm" id="grgBack">← Quay lại bài học</button><b class="han">${esc(title)}</b>
       ${document.fullscreenEnabled || document.webkitFullscreenEnabled ? `<button class="btn sm" id="grgFs">⛶ Toàn màn hình</button>` : ""}</div>
-      <iframe src="games/${id}.html${q ? "?" + q : ""}" title="${esc(title)}" allow="autoplay; fullscreen" allowfullscreen style="background:#F1F8F3"></iframe>`;
+      <iframe src="games/${id}.html?v=2612080946${q ? "&" + q : ""}" title="${esc(title)}" allow="autoplay; fullscreen" allowfullscreen style="background:#F1F8F3"></iframe>`;
     document.body.appendChild(P);
     P.querySelector("#grgBack").onclick = () => { if(document.fullscreenElement || document.webkitFullscreenElement){ try{ (document.exitFullscreen || document.webkitExitFullscreen).call(document); }catch(e){} } this.close(); };
     const fs = P.querySelector("#grgFs"); if(fs) fs.onclick = () => { const on = document.fullscreenElement || document.webkitFullscreenElement;
