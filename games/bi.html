@@ -141,7 +141,7 @@ svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 @keyframes mmDrift{to{transform:translateX(26px)}}
 @keyframes mmTwinkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}
 /* tiêu đề */
-.mm-hero{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;max-width:1040px;margin:6px auto 4px}
+.mm-hero{position:relative;display:grid;grid-template-columns:1fr;align-items:center;gap:18px;max-width:1040px;margin:6px auto 4px}
 .mm-mascot{width:150px;height:auto;transform-origin:50% 100%;animation:mmSway 3.4s ease-in-out infinite}
 @keyframes mmSway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 .mm-head{text-align:center}
@@ -180,7 +180,7 @@ svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .mm-name{font-size:21px;font-weight:900;line-height:1.2}
 .mm-name small{display:block;font-size:13px;font-weight:700;color:#5E8576}
 .mm-gram{font-family:var(--han);font-size:16px;color:#3E6B5C}
-.mm-foot{display:flex;align-items:center;justify-content:space-between;gap:6px 8px;margin-top:2px;flex-wrap:wrap}
+.mm-foot{display:flex;align-items:center;justify-content:flex-end;gap:6px 8px;margin-top:2px;flex-wrap:wrap}
 .mm-stars{font-size:22px;letter-spacing:2px;color:#E6A93B;text-shadow:1px 1px 0 #9A6A1C}
 .mm-stars s{text-decoration:none;color:#CFD9D3;text-shadow:none}
 .mm-go{font-weight:900;font-size:14px;background:var(--mm-ink);color:var(--mm-cream);border-radius:999px;padding:4px 12px}
@@ -497,15 +497,7 @@ function mmBunting(){ const cols = ["#F8E8A6", "#EBAF75", "#A9C9E8", "#C6E3B5"];
   return `<svg class="mm-bunting" viewBox="0 0 1920 46" preserveAspectRatio="xMidYMin slice"><path d="M0 6h1920" stroke="#194437" stroke-width="3"/>${d}</svg>`; }
 function mmDeco(){
   const at = (h, s) => `<div style="${s}">${h}</div>`;
-  return `<div class="mm-deco" aria-hidden="true">${mmBunting()}
-    ${at(MM_CLOUD, "left:3%;top:70px")}${at(MM_CLOUD, "right:5%;top:92px;transform:scale(.8)").replace('style="', 'class="mm-cloud" style="')}
-    ${at(MM_CLOUD, "left:9%;bottom:150px;transform:scale(.7);opacity:.7")}
-    ${at(MM_STAR(), "left:20%;top:64px").replace('<div', '<div class="mm-twk"')}${at(MM_STAR("#A9C9E8"), "right:22%;top:150px;animation-delay:1s").replace('<div', '<div class="mm-twk"')}
-    ${at(MM_STAR("#EBAF75"), "left:7%;bottom:110px;animation-delay:.6s").replace('<div', '<div class="mm-twk"')}${at(MM_STAR(), "right:8%;bottom:160px;animation-delay:1.6s").replace('<div', '<div class="mm-twk"')}
-    ${at(MM_SPARK("#EBAF75"), "left:30%;top:120px;animation-delay:.3s").replace('<div', '<div class="mm-twk"')}${at(MM_SPARK("#A9C9E8"), "right:32%;top:58px;animation-delay:1.2s").replace('<div', '<div class="mm-twk"')}
-    ${at(MM_SPARK("#C6E3B5"), "right:18%;bottom:60px;animation-delay:2s").replace('<div', '<div class="mm-twk"')}
-    ${at(MM_FLAG("#EBAF75"), "left:2%;bottom:20px")}${at(MM_FLAG("#A9C9E8"), "right:2%;bottom:20px")}
-    ${at(MM_PENCIL, "left:3%;top:46%;transform:rotate(-18deg)")}${at(MM_BOOK, "right:3%;top:52%;transform:rotate(10deg)")}</div>`;
+  return `<div class="mm-deco" aria-hidden="true">${mmBunting()}</div>`;
 }
 /* hình minh hoạ cho từng thẻ màn (vẽ bằng SVG + hình nhân vật có sẵn) */
 function mmArt(i){
@@ -527,21 +519,13 @@ function mmArt(i){
 function home(){
   G.token++; LV.stop();
   $("#app").innerHTML = `<div class="mm">${mmDeco()}${topbar("")}
-    <header class="mm-hero"><img class="mm-mascot" src="../img/xiaoyu-game.webp" alt="">
-      <div class="mm-head"><span class="mm-chip">薇薇中文 · Câu so sánh 比较句 <i>HSK2 · bài 8 · 9 · 12 · 13</i></span>
-        <h2 class="mm-title" aria-label="比一比！"><span>比</span><span>一</span><span>比</span><span>！</span></h2>
-        <p class="mm-sub">Nhìn thước đo, nhãn giá, nhiệt độ, cuộc đua… rồi nói xem <b>ai hơn, hơn bao nhiêu</b>.</p></div>
-      <svg class="mm-podium" viewBox="0 0 150 130" aria-hidden="true"><rect x="52" y="50" width="46" height="76" fill="#F8E8A6" stroke="#194437" stroke-width="3"/>
-        <rect x="6" y="76" width="46" height="50" fill="#A9C9E8" stroke="#194437" stroke-width="3"/><rect x="98" y="92" width="46" height="34" fill="#EBAF75" stroke="#194437" stroke-width="3"/>
-        <text x="75" y="96" text-anchor="middle" font-size="26" font-weight="900" fill="#194437" font-family="system-ui">1</text><text x="29" y="110" text-anchor="middle" font-size="22" font-weight="900" fill="#194437" font-family="system-ui">2</text>
-        <text x="121" y="117" text-anchor="middle" font-size="18" font-weight="900" fill="#194437" font-family="system-ui">3</text>
-        <path d="M60 14h30v12c0 10-6 16-15 16s-15-6-15-16z" fill="#E6A93B" stroke="#194437" stroke-width="3"/><path d="M60 18h-8c0 8 4 12 10 12M90 18h8c0 8-4 12-10 12" fill="none" stroke="#194437" stroke-width="3"/><path d="M75 42v8" stroke="#194437" stroke-width="3"/></svg>
+    <header class="mm-hero"><div class="mm-head"><span class="mm-chip">薇薇中文 · Câu so sánh 比较句 <i>HSK2 · bài 8 · 9 · 12 · 13</i></span>
+        <h2 class="mm-title" aria-label="比一比！"><span>比</span><span>一</span><span>比</span><span>！</span></h2></div>
     </header>
     <div class="mm-grid">${LEVELS.map((L, i) => { const lock = i >= G.unlocked, st = G.stars[i] || 0;
       return `<button class="mm-card mm-c${i + 1}" data-lv="${i}" ${lock ? "disabled" : ""}><span class="mm-art">${mmArt(i)}</span>
         <span class="mm-txt"><span class="mm-badge">${L.tag}</span><span class="mm-name">${L.name.replace(" · ", "<small>").replace(/^(Màn \d)<small>(.*)$/, "$2<small>$1</small>")}</span>
-        <span class="mm-gram">${L.sub}</span>
-        <span class="mm-foot"><span class="mm-stars" aria-label="${st}/3 sao">${"★".repeat(st)}<s>${"★".repeat(3 - st)}</s></span>${lock ? `<span class="mm-lock">🔒 Qua màn trước để mở</span>` : `<span class="mm-go">Chơi ▶</span>`}</span></span></button>`; }).join("")}</div>
+        <span class="mm-foot">${lock ? `<span class="mm-lock">🔒 Qua màn trước để mở</span>` : `<span class="mm-go">Chơi ▶</span>`}</span></span></button>`; }).join("")}</div>
     <div class="mm-actions"><button class="mm-cta" id="lvHome"><span class="ic">👥</span><span><b>Chơi cả lớp</b><small>Cô mở phòng · học viên vào phòng</small></span></button>
       <button class="mm-teach" id="unl">🔑 Giáo viên: mở hết các màn</button></div></div>`;
   bindTop(home); LV.bindHome();
