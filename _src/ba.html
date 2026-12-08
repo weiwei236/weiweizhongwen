@@ -106,6 +106,91 @@ svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .hrow em{font-style:normal;font-weight:900;color:var(--accent);text-align:right}
 .hrow .han{font-size:18px}
 .board{display:grid;gap:8px;max-width:560px;margin:16px auto;font-size:18px}
+.mm-hero{margin:auto auto 4px!important}
+.mm-actions{margin-bottom:auto!important;padding-bottom:28px}
+/* ===== MÀN HÌNH CHÍNH (chỉ dùng cho màn hình chọn màn – mọi class đều bắt đầu bằng mm-) ===== */
+.mm{--mm-bg:#EAF5EF;--mm-ink:#194437;--mm-cream:#FFF8E8;--mm-yel:#F8E8A6;--mm-peach:#EBAF75;--mm-blue:#A9C9E8;
+  position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;background:var(--mm-bg);border:4px solid var(--mm-ink);box-shadow:8px 8px 0 rgba(25,68,55,.22);padding:14px 22px 26px;min-height:calc(100vh - 40px);color:var(--mm-ink)}
+.mm .top{position:relative;z-index:3;margin-bottom:0}
+.mm .top .pbtn{border:3px solid var(--mm-ink);box-shadow:3px 3px 0 var(--mm-ink);background:var(--mm-cream);border-radius:10px;font-size:14px;padding:6px 14px;color:var(--mm-ink)}
+.mm .top .pbtn:hover{background:var(--mm-yel)}
+.mm .top .pbtn[aria-pressed=true]{background:var(--mm-ink);color:var(--mm-cream)}
+/* trang trí nền */
+.mm-deco{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.mm-deco>*{position:absolute;image-rendering:pixelated}
+.mm-bunting{left:0;right:0;top:0;height:46px;width:100%}
+.mm-cloud{opacity:.95;animation:mmDrift 16s ease-in-out infinite alternate}
+.mm-twk{animation:mmTwinkle 2.6s ease-in-out infinite}
+@keyframes mmDrift{to{transform:translateX(26px)}}
+@keyframes mmTwinkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}
+/* tiêu đề */
+.mm-hero{position:relative;display:grid;grid-template-columns:1fr;align-items:center;gap:18px;max-width:1040px;margin:6px auto 4px}
+.mm-mascot{width:150px;height:auto;transform-origin:50% 100%;animation:mmSway 3.4s ease-in-out infinite}
+@keyframes mmSway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.mm-head{text-align:center}
+.mm-chip{display:inline-flex;gap:8px;align-items:center;background:var(--mm-cream);border:3px solid var(--mm-ink);border-radius:999px;padding:3px 14px;font-size:13.5px;font-weight:700;box-shadow:3px 3px 0 rgba(25,68,55,.25)}
+.mm-chip i{font-style:normal;background:var(--mm-blue);border-radius:999px;padding:0 8px;font-size:12px}
+.mm-title{display:flex;justify-content:center;gap:10px;margin:12px 0 6px;font-family:var(--han)}
+.mm-title span{display:grid;place-items:center;width:clamp(68px,8vw,104px);height:clamp(68px,8vw,104px);font-size:clamp(48px,6vw,78px);line-height:1;
+  border:4px solid var(--mm-ink);border-radius:16px;box-shadow:6px 6px 0 var(--mm-ink);color:var(--mm-ink);animation:mmBounce 2.8s ease-in-out infinite}
+.mm-title span:nth-child(1){background:var(--mm-yel);transform:rotate(-5deg)}
+.mm-title span:nth-child(2){background:var(--mm-cream);animation-delay:.25s}
+.mm-title span:nth-child(3){background:var(--mm-blue);transform:rotate(4deg);animation-delay:.5s}
+.mm-title span:nth-child(4){background:#C6E3B5;animation-delay:.75s}
+.mm-title span:nth-child(5){animation-delay:1s}
+.mm-title span:last-child{background:var(--mm-peach);width:auto;padding:0 10px}
+@keyframes mmBounce{0%,100%{translate:0 0}50%{translate:0 -6px}}
+.mm-sub{font-size:15px;color:#3E6B5C;margin:2px 0 0}
+.mm-sub b{color:var(--mm-ink)}
+.mm-podium{width:150px;height:auto}
+/* thẻ màn */
+.mm-grid{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:1040px;margin:22px auto 8px}
+.mm-card{position:relative;display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center;text-align:left;padding:14px 18px 14px 14px;
+  background:var(--mm-cream);border:4px solid var(--mm-ink);border-radius:18px;box-shadow:6px 6px 0 var(--mm-ink);color:var(--mm-ink);
+  transition:transform .12s ease,box-shadow .12s ease}
+.mm-card:not(:disabled):hover{transform:translate(-2px,-3px);box-shadow:9px 10px 0 var(--mm-ink)}
+.mm-card:not(:disabled):active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--mm-ink)}
+.mm-card:focus-visible{outline:4px dashed var(--mm-peach);outline-offset:4px}
+.mm-card:disabled{cursor:not-allowed}
+.mm-card:disabled .mm-art,.mm-card:disabled .mm-txt{filter:grayscale(.85);opacity:.55}
+.mm-art{position:relative;height:120px;border:3px solid var(--mm-ink);border-radius:12px;overflow:hidden}
+.mm-art svg{position:absolute;inset:0;width:100%;height:100%}
+.mm-art img{position:absolute;bottom:10px;image-rendering:auto}
+.mm-card:not(:disabled):hover .mm-art img{animation:mmHop .45s ease}
+@keyframes mmHop{50%{translate:0 -7px}}
+.mm-c1 .mm-art{background:#F3EFD9}.mm-c2 .mm-art{background:#DDEBF6}.mm-c3 .mm-art{background:#E3F1D9}.mm-c4 .mm-art{background:#FBE6D2}
+.mm-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mm-badge{align-self:flex-start;font-size:12.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:2px 10px;border:2.5px solid var(--mm-ink);border-radius:999px;background:var(--mm-yel)}
+.mm-c2 .mm-badge{background:var(--mm-blue)}.mm-c3 .mm-badge{background:#C6E3B5}.mm-c4 .mm-badge{background:var(--mm-peach)}
+.mm-name{font-size:21px;font-weight:900;line-height:1.2}
+.mm-name small{display:block;font-size:13px;font-weight:700;color:#5E8576}
+.mm-gram{font-family:var(--han);font-size:16px;color:#3E6B5C}
+.mm-foot{display:flex;align-items:center;justify-content:flex-end;gap:6px 8px;margin-top:2px;flex-wrap:wrap}
+.mm-stars{font-size:22px;letter-spacing:2px;color:#E6A93B;text-shadow:1px 1px 0 #9A6A1C}
+.mm-stars s{text-decoration:none;color:#CFD9D3;text-shadow:none}
+.mm-go{font-weight:900;font-size:14px;background:var(--mm-ink);color:var(--mm-cream);border-radius:999px;padding:4px 12px}
+.mm-lock{font-size:13px;font-weight:800;color:#8A5A3A;background:#FBE6D2;border:2px solid #8A5A3A;border-radius:999px;padding:2px 10px}
+/* nút hành động */
+.mm-actions{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:22px}
+.mm-cta{display:flex;align-items:center;gap:14px;padding:12px 28px 12px 16px;background:var(--mm-yel);color:var(--mm-ink);border:4px solid var(--mm-ink);border-radius:16px;
+  box-shadow:6px 6px 0 var(--mm-ink);text-align:left;transition:transform .12s,box-shadow .12s;animation:mmGlow 2.6s ease-in-out infinite}
+.mm-cta:hover{transform:translate(-2px,-3px);box-shadow:9px 10px 0 var(--mm-ink);background:#FBEFBC}
+.mm-cta:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--mm-ink)}
+.mm-cta .ic{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--mm-cream);border:3px solid var(--mm-ink);font-size:26px}
+.mm-cta b{display:block;font-size:22px;line-height:1.1}
+.mm-cta small{display:block;font-size:13.5px;font-weight:700;color:#3E6B5C}
+@keyframes mmGlow{0%,100%{outline:0 solid rgba(248,232,166,0)}50%{outline:7px solid rgba(248,232,166,.55)}}
+.mm-teach{position:relative;z-index:2;background:var(--mm-bg);border:2px dashed #6E9284;border-radius:999px;padding:4px 14px;font-size:12.5px;font-weight:700;color:#4E7466}
+.mm-teach:hover{background:var(--mm-cream);border-style:solid}
+@media (max-width:860px){.mm-hero{grid-template-columns:1fr}.mm-mascot,.mm-podium{display:none}.mm-grid{grid-template-columns:1fr}}
+@media (max-width:480px){.mm-lock{font-size:11.5px;white-space:nowrap}.mm{padding:10px 12px 20px}.mm-card{grid-template-columns:110px 1fr;gap:10px}.mm-art{height:96px}}
+@media (prefers-reduced-motion:reduce){.mm *,.mm-cta{animation:none!important}}
+.mm-g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mm-g3 .mm-card{grid-template-columns:1fr;justify-items:center;text-align:center;padding:16px}
+.mm-g3 .mm-art{width:190px;height:140px}
+.mm-g3 .mm-txt{align-items:center}.mm-g3 .mm-badge{align-self:center}.mm-g3 .mm-foot{justify-content:center}
+.mm-link{font-size:13.5px;font-weight:700;color:#3E6B5C}
+@media (max-width:860px){.mm-g3{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -332,16 +417,54 @@ function bindTop(redraw){
   $("#tMute").onclick = () => { G.mute = !G.mute; store.set("mute", G.mute); if(G.mute) try{ speechSynthesis.cancel(); }catch(e){} $("#tMute").setAttribute("aria-pressed", G.mute); $("#tMute").textContent = G.mute ? "🔇 Tắt tiếng" : "🔊 Âm thanh"; };
   const h = $("#tHome"); if(h) h.onclick = () => { G.token++; liveStop(); home(); };
 }
+/* ===== MÀN HÌNH CHÍNH ===== */
+const PX = (cells, c, s = 6) => cells.map(([x, y]) => `<rect x="${x * s}" y="${y * s}" width="${s}" height="${s}" fill="${c}"/>`).join("");
+const MM_STAR = (c = "#F8E8A6") => `<svg width="30" height="30" viewBox="0 0 30 30">${PX([[2, 0], [2, 1], [0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [2, 3], [2, 4]], "#194437")}${PX([[2, 1], [1, 2], [2, 2], [3, 2], [2, 3]], c)}</svg>`;
+const MM_SPARK = c => `<svg width="18" height="18" viewBox="0 0 18 18">${PX([[1, 0], [0, 1], [1, 1], [2, 1], [1, 2]], c)}</svg>`;
+const MM_CLOUD = `<svg width="132" height="54" viewBox="0 0 132 54"><path d="M18 48h96v-6h12v-12h-6v-6h-12v-6h-12v-6H72v6H60v-6H42v6H30v12H18v6H6v12h12z" fill="#fff" stroke="#194437" stroke-width="3"/></svg>`;
+const MM_FLAG = c => `<svg width="40" height="60" viewBox="0 0 40 60"><path d="M7 8v48" stroke="#194437" stroke-width="3.5" stroke-linecap="round"/><circle cx="7" cy="6" r="4" fill="#F8E8A6" stroke="#194437" stroke-width="2"/>
+  <path d="M9 11c8-4 14 3 26-1-3 5-3 10 0 15-12 4-18-3-26 1z" fill="${c}" stroke="#194437" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+const MM_PENCIL = `<svg width="78" height="26" viewBox="0 0 78 26"><rect x="18" y="4" width="48" height="18" rx="5" fill="#F8E8A6" stroke="#194437" stroke-width="2.2"/>
+  <path d="M18 8h48M18 18h48" stroke="#E6CF7A" stroke-width="2"/><path d="M19 5c-7 2-13 5-16 8 3 3 9 6 16 8z" fill="#F3D6B3" stroke="#194437" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M7 11c-2 1-3 1.5-4 2 1 .5 2 1 4 2z" fill="#194437"/><rect x="62" y="4" width="13" height="18" rx="5" fill="#EBAF75" stroke="#194437" stroke-width="2.2"/></svg>`;
+const MM_BOOK = `<svg width="64" height="48" viewBox="0 0 64 48"><path d="M32 12C24 5 12 4 4 8v32c8-4 20-3 28 4 8-7 20-8 28-4V8c-8-4-20-3-28 4z" fill="#A9C9E8" stroke="#194437" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M32 12C25 7 15 6 8 9v26c7-3 17-2 24 4 7-6 17-7 24-4V9c-7-3-17-2-24 3z" fill="#FFF8E8"/><path d="M32 12v32" stroke="#194437" stroke-width="2" stroke-linecap="round"/>
+  <path d="M13 16c4-1 9-1 13 1M13 22c4-1 9-1 13 1M38 17c4-2 9-2 13-1M38 23c4-2 9-2 13-1" stroke="#A9C9E8" stroke-width="2" stroke-linecap="round" fill="none"/></svg>`;
+function mmBunting(){ const cols = ["#F8E8A6", "#EBAF75", "#A9C9E8", "#C6E3B5"]; let d = "";
+  for(let i = 0; i < 40; i++){ const x = i * 48; d += `<path d="M${x} 6h40l-20 26z" fill="${cols[i % 4]}" stroke="#194437" stroke-width="2.5"/>`; }
+  return `<svg class="mm-bunting" viewBox="0 0 1920 46" preserveAspectRatio="xMidYMin slice"><path d="M0 6h1920" stroke="#194437" stroke-width="3"/>${d}</svg>`; }
+function mmDeco(){
+  const at = (h, s) => `<div style="${s}">${h}</div>`;
+  return `<div class="mm-deco" aria-hidden="true">${mmBunting()}</div>`;
+}
+/* khung màn hình chính dùng chung: o = { chip, title: [ô chữ], g3, cards: [{ lv, badge, name, small, lock, art }], actions } */
+function mmPage(o){
+  return `<div class="mm">${mmDeco()}${topbar("")}
+    <header class="mm-hero"><div class="mm-head"><span class="mm-chip">${o.chip}</span>
+      <h2 class="mm-title" aria-label="${o.title.join("")}">${o.title.map(c => `<span>${c}</span>`).join("")}</h2></div></header>
+    <div class="mm-grid ${o.g3 ? "mm-g3" : ""}">${o.cards.map((c, i) => `<button class="mm-card mm-c${i + 1}" data-lv="${c.lv}" ${c.lock ? "disabled" : ""}><span class="mm-art">${c.art}</span>
+      <span class="mm-txt"><span class="mm-badge">${c.badge}</span><span class="mm-name">${c.name}${c.small ? `<small>${c.small}</small>` : ""}</span>
+      <span class="mm-foot">${c.lock ? `<span class="mm-lock">🔒 Qua màn trước để mở</span>` : `<span class="mm-go">Chơi ▶</span>`}</span></span></button>`).join("")}</div>
+    <div class="mm-actions">${o.actions}</div></div>`;
+}
+const mmIm = (n, s) => `<img src="${DIR + n}.png" alt="" style="${s}">`;
+const mmTiles = (rows, y0 = 30) => rows.map((r, k) => { let x = 0; const ws = r.map(w => 14 + w.length * 17), tot = ws.reduce((a, b) => a + b, 0) + (r.length - 1) * 5; x = (150 - tot) / 2;
+  return r.map((w, j) => { const g = `<rect x="${x}" y="${y0 + k * 38}" width="${ws[j]}" height="30" rx="5" fill="${j % 2 ? "#FFF8E8" : "#F8E8A6"}" stroke="#194437" stroke-width="2.2"/><text x="${x + ws[j] / 2}" y="${y0 + k * 38 + 21}" text-anchor="middle" font-size="16" fill="#194437" font-family="KaiTi,STKaiti,serif">${w}</text>`; x += ws[j] + 5; return g; }).join(""); }).join("");
+const mmArrow = (d, c) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#mmH${c.slice(1)})"/><defs><marker id="mmH${c.slice(1)}" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L6 3L0 6z" fill="${c}"/></marker></defs>`;
+const MM_CTA = (id, t, s) => `<button class="mm-cta" id="${id}"><span class="ic">👥</span><span><b>${t}</b><small>${s}</small></span></button>`;
 function home(){
   G.token++;
-  $("#app").innerHTML = topbar("") + `<div class="px home"><div class="han" style="font-size:18px;color:var(--muted)">薇薇中文 · Câu chữ 把 (HSK3 bài 10 · 11 · 13)</div><h2>把它放好！</h2>
-    <p>Đọc câu lệnh rồi <b>kéo đồ vật</b> đến đúng chỗ, đúng người. Xem nhân vật làm rồi <b>xếp câu</b> có 把.</p>
-    <div class="lv">${LEVELS.map((L, i) => `<button data-lv="${i}"><small style="font-weight:800;color:var(--accent)">${L.tag}</small><b>${L.name}</b><small class="han" style="font-size:15px">${L.sub}</small><span class="st">${"★".repeat(G.stars[i] || 0)}${"☆".repeat(3 - (G.stars[i] || 0))}</span></button>`).join("")}
-      <button id="join" style="background:#FFF7D6"><b>👥 Vào phòng chơi của lớp</b><small>Nhập mã phòng cô đưa để chơi cùng cả lớp.</small></button></div>
-    <button class="pbtn" id="host" style="font-size:13px;padding:5px 10px">Giáo viên: mở phòng chơi cho lớp</button></div>`;
+  const art = [
+    `<svg viewBox="0 0 150 120"><rect x="20" y="70" width="110" height="10" rx="3" fill="#B9835A" stroke="#194437" stroke-width="2.2"/><path d="M30 80v30M120 80v30" stroke="#194437" stroke-width="4" stroke-linecap="round"/>${mmArrow("M20 22c20-10 40-6 50 16", "#2C9A58")}</svg>${mmIm("cake", "left:60px;bottom:50px;height:40px")}`,
+    `<svg viewBox="0 0 150 120">${mmArrow("M44 70h34", "#2C9A58")}</svg>${mmIm("gift", "left:10px;bottom:30px;height:40px")}${mmIm("mom", "right:22px;height:96px")}`,
+    `<svg viewBox="0 0 150 120">${mmArrow("M64 62h22", "#2C9A58")}</svg>${mmIm("shirt_d", "left:6px;bottom:38px;height:34px")}${mmIm("shirt_c", "right:6px;bottom:38px;height:34px")}`,
+    `<svg viewBox="0 0 150 120"><rect x="96" y="12" width="46" height="98" rx="4" fill="#C98C5A" stroke="#194437" stroke-width="2.2"/><circle cx="104" cy="64" r="3" fill="#F8E8A6"/>${mmArrow("M60 84h50", "#C2513A")}</svg>${mmIm("suitcase", "left:12px;bottom:16px;height:56px")}`];
+  $("#app").innerHTML = mmPage({ chip: `薇薇中文 · Câu chữ 把 <i>HSK3 · bài 10 · 11 · 13</i>`, title: ["把", "它", "放", "好", "！"],
+    cards: LEVELS.map((L, i) => ({ lv: i, badge: L.tag, name: L.name.split(" · ")[1], small: L.name.split(" · ")[0], art: art[i] })),
+    actions: MM_CTA("lop", "Chơi cả lớp", "Cô mở phòng · học viên vào phòng") + `<button class="mm-teach" id="host">🔑 Giáo viên: mở phòng chơi cho lớp</button>` });
   bindTop(home);
   document.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => { SND.tap(); start(+b.dataset.lv); });
-  $("#join").onclick = joinScreen; $("#host").onclick = hostScreen;
+  $("#lop").onclick = lopScreen; $("#host").onclick = hostScreen;
 }
 function start(lv){ G.lv = lv; G.i = 0; G.first = []; G.qs = LEVELS[lv].qs; question(G.qs[0]); }
 
