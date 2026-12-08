@@ -125,6 +125,81 @@ svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .sumt div{background:#fff;border:3px solid var(--ink);padding:8px 12px}
 .sumt small{display:block;color:var(--muted);font-weight:700}
 .sumt .han{font-size:22px}.sumt b{color:var(--accent)}.sumt s{color:var(--bad);font-size:16px}
+/* ===== MÀN HÌNH CHÍNH (chỉ dùng cho màn hình chọn màn – mọi class đều bắt đầu bằng mm-) ===== */
+.mm{--mm-bg:#EAF5EF;--mm-ink:#194437;--mm-cream:#FFF8E8;--mm-yel:#F8E8A6;--mm-peach:#EBAF75;--mm-blue:#A9C9E8;
+  position:relative;isolation:isolate;overflow:hidden;background:var(--mm-bg);border:4px solid var(--mm-ink);box-shadow:8px 8px 0 rgba(25,68,55,.22);padding:14px 22px 26px;min-height:calc(100vh - 40px);color:var(--mm-ink)}
+.mm .top{position:relative;z-index:3;margin-bottom:0}
+.mm .top .pbtn{border:3px solid var(--mm-ink);box-shadow:3px 3px 0 var(--mm-ink);background:var(--mm-cream);border-radius:10px;font-size:14px;padding:6px 14px;color:var(--mm-ink)}
+.mm .top .pbtn:hover{background:var(--mm-yel)}
+.mm .top .pbtn[aria-pressed=true]{background:var(--mm-ink);color:var(--mm-cream)}
+/* trang trí nền */
+.mm-deco{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.mm-deco>*{position:absolute;image-rendering:pixelated}
+.mm-bunting{left:0;right:0;top:0;height:46px;width:100%}
+.mm-cloud{opacity:.95;animation:mmDrift 16s ease-in-out infinite alternate}
+.mm-twk{animation:mmTwinkle 2.6s ease-in-out infinite}
+@keyframes mmDrift{to{transform:translateX(26px)}}
+@keyframes mmTwinkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}
+/* tiêu đề */
+.mm-hero{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;max-width:1040px;margin:6px auto 4px}
+.mm-mascot{width:150px;height:auto;transform-origin:50% 100%;animation:mmSway 3.4s ease-in-out infinite}
+@keyframes mmSway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.mm-head{text-align:center}
+.mm-chip{display:inline-flex;gap:8px;align-items:center;background:var(--mm-cream);border:3px solid var(--mm-ink);border-radius:999px;padding:3px 14px;font-size:13.5px;font-weight:700;box-shadow:3px 3px 0 rgba(25,68,55,.25)}
+.mm-chip i{font-style:normal;background:var(--mm-blue);border-radius:999px;padding:0 8px;font-size:12px}
+.mm-title{display:flex;justify-content:center;gap:10px;margin:12px 0 6px;font-family:var(--han)}
+.mm-title span{display:grid;place-items:center;width:clamp(68px,8vw,104px);height:clamp(68px,8vw,104px);font-size:clamp(48px,6vw,78px);line-height:1;
+  border:4px solid var(--mm-ink);border-radius:16px;box-shadow:6px 6px 0 var(--mm-ink);color:var(--mm-ink);animation:mmBounce 2.8s ease-in-out infinite}
+.mm-title span:nth-child(1){background:var(--mm-yel);transform:rotate(-5deg)}
+.mm-title span:nth-child(2){background:var(--mm-cream);animation-delay:.25s}
+.mm-title span:nth-child(3){background:var(--mm-blue);transform:rotate(4deg);animation-delay:.5s}
+.mm-title span:nth-child(4){background:var(--mm-peach);width:auto;padding:0 10px;animation-delay:.75s}
+@keyframes mmBounce{0%,100%{translate:0 0}50%{translate:0 -6px}}
+.mm-sub{font-size:15px;color:#3E6B5C;margin:2px 0 0}
+.mm-sub b{color:var(--mm-ink)}
+.mm-podium{width:150px;height:auto}
+/* thẻ màn */
+.mm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:1040px;margin:22px auto 8px}
+.mm-card{position:relative;display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center;text-align:left;padding:14px 18px 14px 14px;
+  background:var(--mm-cream);border:4px solid var(--mm-ink);border-radius:18px;box-shadow:6px 6px 0 var(--mm-ink);color:var(--mm-ink);
+  transition:transform .12s ease,box-shadow .12s ease}
+.mm-card:not(:disabled):hover{transform:translate(-2px,-3px);box-shadow:9px 10px 0 var(--mm-ink)}
+.mm-card:not(:disabled):active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--mm-ink)}
+.mm-card:focus-visible{outline:4px dashed var(--mm-peach);outline-offset:4px}
+.mm-card:disabled{cursor:not-allowed}
+.mm-card:disabled .mm-art,.mm-card:disabled .mm-txt{filter:grayscale(.85);opacity:.55}
+.mm-art{position:relative;height:120px;border:3px solid var(--mm-ink);border-radius:12px;overflow:hidden}
+.mm-art svg{position:absolute;inset:0;width:100%;height:100%}
+.mm-art img{position:absolute;bottom:10px;image-rendering:auto}
+.mm-card:not(:disabled):hover .mm-art img{animation:mmHop .45s ease}
+@keyframes mmHop{50%{translate:0 -7px}}
+.mm-c1 .mm-art{background:#F3EFD9}.mm-c2 .mm-art{background:#DDEBF6}.mm-c3 .mm-art{background:#E3F1D9}.mm-c4 .mm-art{background:#FBE6D2}
+.mm-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mm-badge{align-self:flex-start;font-size:12.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:2px 10px;border:2.5px solid var(--mm-ink);border-radius:999px;background:var(--mm-yel)}
+.mm-c2 .mm-badge{background:var(--mm-blue)}.mm-c3 .mm-badge{background:#C6E3B5}.mm-c4 .mm-badge{background:var(--mm-peach)}
+.mm-name{font-size:21px;font-weight:900;line-height:1.2}
+.mm-name small{display:block;font-size:13px;font-weight:700;color:#5E8576}
+.mm-gram{font-family:var(--han);font-size:16px;color:#3E6B5C}
+.mm-foot{display:flex;align-items:center;justify-content:space-between;gap:6px 8px;margin-top:2px;flex-wrap:wrap}
+.mm-stars{font-size:22px;letter-spacing:2px;color:#E6A93B;text-shadow:1px 1px 0 #9A6A1C}
+.mm-stars s{text-decoration:none;color:#CFD9D3;text-shadow:none}
+.mm-go{font-weight:900;font-size:14px;background:var(--mm-ink);color:var(--mm-cream);border-radius:999px;padding:4px 12px}
+.mm-lock{font-size:13px;font-weight:800;color:#8A5A3A;background:#FBE6D2;border:2px solid #8A5A3A;border-radius:999px;padding:2px 10px}
+/* nút hành động */
+.mm-actions{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:22px}
+.mm-cta{display:flex;align-items:center;gap:14px;padding:12px 28px 12px 16px;background:var(--mm-yel);color:var(--mm-ink);border:4px solid var(--mm-ink);border-radius:16px;
+  box-shadow:6px 6px 0 var(--mm-ink);text-align:left;transition:transform .12s,box-shadow .12s;animation:mmGlow 2.6s ease-in-out infinite}
+.mm-cta:hover{transform:translate(-2px,-3px);box-shadow:9px 10px 0 var(--mm-ink);background:#FBEFBC}
+.mm-cta:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--mm-ink)}
+.mm-cta .ic{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--mm-cream);border:3px solid var(--mm-ink);font-size:26px}
+.mm-cta b{display:block;font-size:22px;line-height:1.1}
+.mm-cta small{display:block;font-size:13.5px;font-weight:700;color:#3E6B5C}
+@keyframes mmGlow{0%,100%{outline:0 solid rgba(248,232,166,0)}50%{outline:7px solid rgba(248,232,166,.55)}}
+.mm-teach{background:transparent;border:2px dashed #6E9284;border-radius:999px;padding:4px 14px;font-size:12.5px;font-weight:700;color:#4E7466}
+.mm-teach:hover{background:var(--mm-cream);border-style:solid}
+@media (max-width:860px){.mm-hero{grid-template-columns:1fr}.mm-mascot,.mm-podium{display:none}.mm-grid{grid-template-columns:1fr}}
+@media (max-width:480px){.mm-lock{font-size:11.5px;white-space:nowrap}.mm{padding:10px 12px 20px}.mm-card{grid-template-columns:110px 1fr;gap:10px}.mm-art{height:96px}}
+@media (prefers-reduced-motion:reduce){.mm *,.mm-cta{animation:none!important}}
 </style>
 </head>
 <body>
@@ -404,12 +479,74 @@ function bindTop(redraw){
   $("#tMute").onclick = () => { G.mute = !G.mute; store.set("mute", G.mute); if(G.mute) try{ speechSynthesis.cancel(); }catch(e){} $("#tMute").setAttribute("aria-pressed", G.mute); $("#tMute").textContent = G.mute ? "🔇 Tắt tiếng" : "🔊 Âm thanh"; };
   const h = $("#tHome"); if(h) h.onclick = () => { G.token++; home(); };
 }
+/* ===== MÀN HÌNH CHÍNH ===== */
+const PX = (cells, c, s = 6) => cells.map(([x, y]) => `<rect x="${x * s}" y="${y * s}" width="${s}" height="${s}" fill="${c}"/>`).join("");
+const MM_STAR = (c = "#F8E8A6") => `<svg width="30" height="30" viewBox="0 0 30 30">${PX([[2, 0], [2, 1], [0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [2, 3], [2, 4]], "#194437")}${PX([[2, 1], [1, 2], [2, 2], [3, 2], [2, 3]], c)}</svg>`;
+const MM_SPARK = c => `<svg width="18" height="18" viewBox="0 0 18 18">${PX([[1, 0], [0, 1], [1, 1], [2, 1], [1, 2]], c)}</svg>`;
+const MM_CLOUD = `<svg width="132" height="54" viewBox="0 0 132 54"><path d="M18 48h96v-6h12v-12h-6v-6h-12v-6h-12v-6H72v6H60v-6H42v6H30v12H18v6H6v12h12z" fill="#fff" stroke="#194437" stroke-width="3"/></svg>`;
+const MM_FLAG = c => `<svg width="34" height="54" viewBox="0 0 34 54"><rect x="3" y="2" width="4" height="50" fill="#194437"/><path d="M7 4h22l-6 8 6 8H7z" fill="${c}" stroke="#194437" stroke-width="2.5"/></svg>`;
+const MM_PENCIL = `<svg width="64" height="20" viewBox="0 0 64 20"><path d="M2 10l10-7h40v14H12z" fill="#F8E8A6" stroke="#194437" stroke-width="2.5"/><path d="M2 10l10-7v14z" fill="#EBAF75" stroke="#194437" stroke-width="2.5"/><rect x="52" y="3" width="10" height="14" fill="#EBAF75" stroke="#194437" stroke-width="2.5"/></svg>`;
+const MM_BOOK = `<svg width="54" height="42" viewBox="0 0 54 42"><path d="M3 6c8-4 16-4 24 2 8-6 16-6 24-2v32c-8-4-16-4-24 2-8-6-16-6-24-2z" fill="#A9C9E8" stroke="#194437" stroke-width="2.5"/><path d="M27 8v32" stroke="#194437" stroke-width="2.5"/><path d="M8 14h12M8 20h12M33 14h12M33 20h12" stroke="#FFF8E8" stroke-width="2.5"/></svg>`;
+function mmBunting(){ const cols = ["#F8E8A6", "#EBAF75", "#A9C9E8", "#C6E3B5"]; let d = "";
+  for(let i = 0; i < 40; i++){ const x = i * 48; d += `<path d="M${x} 6h40l-20 26z" fill="${cols[i % 4]}" stroke="#194437" stroke-width="2.5"/>`; }
+  return `<svg class="mm-bunting" viewBox="0 0 1920 46" preserveAspectRatio="xMidYMin slice"><path d="M0 6h1920" stroke="#194437" stroke-width="3"/>${d}</svg>`; }
+function mmDeco(){
+  const at = (h, s) => `<div style="${s}">${h}</div>`;
+  return `<div class="mm-deco" aria-hidden="true">${mmBunting()}
+    ${at(MM_CLOUD, "left:3%;top:70px")}${at(MM_CLOUD, "right:5%;top:92px;transform:scale(.8)").replace('style="', 'class="mm-cloud" style="')}
+    ${at(MM_CLOUD, "left:44%;bottom:24px;transform:scale(.7);opacity:.7")}
+    ${at(MM_STAR(), "left:20%;top:64px").replace('<div', '<div class="mm-twk"')}${at(MM_STAR("#A9C9E8"), "right:22%;top:150px;animation-delay:1s").replace('<div', '<div class="mm-twk"')}
+    ${at(MM_STAR("#EBAF75"), "left:7%;bottom:110px;animation-delay:.6s").replace('<div', '<div class="mm-twk"')}${at(MM_STAR(), "right:8%;bottom:160px;animation-delay:1.6s").replace('<div', '<div class="mm-twk"')}
+    ${at(MM_SPARK("#EBAF75"), "left:30%;top:120px;animation-delay:.3s").replace('<div', '<div class="mm-twk"')}${at(MM_SPARK("#A9C9E8"), "right:32%;top:58px;animation-delay:1.2s").replace('<div', '<div class="mm-twk"')}
+    ${at(MM_SPARK("#C6E3B5"), "left:52%;bottom:80px;animation-delay:2s").replace('<div', '<div class="mm-twk"')}
+    ${at(MM_FLAG("#EBAF75"), "left:2%;bottom:20px")}${at(MM_FLAG("#A9C9E8"), "right:2%;bottom:20px")}
+    ${at(MM_PENCIL, "left:3%;top:46%;transform:rotate(-18deg)")}${at(MM_BOOK, "right:3%;top:52%;transform:rotate(10deg)")}</div>`;
+}
+/* hình minh hoạ cho từng thẻ màn (vẽ bằng SVG + hình nhân vật có sẵn) */
+function mmArt(i){
+  const im = (n, s) => `<img src="${DIR + n}.png" alt="" style="${s}">`;
+  if(i === 0) return `<svg viewBox="0 0 150 120"><rect x="118" y="8" width="18" height="104" fill="#F8E8A6" stroke="#194437" stroke-width="2.5"/>
+      ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<path d="M118 ${16 + k * 10}h${k % 2 ? 6 : 10}" stroke="#194437" stroke-width="2"/>`).join("")}
+      <path d="M14 20h104" stroke="#C2513A" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M14 44h104" stroke="#2C7DA0" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <path d="M100 24v16" stroke="#194437" stroke-width="2.5" marker-end="url(#mmA)" marker-start="url(#mmA)"/><defs><marker id="mmA" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="#194437"/></marker></defs></svg>
+    ${im("ge", "left:18px;height:94px")}${im("di", "left:62px;height:72px")}`;
+  if(i === 1) return `<svg viewBox="0 0 150 120"><path d="M75 22v80M52 108h46" stroke="#194437" stroke-width="5" stroke-linecap="round"/>
+      <g transform="rotate(-10 75 30)"><path d="M22 30h106" stroke="#194437" stroke-width="5" stroke-linecap="round"/><path d="M30 30l-12 30M30 30l12 30M120 30l-12 30M120 30l12 30" stroke="#194437" stroke-width="2"/>
+      <path d="M14 60h32c0 10-7 14-16 14s-16-4-16-14zM104 60h32c0 10-7 14-16 14s-16-4-16-14z" fill="#FFF8E8" stroke="#194437" stroke-width="2.5"/></g>
+      <circle cx="75" cy="22" r="6" fill="#EBAF75" stroke="#194437" stroke-width="2.5"/></svg>
+    ${im("coffee", "left:16px;bottom:auto;top:46px;height:22px")}${im("milktea", "right:16px;bottom:auto;top:16px;height:36px")}`;
+  if(i === 2) return `<svg viewBox="0 0 150 120"><rect x="0" y="70" width="150" height="50" fill="#E07A52"/><path d="M0 92h150" stroke="#FFF8E8" stroke-width="2.5"/>
+      <path d="M128 70h8v50h-8zM136 70h8v50h-8z" fill="#FFF8E8"/>${[0, 1, 2, 3, 4].map(k => `<rect x="${k % 2 ? 136 : 128}" y="${70 + k * 10}" width="8" height="10" fill="#194437"/>`).join("")}
+      <path d="M122 30v40" stroke="#194437" stroke-width="3"/><path d="M122 30h22l-5 6 5 6h-22z" fill="#F8E8A6" stroke="#194437" stroke-width="2"/></svg>
+    ${im("dad_r0", "left:50px;bottom:34px;height:64px")}${im("mom_r1", "left:14px;bottom:8px;height:62px")}`;
+  return `<svg viewBox="0 0 150 120"><g transform="rotate(-8 40 40)"><path d="M14 22h46l12 14-12 14H14z" fill="#FFF8E8" stroke="#194437" stroke-width="2.5"/><circle cx="58" cy="36" r="3.5" fill="#194437"/>
+      <text x="20" y="42" font-size="15" font-weight="900" fill="#194437" font-family="system-ui">15块</text></g>
+      <g transform="rotate(7 110 40)"><path d="M84 30h46l12 14-12 14H84z" fill="#F8E8A6" stroke="#194437" stroke-width="2.5"/><circle cx="128" cy="44" r="3.5" fill="#194437"/>
+      <text x="90" y="50" font-size="15" font-weight="900" fill="#194437" font-family="system-ui">16块</text></g>
+      ${[[96, 104], [108, 98], [120, 104], [108, 110]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="11" ry="5" fill="#E6A93B" stroke="#194437" stroke-width="2"/>`).join("")}
+      <path d="M58 90h22" stroke="#194437" stroke-width="3"/><text x="61" y="84" font-size="13" font-weight="900" fill="#C2513A" font-family="system-ui">+1</text></svg>
+    ${im("watch_g", "left:20px;bottom:6px;height:44px")}`;
+}
 function home(){
   G.token++; LV.stop();
-  $("#app").innerHTML = topbar("") + `<div class="px home"><div style="font-size:18px;color:var(--muted)">薇薇中文 · Câu so sánh 比较句 (HSK2 bài 8 · 9 · 12 · 13)</div><h2>比一比！</h2>
-    <p>Nhìn thước đo, nhãn giá, nhiệt độ, cuộc đua… rồi nói xem <b>ai hơn, hơn bao nhiêu</b>.</p>
-    <div class="lv">${LEVELS.map((L, i) => `<button data-lv="${i}" ${i >= G.unlocked ? "disabled" : ""}><small style="font-weight:800;color:var(--accent)">${L.tag}</small><b>${L.name}</b><small class="han" style="font-size:15px">${L.sub}</small><span class="st">${"★".repeat(G.stars[i] || 0)}${"☆".repeat(3 - (G.stars[i] || 0))}</span>${i >= G.unlocked ? "<small>🔒 Qua màn trước để mở</small>" : ""}</button>`).join("")}</div>
-    ${LV.homeBtn()}<br><button class="pbtn" id="unl" style="font-size:13px;padding:5px 10px">Giáo viên: mở hết các màn</button></div>`;
+  $("#app").innerHTML = `<div class="mm">${mmDeco()}${topbar("")}
+    <header class="mm-hero"><img class="mm-mascot" src="../img/xiaoyu-game.webp" alt="">
+      <div class="mm-head"><span class="mm-chip">薇薇中文 · Câu so sánh 比较句 <i>HSK2 · bài 8 · 9 · 12 · 13</i></span>
+        <h2 class="mm-title" aria-label="比一比！"><span>比</span><span>一</span><span>比</span><span>！</span></h2>
+        <p class="mm-sub">Nhìn thước đo, nhãn giá, nhiệt độ, cuộc đua… rồi nói xem <b>ai hơn, hơn bao nhiêu</b>.</p></div>
+      <svg class="mm-podium" viewBox="0 0 150 130" aria-hidden="true"><rect x="52" y="50" width="46" height="76" fill="#F8E8A6" stroke="#194437" stroke-width="3"/>
+        <rect x="6" y="76" width="46" height="50" fill="#A9C9E8" stroke="#194437" stroke-width="3"/><rect x="98" y="92" width="46" height="34" fill="#EBAF75" stroke="#194437" stroke-width="3"/>
+        <text x="75" y="96" text-anchor="middle" font-size="26" font-weight="900" fill="#194437" font-family="system-ui">1</text><text x="29" y="110" text-anchor="middle" font-size="22" font-weight="900" fill="#194437" font-family="system-ui">2</text>
+        <text x="121" y="117" text-anchor="middle" font-size="18" font-weight="900" fill="#194437" font-family="system-ui">3</text>
+        <path d="M60 14h30v12c0 10-6 16-15 16s-15-6-15-16z" fill="#E6A93B" stroke="#194437" stroke-width="3"/><path d="M60 18h-8c0 8 4 12 10 12M90 18h8c0 8-4 12-10 12" fill="none" stroke="#194437" stroke-width="3"/><path d="M75 42v8" stroke="#194437" stroke-width="3"/></svg>
+    </header>
+    <div class="mm-grid">${LEVELS.map((L, i) => { const lock = i >= G.unlocked, st = G.stars[i] || 0;
+      return `<button class="mm-card mm-c${i + 1}" data-lv="${i}" ${lock ? "disabled" : ""}><span class="mm-art">${mmArt(i)}</span>
+        <span class="mm-txt"><span class="mm-badge">${L.tag}</span><span class="mm-name">${L.name.replace(" · ", "<small>").replace(/^(Màn \d)<small>(.*)$/, "$2<small>$1</small>")}</span>
+        <span class="mm-gram">${L.sub}</span>
+        <span class="mm-foot"><span class="mm-stars" aria-label="${st}/3 sao">${"★".repeat(st)}<s>${"★".repeat(3 - st)}</s></span>${lock ? `<span class="mm-lock">🔒 Qua màn trước để mở</span>` : `<span class="mm-go">Chơi ▶</span>`}</span></span></button>`; }).join("")}</div>
+    <div class="mm-actions"><button class="mm-cta" id="lvHome"><span class="ic">👥</span><span><b>Chơi cả lớp</b><small>Cô mở phòng · học viên vào phòng</small></span></button>
+      <button class="mm-teach" id="unl">🔑 Giáo viên: mở hết các màn</button></div></div>`;
   bindTop(home); LV.bindHome();
   document.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => { SND.tap(); start(+b.dataset.lv); });
   $("#unl").onclick = () => { G.unlocked = 4; store.set("unl", 4); home(); };
