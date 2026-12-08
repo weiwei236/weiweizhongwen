@@ -98,6 +98,7 @@ svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 </head>
 <body>
 <div id="app"><div class="load px">Đang tải hình…</div></div>
+<script src="live.js"></script>
 <script>/* =====================================================================
    走上来！ – mini game BỔ NGỮ XU HƯỚNG KÉP (复合趋向补语, HSK2 bài 14)
    Dữ liệu câu hỏi ở LV1, LV2, LV3 – giáo viên sửa trực tiếp được.
@@ -265,13 +266,14 @@ function bindTop(redraw){
   const h = $("#tHome"); if(h) h.onclick = () => { G.token++; home(); };
 }
 function home(){
-  G.token++;
+  G.token++; LV.stop();
   $("#app").innerHTML = topbar("") + `<div class="px home"><div class="han" style="font-size:18px;color:var(--muted)">薇薇中文 · Bổ ngữ xu hướng kép 复合趋向补语</div><h2>走上来！</h2>
     <p>Đi hay chạy? Lên hay xuống? Về phía <b style="color:#D7262E">我</b> hay ra xa? Quan sát thật kỹ rồi trả lời nhé.</p>
     <div class="lv">${LEVELS.map((L, i) => `<button data-lv="${i}" ${i >= G.unlocked ? "disabled" : ""}><b>${L.name}</b><small>${L.sub}</small><span class="st">${"★".repeat(G.stars[i] || 0)}${"☆".repeat(3 - (G.stars[i] || 0))}</span>${i >= G.unlocked ? "<small>🔒 Qua màn trước để mở</small>" : ""}</button>`).join("")}</div>
+    ${LV.homeBtn()}<br>
     <button class="pbtn" id="unl" style="font-size:13px;padding:5px 10px">Giáo viên: mở hết các màn</button>
     <p style="margin-top:14px;font-size:14px"><a href="quxiang.html" style="color:var(--accent)">← Ôn lại bổ ngữ xu hướng đơn (来还是去？)</a></p></div>`;
-  bindTop(home);
+  bindTop(home); LV.bindHome();
   document.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => { SND.tap(); start(+b.dataset.lv); });
   $("#unl").onclick = () => { G.unlocked = 3; store.set("unl", 3); home(); };
 }
@@ -434,7 +436,46 @@ function summaryPage(){ $("#app").innerHTML = topbar("Tổng kết") + `<div cla
 
 /* phím tắt: 1/2 chọn 来/去 ở màn 1, Enter = câu tiếp */
 document.addEventListener("keydown", e => { if(e.key === "Enter"){ const n = $("#next"); if(n && !n.hidden){ e.preventDefault(); n.click(); } } });
-preload().then(home);
+
+/* ======================= chơi cả lớp (phòng chơi đồng bộ – xem live.js) ======================= */
+LEVELS.forEach((L, i) => L.qs.forEach(q => q._lv = i));
+window.LIVEGAME = {
+  id: "quxiang2", title: "走上来！", def: "all",
+  sets: { "1": LV1, "2": LV2, "3": LV3, "all": LV1.concat(LV2, LV3) },
+  names: { "1": "Màn 1 · Làm gì? Đi hướng nào? (" + LV1.length + " câu)", "2": "Màn 2 · Xếp câu (" + LV2.length + " câu)", "3": "Màn 3 · Đọc câu, chọn phim (" + LV3.length + " câu)", "all": "Cả 3 màn (" + (LV1.length + LV2.length + LV3.length) + " câu)" },
+  setup(q, host){
+    G.lv = q._lv; G.sel = {}; G.line = []; G.done = false; G.tries = 0;
+    setScene(q.scene || "house"); MOV = null; CHAIR = null;
+    const mePos = typeof q.me === "string" ? P[q.me] : q.me; ME = new Sprite("me", mePos[0], mePos[1]); meMark(ME); ME.flip = mePos[0] > W / 2; ME.draw();
+    drawQA(q); const A = $("#qa");
+    A.querySelectorAll("[data-pv]").forEach(b => b.onclick = () => { SND.tap(); const t = ++G.token; markOpt(+b.dataset.pv); playOne(q.opts[+b.dataset.pv], t); });
+    if(host) return;
+    if(G.lv === 0) A.querySelectorAll("[data-v],[data-d],[data-l]").forEach(b => b.onclick = () => { if(G.done) return; SND.tap();
+      const k = b.dataset.v ? "v" : b.dataset.d ? "d" : "l"; G.sel[k] = b.dataset[k]; A.querySelectorAll(`[data-${k}]`).forEach(x => x.classList.toggle("sel", x === b));
+      $("#bl").textContent = (G.sel.v || "？") + (G.sel.d || "？") + (G.sel.l || "？");
+      if(G.sel.v && G.sel.d && G.sel.l){ const a = G.sel.v + G.sel.d + G.sel.l; LV.send({ a }, a === q.ans); } });
+    else if(G.lv === 1) $("#chk").onclick = () => { if(G.done) return; const s = G.line.join(""); LV.send({ s }, q.ans.includes(s)); };
+    else A.querySelectorAll("[data-pc]").forEach(b => b.onclick = () => { if(G.done) return; b.classList.add("sel"); LV.send({ i: +b.dataset.pc }, +b.dataset.pc === q.ans); });
+  },
+  async play(q, tok){ if(q._lv === 2) await playAll(q, tok); else await playOne(q, tok); },
+  show(q, v){ return q._lv === 0 ? q.subj + "[" + (v.a || "?") + "]了" : q._lv === 1 ? (v.s || "") : "Phim " + ("ABC"[v.i] || "?"); },
+  explain(q, v){
+    if(q._lv === 0){ const a = q.ans, s = v.a || "", m = [];
+      if(s[0] !== a[0]) m.push(a[0] === "跑" || a[0] === "走" ? `Nhân vật đang ${a[0] === "跑" ? "CHẠY (跑)" : "ĐI BỘ (走)"}.` : "Động tác chưa đúng.");
+      if(s[1] !== a[1]) m.push(a[1] === "起" ? "Từ ngồi chuyển sang đứng dùng 起." : `Hướng đi chưa đúng – “${q.cap}”.`);
+      if(s[2] !== a[2]) m.push(a[1] === "起" ? "“Đứng dậy” luôn là 起来." : `Nhân vật đi ${towardOf(a) ? "VỀ PHÍA" : "RA XA"} bạn (我).`);
+      return m.join(" ") || "Xem lại nhé."; }
+    if(q._lv === 1){ const s = v.s || "", iP = q.place ? s.indexOf(q.place) : -1, iL = s.search(/[来去]/);
+      return q.place && iP > iL && iL >= 0 ? `Nơi chốn (${q.place}) phải đứng TRƯỚC 来/去.` : q.ans.length > 1 ? "Động tác + hướng đi liền nhau, 来 hoặc 去 ở sau." : "Chưa đúng thứ tự."; }
+    return q.why[v.i] || "Chưa đúng."; },
+  async reveal(q){
+    const b = $("#bl"); if(b && q._lv === 0) b.textContent = q.ans;
+    if(q._lv === 2){ markOpt(q.ans); document.querySelectorAll("[data-pc]").forEach(x => x.classList.toggle("sel", +x.dataset.pc === q.ans)); const t = ++G.token; await sleep(600); if(t === G.token) playOne(q.opts[q.ans], t); return; }
+    if(q.path && MOV && ME){ arrow(q.path, ME, towardOf(q._lv === 0 ? q.ans : q.ans[0])); hop(MOV); } },
+  full(q){ return [q._lv === 0 ? q.subj + q.ans + "了。" : q._lv === 1 ? q.ans.map(a => a + "。").join("  /  ") : q.sent, Array.isArray(q.py) ? q.py.join("  /  ") : q.py, q.vi]; },
+  summary(){ return summary(); }
+};
+preload().then(() => { if(!LV.boot()) home(); });
 </script>
 </body>
 </html>

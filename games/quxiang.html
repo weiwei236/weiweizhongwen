@@ -98,6 +98,7 @@ svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 </head>
 <body>
 <div id="app"><div class="load px">Đang tải hình…</div></div>
+<script src="live.js"></script>
 <script>
 /* =====================================================================
    来还是去？ – mini game bổ ngữ xu hướng đơn (HSK2 bài 5)
@@ -248,13 +249,14 @@ function bindTop(redraw){
   const h = $("#tHome"); if(h) h.onclick = () => { G.token++; home(); };
 }
 function home(){
-  G.token++;
+  G.token++; LV.stop();
   $("#app").innerHTML = topbar("") + `<div class="px home"><div class="han" style="font-size:18px;color:var(--muted)">薇薇中文 · Bổ ngữ xu hướng</div><h2>来还是去？</h2>
     <p>Quan sát nhân vật di chuyển trong nhà và chọn cách nói đúng. Nhân vật <b style="color:#D7262E">我</b> áo đỏ chính là <b>bạn</b>.</p>
     <div class="lv">${LEVELS.map((L, i) => `<button data-lv="${i}" ${i >= G.unlocked ? "disabled" : ""}><b>${L.name}</b><small>${L.sub}</small><span class="st">${"★".repeat(G.stars[i] || 0)}${"☆".repeat(3 - (G.stars[i] || 0))}</span>${i >= G.unlocked ? "<small>🔒 Qua màn trước để mở</small>" : ""}</button>`).join("")}</div>
+    ${LV.homeBtn()}<br>
     <button class="pbtn" id="unl" style="font-size:13px;padding:5px 10px">Giáo viên: mở hết các màn</button>
     <p style="margin-top:14px;font-size:14px"><a href="quxiang2.html" style="color:var(--accent)">Tiếp: bổ ngữ xu hướng kép (走上来！) →</a></p></div>`;
-  bindTop(home);
+  bindTop(home); LV.bindHome();
   document.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => { SND.tap(); start(+b.dataset.lv); });
   $("#unl").onclick = () => { G.unlocked = 3; store.set("unl", 3); home(); };
 }
@@ -401,7 +403,41 @@ document.addEventListener("keydown", e => {
   if(e.key === "Enter"){ const n = $("#next"); if(n && !n.hidden){ e.preventDefault(); n.click(); } }
   if(G.lv === 0 && (e.key === "1" || e.key === "2")){ const b = document.querySelectorAll("[data-o]")[+e.key - 1]; if(b && !b.disabled) b.click(); }
 });
-preload().then(home);
+
+/* ======================= chơi cả lớp (phòng chơi đồng bộ – xem live.js) ======================= */
+LEVELS.forEach((L, i) => L.qs.forEach(q => q._lv = i));
+const LV_DIR = q => q._lv === 0 ? q.ans : q._lv === 1 ? q.ans : (q.ans[0].match(/[来去]/) || ["来"])[0];
+window.LIVEGAME = {
+  id: "quxiang", title: "来还是去？", def: "all",
+  sets: { "1": LV1, "2": LV2, "3": LV3, "all": LV1.concat(LV2, LV3) },
+  names: { "1": "Màn 1 · 来 hay 去? (8 câu)", "2": "Màn 2 · Đi hướng nào? (8 câu)", "3": "Màn 3 · Xếp câu (8 câu)", "all": "Cả 3 màn (24 câu)" },
+  setup(q, host){
+    G.lv = q._lv; G.sel = {}; G.line = []; G.done = false; G.tries = 0;
+    setScene(q.scene || "house"); if(MOV){ MOV = null; }
+    const mePos = typeof q.me === "string" ? P[q.me] : q.me; ME = new Sprite("me", mePos[0], mePos[1]); meMark(ME); ME.flip = mePos[0] > W / 2; ME.draw();
+    if(q.move) toast(q.move, 3500);
+    drawQA(q); const A = $("#qa");
+    if(host) return;
+    if(G.lv === 0) A.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { if(G.done) return; $("#bl").textContent = b.dataset.o; b.classList.add("sel"); LV.send({ o: b.dataset.o }, b.dataset.o === q.ans); });
+    else if(G.lv === 1) A.querySelectorAll("[data-d],[data-l]").forEach(b => b.onclick = () => { if(G.done) return; SND.tap(); const k = b.dataset.d ? "d" : "l";
+      G.sel[k] = b.dataset.d || b.dataset.l; A.querySelectorAll(`[data-${k}]`).forEach(x => x.classList.toggle("sel", x === b));
+      $("#bl").textContent = (G.sel.d || "？") + (G.sel.l || "？"); if(G.sel.d && G.sel.l) LV.send({ d: G.sel.d, l: G.sel.l }, G.sel.d + G.sel.l === q.ans); });
+    else $("#chk").onclick = () => { if(G.done) return; const s = G.line.join(""); LV.send({ s }, q.ans.includes(s)); };
+  },
+  async play(q, tok){ await play(q, tok); },
+  show(q, v){ return q._lv === 0 ? q.sent.map(x => x === "_" ? "[" + (v.o || "?") + "]" : x).join("") : q._lv === 1 ? q.subj + "[" + (v.d || "?") + (v.l || "?") + "]了" : (v.s || ""); },
+  explain(q, v){ const t = towardOf(LV_DIR(q)), who = WHO[q.who][0];
+    if(q._lv === 0) return `${who} đang đi ${t ? "VỀ PHÍA chỗ bạn (我) đứng" : "RA XA chỗ bạn (我) đứng"}. Nhìn mũi tên nhé!`;
+    if(q._lv === 1){ const m = []; if(v.d !== q.ans[0]) m.push(`Hướng đi chưa đúng – “${q.cap}”.`); if(v.l !== q.ans[1]) m.push(`${who} đi ${t ? "VỀ PHÍA" : "RA XA"} bạn (我).`); return m.join(" ") || "Xem lại nhé."; }
+    const line = [...(v.s || "")], iP = q.place ? (v.s || "").indexOf(q.place) : -1, iL = (v.s || "").search(/[来去]/);
+    return q.place && iP > iL && iL >= 0 ? `Nơi chốn (${q.place}) phải đứng TRƯỚC 来/去.` : "Chưa đúng thứ tự." + (line.length ? "" : ""); },
+  reveal(q){ if(q._lv === 0){ const b = $("#bl"); if(b) b.textContent = q.ans; } else if(q._lv === 1){ const b = $("#bl"); if(b) b.textContent = q.ans; }
+    if(MOV && ME){ arrow(q.path, ME, towardOf(LV_DIR(q))); hop(MOV); } },
+  full(q){ return [q._lv === 0 ? q.sent.map(x => x === "_" ? q.ans : x).join("") : q._lv === 1 ? q.subj + q.ans + "了。" : q.ans.map(a => a + "。").join("  /  "),
+    Array.isArray(q.py) ? q.py.join("  /  ") : q.py, q.vi]; },
+  summary(){ return summary(); }
+};
+preload().then(() => { if(!LV.boot()) home(); });
 </script>
 </body>
 </html>

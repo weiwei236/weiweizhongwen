@@ -655,7 +655,16 @@ function liveEnd(){
 }
 
 document.addEventListener("keydown", e => { if(e.key === "Enter"){ const n = $("#next"); if(n && !n.hidden){ e.preventDefault(); n.click(); } } });
-preload().then(() => { const r = new URLSearchParams(location.search).get("room"); r ? joinScreen() : home(); });
+function lopScreen(){
+  G.token++; liveStop();
+  $("#app").innerHTML = topbar("") + `<div class="px home"><div style="font-size:18px;color:var(--muted)">薇薇中文 · Chơi cả lớp</div><h2>把它放好！</h2>
+    <p>Cô mở phòng và điều khiển từng câu. Học viên vào phòng trên máy của mình, cùng xem phim và trả lời.</p>
+    <div class="lv" style="grid-template-columns:1fr 1fr;max-width:720px;margin:18px auto"><button id="lj" style="text-align:center"><span style="font-size:44px">👥</span><b>Học viên: vào phòng</b><small>Nhập mã phòng 4 số cô đưa</small></button>
+      <button id="lh" style="text-align:center"><span style="font-size:44px">🧑‍🏫</span><b>Giáo viên: mở phòng</b><small>Cần mật khẩu giáo viên</small></button></div>
+    <p style="font-size:14px"><a href="${location.pathname}" style="color:var(--accent)">Tự chơi một mình →</a></p></div>`;
+  bindTop(lopScreen); $("#lj").onclick = joinScreen; $("#lh").onclick = hostScreen;
+}
+preload().then(() => { const u = new URLSearchParams(location.search); u.get("room") ? joinScreen() : u.has("lop") ? lopScreen() : home(); });
 </script>
 </body>
 </html>
