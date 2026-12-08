@@ -102,6 +102,10 @@ svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .tag.nm{transform:translate(-50%,0);font-family:var(--han);font-weight:400;background:#FFF7D6;font-size:calc(var(--u,1px)*30)}
 .tag.lane{transform:translate(0,-50%);font-family:var(--han);font-weight:400;font-size:calc(var(--u,1px)*30);background:#FFF7D6}
 .tag.fin{background:#FDE68A;animation:pop .3s}
+.tag.stars{color:#E8B52A;letter-spacing:.05em;text-shadow:1px 1px 0 #7a5b16}
+.bub.say{white-space:nowrap;font-family:var(--han);font-weight:400;font-size:calc(var(--u,1px)*40)}
+.bub.say.neat{font-size:calc(var(--u,1px)*64)}
+.bub.say.messy{font-size:calc(var(--u,1px)*58);color:#555}
 .wcard{position:absolute;background:rgba(255,255,255,.93);border:4px solid var(--ink);box-shadow:5px 5px 0 rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--u,1px)*16) 0;z-index:1200;transition:transform .2s}
 .wcard.pop{animation:pop .35s}
 .wcard b{font-size:calc(var(--u,1px)*56);font-weight:400}
@@ -135,7 +139,8 @@ svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 const DIR = "quxiang/";
 const W = 1672, H = 941, RES = 4;
 const SCENES = { room: { bg: "room.webp", k: 4.4, depth: [600, 3.9, 920, 4.9], y: 870 }, shop: { bg: "shop.webp", k: 7, y: 500 },
-  track: { bg: "track.webp", k: 3.5 }, sky: { bg: "track.webp", k: 2.9 } };
+  track: { bg: "track.webp", k: 3.5 }, sky: { bg: "track.webp", k: 2.9 },
+  house: { bg: "house.webp", k: 2.45 }, office: { bg: "office.webp", k: 4.2, depth: [700, 3.8, 900, 4.6] } };
 const kAt = y => { const d = SC.depth; if(!d) return SC.k; const t = Math.max(0, Math.min(1, (y - d[0]) / (d[2] - d[0]))); return d[1] + (d[3] - d[1]) * t; };
 const WHO = { me: "我", mom: "妈妈", dad: "爸爸", ge: "哥哥", di: "弟弟", fr: "朋友", ye: "爷爷", nai: "奶奶", dog: "小狗" };
 const RUNNERS = ["ge", "di", "dog", "mom", "dad"];
@@ -143,6 +148,8 @@ const FILES = ["room.webp", "shop.webp", "track.webp", "watch_g.png", "watch_c.p
   "w_sun.png", "w_cloud.png", "w_rain.png", "w_snow.png"];
 Object.keys(WHO).forEach(w => FILES.push(w + ".png", w + "_w0.png", w + "_w1.png"));
 RUNNERS.forEach(w => FILES.push(w + "_r0.png", w + "_r1.png"));
+const ACTS = ["mom_sing", "dad_sing", "dad_cook", "mom_cook", "di_wr", "ge_wr", "me_tk", "fr_tk"];
+ACTS.forEach(a => [0, 1, 2].forEach(i => FILES.push(a + i + ".png"))); FILES.push("house.webp", "office.webp");
 const LANE = [714, 822], START = 110, GOAL = 1560;
 
 /* người / vật trên sân khấu: who = nhân vật, it = đồ vật, w = thẻ thời tiết; nm = tên dùng trong câu; tag = nhãn (tuổi, giá, nhiệt độ…) */
@@ -185,17 +192,25 @@ const LV2 = [
     why: ["", "Ngược rồi: quần bên trái 300 tệ, đắt hơn.", "Quần bên phải 150 tệ – rẻ hơn chứ không đắt hơn."], py: "Yòubian de kùzi méiyǒu zuǒbian de guì.", vi: "Quần bên phải không đắt bằng quần bên trái." },
   { scene: "room", s: AGE_MD, f: [S, "没有", S, o("", "—", "那么"), ADJ("大", "小")], ans: ["弟弟没有我大", "弟弟没有我那么大"], py: "Dìdi méiyǒu wǒ dà.", vi: "Em trai không lớn tuổi bằng tôi.", tip: "Bạn (我) 12 tuổi, em trai 8 tuổi." }
 ];
-/* ---------- MÀN 3: cuộc đua · 多了/得多 · V得 + 比 (bài 12) ---------- */
+/* ---------- MÀN 3: V得 + 比 · 多了/得多 · đua, đi làm, về nhà, hát, nói, viết, nấu (bài 12) ----------
+   walkers = người lần lượt đi vào (kèm giờ đến) · perf = người lần lượt biểu diễn (act = hình động, say = lời, stars = điểm) */
+const OFFICE_IN = [[245, 698], [330, 715], [620, 780]], HOME_IN = [[1560, 905], [1300, 805], [1060, 790], [900, 745]];
 const LV3 = [
   { scene: "track", race: RACE("ge", 3.6, "di", 6.2), f: [S, "比", S, ADJ("快", "慢"), DEG("多了", "得多", "很")],
     ans: ["哥哥比弟弟快多了", "哥哥比弟弟快得多", "弟弟比哥哥慢多了", "弟弟比哥哥慢得多"], py: "Gēge bǐ dìdi kuài duō le.", vi: "Anh trai nhanh hơn em trai nhiều.", tip: "Anh trai về đích trước rất xa → chênh nhiều: 多了 / 得多." },
-  { t: "tiles", scene: "track", race: RACE("ge", 4.4, "di", 5.3), tiles: ["哥哥", "跑得", "比", "弟弟", "快"], ans: ["哥哥跑得比弟弟快", "哥哥比弟弟跑得快"], py: "Gēge pǎo de bǐ dìdi kuài.", vi: "Anh trai chạy nhanh hơn em trai.", tip: "比 + B đứng trước hoặc sau 跑得 đều được; tính từ đứng cuối." },
-  { t: "tiles", scene: "track", race: RACE("dog", 3.2, "mom", 6.0), tiles: ["小狗", "比", "妈妈", "跑得", "快", "多了"], ans: ["小狗比妈妈跑得快多了", "小狗跑得比妈妈快多了"], py: "Xiǎogǒu bǐ māma pǎo de kuài duō le.", vi: "Con chó chạy nhanh hơn mẹ nhiều.", tip: "多了 đứng sau tính từ 快." },
-  { t: "tiles", scene: "sky", s: DAYS(["w_rain", "w_rain", "w_rain"], "", "w_rain", ""), cap: "Hôm qua mưa thế nào? Hôm nay thì sao?", tiles: ["昨天", "比", "今天", "下得", "大"], ans: ["昨天比今天下得大", "昨天下得比今天大"], py: "Zuótiān bǐ jīntiān xià de dà.", vi: "Hôm qua mưa to hơn hôm nay.", tip: "下得 + 大: mưa to. 比今天 đứng trước hoặc sau 下得." },
-  { t: "tiles", scene: "track", race: RACE("dad", 4.6, "mom", 5.6), tiles: ["爸爸", "跑步", "跑得", "比", "妈妈", "快"], ans: ["爸爸跑步跑得比妈妈快", "爸爸跑步比妈妈跑得快"], py: "Bàba pǎobù pǎo de bǐ māma kuài.", vi: "Bố chạy bộ nhanh hơn mẹ.", tip: "Động từ có tân ngữ (跑步) thì lặp lại động từ: 跑步跑得…" },
-  { t: "tiles", scene: "track", race: RACE("me", 5.0, "fr", 7.5, 1), clock: ["7:50", "8:10"], cap: "Ai đến trường sớm hơn?", tiles: ["我", "比", "朋友", "来得", "早"], ans: ["我比朋友来得早", "我来得比朋友早"], py: "Wǒ bǐ péngyou lái de zǎo.", vi: "Tôi đến sớm hơn bạn.", tip: "Bạn (我) đến lúc 7:50, bạn ấy 8:10." },
-  { scene: "track", race: RACE("dad", 3.8, "ge", 6.4), f: [S, "跑得比", S, ADJ("快", "慢"), DEG("多了", "很", "—")], ans: ["爸爸跑得比哥哥快多了", "哥哥跑得比爸爸慢多了"], py: "Bàba pǎo de bǐ gēge kuài duō le.", vi: "Bố chạy nhanh hơn anh trai nhiều.", tip: "Bố về đích trước rất xa." },
-  { t: "tiles", scene: "track", race: RACE("di", 6.4, "dog", 3.4), tiles: ["弟弟", "跑得", "没有", "小狗", "快"], ans: ["弟弟跑得没有小狗快", "弟弟没有小狗跑得快"], py: "Dìdi pǎo de méiyǒu xiǎogǒu kuài.", vi: "Em trai chạy không nhanh bằng con chó.", tip: "Ôn bài 9: A 没有 B + tính từ." }
+  { t: "tiles", scene: "track", race: RACE("dad", 4.4, "mom", 5.6), tiles: ["爸爸", "跑步", "跑得", "比", "妈妈", "快"], ans: ["爸爸跑步跑得比妈妈快", "爸爸跑步比妈妈跑得快"], py: "Bàba pǎobù pǎo de bǐ māma kuài.", vi: "Bố chạy bộ nhanh hơn mẹ.", tip: "Động từ có tân ngữ (跑步) thì lặp lại động từ: 跑步跑得…" },
+  { t: "tiles", scene: "office", cap: "Ai đến công ty sớm hơn?", walkers: [{ who: "me", nm: "我", path: [...OFFICE_IN, [1000, 815]], clock: "7:50" }, { who: "fr", nm: "朋友", path: [...OFFICE_IN, [740, 795]], clock: "8:10" }],
+    tiles: ["我", "比", "朋友", "来得", "早"], ans: ["我比朋友来得早", "我来得比朋友早"], py: "Wǒ bǐ péngyou lái de zǎo.", vi: "Tôi đến sớm hơn bạn.", tip: "Bạn (我) đến lúc 7:50, bạn ấy 8:10." },
+  { t: "tiles", scene: "house", cap: "Tan làm, ai về nhà muộn hơn?", walkers: [{ who: "mom", nm: "妈妈", path: [...HOME_IN, [430, 745]], clock: "5:30" }, { who: "dad", nm: "爸爸", path: [...HOME_IN, [800, 745]], clock: "7:00" }],
+    tiles: ["爸爸", "比", "妈妈", "回来得", "晚"], ans: ["爸爸比妈妈回来得晚", "爸爸回来得比妈妈晚"], py: "Bàba bǐ māma huílái de wǎn.", vi: "Bố về muộn hơn mẹ.", tip: "Mẹ về lúc 5:30, bố về lúc 7:00." },
+  { t: "tiles", scene: "room", perf: [{ who: "mom", act: "mom_sing", x: 560, say: "♪ 祝你生日快乐 ♪", stars: 5 }, { who: "dad", act: "dad_sing", x: 1110, say: "♪ 祝…你…生…♪ 😵", stars: 2 }],
+    tiles: ["妈妈", "唱歌", "唱得", "比", "爸爸", "好听"], ans: ["妈妈唱歌唱得比爸爸好听", "妈妈唱歌比爸爸唱得好听"], py: "Māma chàng gē chàng de bǐ bàba hǎotīng.", vi: "Mẹ hát hay hơn bố.", tip: "唱歌 có tân ngữ → lặp lại động từ: 唱歌唱得…" },
+  { scene: "room", perf: [{ who: "fr", act: "fr_tk", x: 560, say: "你好！我叫大卫，很高兴认识你！", stars: 5 }, { who: "me", act: "me_tk", x: 1110, say: "你…你好…我…我叫…", stars: 2 }],
+    f: [S, "说汉语说得比", S, ADJ("好", "高", "贵")], ans: ["朋友说汉语说得比我好"], py: "Péngyou shuō Hànyǔ shuō de bǐ wǒ hǎo.", vi: "Bạn ấy nói tiếng Trung giỏi hơn tôi.", tip: "Bạn ấy nói trôi chảy, còn bạn (我) nói ngắc ngứ." },
+  { t: "tiles", scene: "room", perf: [{ who: "di", act: "di_wr", x: 560, say: "你好", sayCls: "neat", stars: 5 }, { who: "ge", act: "ge_wr", x: 1110, say: "你好", sayCls: "messy", stars: 2 }],
+    tiles: ["弟弟", "写字", "写得", "比", "哥哥", "好看"], ans: ["弟弟写字写得比哥哥好看", "弟弟写字比哥哥写得好看"], py: "Dìdi xiě zì xiě de bǐ gēge hǎokàn.", vi: "Em trai viết chữ đẹp hơn anh trai.", tip: "写字 có tân ngữ → 写字写得… hoặc 写字比哥哥写得…" },
+  { scene: "room", perf: [{ who: "dad", act: "dad_cook", x: 560, say: "好吃！😋", stars: 5 }, { who: "mom", act: "mom_cook", x: 1110, say: "啊！😱", stars: 1 }],
+    f: [S, "做饭做得比", S, ADJ("好吃", "好听", "好看"), DEG("多了", "很", "—")], ans: ["爸爸做饭做得比妈妈好吃多了", "爸爸做饭做得比妈妈好吃"], py: "Bàba zuò fàn zuò de bǐ māma hǎochī duō le.", vi: "Bố nấu ăn ngon hơn mẹ nhiều.", tip: "Món của bố ngon (5 sao), món của mẹ bị cháy (1 sao)." }
 ];
 /* ---------- MÀN 4: hơn bao nhiêu? 一点儿 / 一些 / số lượng (bài 13) ---------- */
 const LV4 = [
@@ -211,7 +226,7 @@ const LV4 = [
 const LEVELS = [
   { name: "Màn 1 · Ai hơn?", sub: "A 比 B + tính từ · 更 / 还", tag: "Bài 8", qs: LV1 },
   { name: "Màn 2 · Không bằng", sub: "A 没有 B (那么) + tính từ", tag: "Bài 9", qs: LV2 },
-  { name: "Màn 3 · Cuộc đua", sub: "跑得比…快 · 多了 / 得多", tag: "Bài 12", qs: LV3 },
+  { name: "Màn 3 · Ai giỏi hơn?", sub: "跑得 / 唱得 / 写得 / 来得 + 比 · 多了", tag: "Bài 12", qs: LV3 },
   { name: "Màn 4 · Hơn bao nhiêu?", sub: "一点儿 / 一些 / 两岁 · 两块", tag: "Bài 13", qs: LV4 }
 ];
 LEVELS.forEach((L, i) => L.qs.forEach(q => { q._lv = i; q.t = q.t || "frame"; }));
@@ -268,6 +283,9 @@ function stage(q, onTap){
   setScene(q.scene); SUBS = [];
   if(q.race){ q.race.forEach((r, i) => { const sp = new Sprite(r.who, START, LANE[i]); SUBS.push({ ...r, sp, x: START, y: LANE[i] });
       mkTag(70, LANE[i] - 40, r.nm, "lane"); });
+  } else if(q.walkers){ q.walkers.forEach(w => { const sp = new Sprite(w.who, w.path[0][0], w.path[0][1]); sp.op = 0; sp.draw(); SUBS.push({ ...w, sp }); });
+  } else if(q.perf){ q.perf.forEach(p => { const sp = new Sprite(p.who, p.x, SC.y); const o = { ...p, sp, nm: WHO[p.who] }; o.nmEl = mkTag(p.x, SC.y + 8, o.nm, "nm");
+      o.tagEl = mkTag(p.x, SC.y - sp.h - 14, "★".repeat(p.stars) + "☆".repeat(5 - p.stars), "hide stars"); o.tagEl.innerHTML = "★".repeat(p.stars) + `<span style="color:#C9CFCB;text-shadow:none">${"★".repeat(5 - p.stars)}</span>`; if(onTap){ sp.el.classList.add("tap"); sp.el.onclick = () => onTap(o.nm); } SUBS.push(o); });
   } else (q.s || []).forEach(s => {
     const o = { ...s };
     if(s.w){ const c = document.createElement("div"); c.className = "wcard"; Object.assign(c.style, { left: (s.x - 190) / W * 100 + "%", top: 90 / H * 100 + "%", width: 380 / W * 100 + "%", height: 470 / H * 100 + "%" });
@@ -297,12 +315,24 @@ async function play(q, tok){
       mkTag(GOAL + 150, s.y - s.sp.h * .35, q.clock ? q.clock[i] : rank === 1 ? "🥇 1" : "🥈 2", "fin"); }));
     return;
   }
+  if(q.walkers){ STG.querySelectorAll(".tag.fin").forEach(e => e.remove());
+    for(const w of SUBS){ w.sp.x = w.path[0][0]; w.sp.y = w.path[0][1]; w.sp.op = 0; w.sp.frame(w.who + ".png"); w.sp.draw(); }
+    for(const w of SUBS){ if(tok !== G.token) return; w.sp.op = 1; await w.sp.walk(w.path.slice(1), tok, { speed: 300, sound: 1 }); if(tok !== G.token) return;
+      SND.pop(); mkTag(w.sp.x, w.sp.y - w.sp.h - 8, w.nm + " 🕐 " + w.clock, "fin"); await sleep(500); }
+    return; }
+  if(q.perf){ for(const p of SUBS){ p.sp.frame(p.who + ".png"); p.sp.draw(); if(p.tagEl) p.tagEl.classList.add("hide"); }
+    for(const p of SUBS){ if(tok !== G.token) return;
+      const b = document.createElement("div"); b.className = "bub say " + (p.sayCls || ""); b.innerHTML = p.sayCls === "messy" ? [...p.say].map((c, i) => `<span style="display:inline-block;transform:rotate(${i ? 18 : -22}deg) translateY(${i ? 6 : -4}px) scale(${i ? 1.25 : .8})">${c}</span>`).join("") : p.say;
+      Object.assign(b.style, { left: p.sp.x / W * 100 + "%", top: (p.sp.y - p.sp.h - 40) / H * 100 + "%" }); STG.appendChild(b);
+      for(let k = 0; k < 9; k++){ if(tok !== G.token){ b.remove(); return; } p.sp.frame(p.act + (k < 8 ? k % 3 : 2) + ".png"); p.sp.draw(); if(k % 3 === 0 && /sing/.test(p.act)) beep(p.stars > 3 ? [[523 + k * 40, .15, "triangle"]] : [[300 - k * 10, .15, "sawtooth"]]); await sleep(380); }
+      b.remove(); SND.pop(); if(p.tagEl) p.tagEl.classList.remove("hide"); await sleep(400); }
+    return; }
   for(const s of SUBS){ if(tok !== G.token) return; if(s.sp) hop(s.sp); else if(s.el) s.el.classList.add("pop"); SND.pop(); if(s.tagEl) s.tagEl.classList.remove("hide"); await sleep(650); }
 }
 const showTags = () => STG && STG.querySelectorAll(".tag.hide").forEach(t => t.classList.remove("hide"));
 
 /* ======================= phần trả lời ======================= */
-const names = q => (q.race || q.s).map(s => s.nm);
+const names = q => q.perf ? q.perf.map(p => WHO[p.who]) : (q.race || q.walkers || q.s).map(s => s.nm);
 const slotsOf = q => q.f.map((x, i) => typeof x === "string" ? null : i).filter(i => i !== null);
 const built = (q, fill) => q.f.map((x, i) => typeof x === "string" ? x : (fill[i] === "—" ? "" : fill[i] || "")).join("");
 /* vẽ khu trả lời; onAns(v, ok) được gọi khi học viên chốt câu trả lời */
@@ -433,7 +463,7 @@ function summary(){
 window.LIVEGAME = {
   id: "bi", title: "比一比！", def: "1",
   sets: { "1": LV1, "2": LV2, "3": LV3, "4": LV4, "12": LV1.concat(LV2), "34": LV3.concat(LV4), "all": LV1.concat(LV2, LV3, LV4) },
-  names: { "1": "Màn 1 · Ai hơn? (bài 8)", "2": "Màn 2 · Không bằng (bài 9)", "3": "Màn 3 · Cuộc đua (bài 12)", "4": "Màn 4 · Hơn bao nhiêu? (bài 13)",
+  names: { "1": "Màn 1 · Ai hơn? (bài 8)", "2": "Màn 2 · Không bằng (bài 9)", "3": "Màn 3 · Ai giỏi hơn? (bài 12)", "4": "Màn 4 · Hơn bao nhiêu? (bài 13)",
     "12": "Màn 1 + 2 · bài 8–9 (16 câu)", "34": "Màn 3 + 4 · bài 12–13 (16 câu)", "all": "Cả 4 màn (32 câu)" },
   setup(q, host){ G.done = false; stage(q, host ? null : n => G.tapName && G.tapName(n));
     drawQA(q, (v, ok) => { if(v.b) v.b.classList.add("sel"); LV.send({ s: v.s, f: v.f, i: v.i }, ok); }); },
