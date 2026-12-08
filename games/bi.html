@@ -195,7 +195,7 @@ svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .mm-cta b{display:block;font-size:22px;line-height:1.1}
 .mm-cta small{display:block;font-size:13.5px;font-weight:700;color:#3E6B5C}
 @keyframes mmGlow{0%,100%{outline:0 solid rgba(248,232,166,0)}50%{outline:7px solid rgba(248,232,166,.55)}}
-.mm-teach{background:transparent;border:2px dashed #6E9284;border-radius:999px;padding:4px 14px;font-size:12.5px;font-weight:700;color:#4E7466}
+.mm-teach{position:relative;z-index:2;background:var(--mm-bg);border:2px dashed #6E9284;border-radius:999px;padding:4px 14px;font-size:12.5px;font-weight:700;color:#4E7466}
 .mm-teach:hover{background:var(--mm-cream);border-style:solid}
 @media (max-width:860px){.mm-hero{grid-template-columns:1fr}.mm-mascot,.mm-podium{display:none}.mm-grid{grid-template-columns:1fr}}
 @media (max-width:480px){.mm-lock{font-size:11.5px;white-space:nowrap}.mm{padding:10px 12px 20px}.mm-card{grid-template-columns:110px 1fr;gap:10px}.mm-art{height:96px}}
@@ -484,9 +484,14 @@ const PX = (cells, c, s = 6) => cells.map(([x, y]) => `<rect x="${x * s}" y="${y
 const MM_STAR = (c = "#F8E8A6") => `<svg width="30" height="30" viewBox="0 0 30 30">${PX([[2, 0], [2, 1], [0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [2, 3], [2, 4]], "#194437")}${PX([[2, 1], [1, 2], [2, 2], [3, 2], [2, 3]], c)}</svg>`;
 const MM_SPARK = c => `<svg width="18" height="18" viewBox="0 0 18 18">${PX([[1, 0], [0, 1], [1, 1], [2, 1], [1, 2]], c)}</svg>`;
 const MM_CLOUD = `<svg width="132" height="54" viewBox="0 0 132 54"><path d="M18 48h96v-6h12v-12h-6v-6h-12v-6h-12v-6H72v6H60v-6H42v6H30v12H18v6H6v12h12z" fill="#fff" stroke="#194437" stroke-width="3"/></svg>`;
-const MM_FLAG = c => `<svg width="34" height="54" viewBox="0 0 34 54"><rect x="3" y="2" width="4" height="50" fill="#194437"/><path d="M7 4h22l-6 8 6 8H7z" fill="${c}" stroke="#194437" stroke-width="2.5"/></svg>`;
-const MM_PENCIL = `<svg width="64" height="20" viewBox="0 0 64 20"><path d="M2 10l10-7h40v14H12z" fill="#F8E8A6" stroke="#194437" stroke-width="2.5"/><path d="M2 10l10-7v14z" fill="#EBAF75" stroke="#194437" stroke-width="2.5"/><rect x="52" y="3" width="10" height="14" fill="#EBAF75" stroke="#194437" stroke-width="2.5"/></svg>`;
-const MM_BOOK = `<svg width="54" height="42" viewBox="0 0 54 42"><path d="M3 6c8-4 16-4 24 2 8-6 16-6 24-2v32c-8-4-16-4-24 2-8-6-16-6-24-2z" fill="#A9C9E8" stroke="#194437" stroke-width="2.5"/><path d="M27 8v32" stroke="#194437" stroke-width="2.5"/><path d="M8 14h12M8 20h12M33 14h12M33 20h12" stroke="#FFF8E8" stroke-width="2.5"/></svg>`;
+const MM_FLAG = c => `<svg width="40" height="60" viewBox="0 0 40 60"><path d="M7 8v48" stroke="#194437" stroke-width="3.5" stroke-linecap="round"/><circle cx="7" cy="6" r="4" fill="#F8E8A6" stroke="#194437" stroke-width="2"/>
+  <path d="M9 11c8-4 14 3 26-1-3 5-3 10 0 15-12 4-18-3-26 1z" fill="${c}" stroke="#194437" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+const MM_PENCIL = `<svg width="78" height="26" viewBox="0 0 78 26"><rect x="18" y="4" width="48" height="18" rx="5" fill="#F8E8A6" stroke="#194437" stroke-width="2.2"/>
+  <path d="M18 8h48M18 18h48" stroke="#E6CF7A" stroke-width="2"/><path d="M19 5c-7 2-13 5-16 8 3 3 9 6 16 8z" fill="#F3D6B3" stroke="#194437" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M7 11c-2 1-3 1.5-4 2 1 .5 2 1 4 2z" fill="#194437"/><rect x="62" y="4" width="13" height="18" rx="5" fill="#EBAF75" stroke="#194437" stroke-width="2.2"/></svg>`;
+const MM_BOOK = `<svg width="64" height="48" viewBox="0 0 64 48"><path d="M32 12C24 5 12 4 4 8v32c8-4 20-3 28 4 8-7 20-8 28-4V8c-8-4-20-3-28 4z" fill="#A9C9E8" stroke="#194437" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M32 12C25 7 15 6 8 9v26c7-3 17-2 24 4 7-6 17-7 24-4V9c-7-3-17-2-24 3z" fill="#FFF8E8"/><path d="M32 12v32" stroke="#194437" stroke-width="2" stroke-linecap="round"/>
+  <path d="M13 16c4-1 9-1 13 1M13 22c4-1 9-1 13 1M38 17c4-2 9-2 13-1M38 23c4-2 9-2 13-1" stroke="#A9C9E8" stroke-width="2" stroke-linecap="round" fill="none"/></svg>`;
 function mmBunting(){ const cols = ["#F8E8A6", "#EBAF75", "#A9C9E8", "#C6E3B5"]; let d = "";
   for(let i = 0; i < 40; i++){ const x = i * 48; d += `<path d="M${x} 6h40l-20 26z" fill="${cols[i % 4]}" stroke="#194437" stroke-width="2.5"/>`; }
   return `<svg class="mm-bunting" viewBox="0 0 1920 46" preserveAspectRatio="xMidYMin slice"><path d="M0 6h1920" stroke="#194437" stroke-width="3"/>${d}</svg>`; }
@@ -494,11 +499,11 @@ function mmDeco(){
   const at = (h, s) => `<div style="${s}">${h}</div>`;
   return `<div class="mm-deco" aria-hidden="true">${mmBunting()}
     ${at(MM_CLOUD, "left:3%;top:70px")}${at(MM_CLOUD, "right:5%;top:92px;transform:scale(.8)").replace('style="', 'class="mm-cloud" style="')}
-    ${at(MM_CLOUD, "left:44%;bottom:24px;transform:scale(.7);opacity:.7")}
+    ${at(MM_CLOUD, "left:9%;bottom:150px;transform:scale(.7);opacity:.7")}
     ${at(MM_STAR(), "left:20%;top:64px").replace('<div', '<div class="mm-twk"')}${at(MM_STAR("#A9C9E8"), "right:22%;top:150px;animation-delay:1s").replace('<div', '<div class="mm-twk"')}
     ${at(MM_STAR("#EBAF75"), "left:7%;bottom:110px;animation-delay:.6s").replace('<div', '<div class="mm-twk"')}${at(MM_STAR(), "right:8%;bottom:160px;animation-delay:1.6s").replace('<div', '<div class="mm-twk"')}
     ${at(MM_SPARK("#EBAF75"), "left:30%;top:120px;animation-delay:.3s").replace('<div', '<div class="mm-twk"')}${at(MM_SPARK("#A9C9E8"), "right:32%;top:58px;animation-delay:1.2s").replace('<div', '<div class="mm-twk"')}
-    ${at(MM_SPARK("#C6E3B5"), "left:52%;bottom:80px;animation-delay:2s").replace('<div', '<div class="mm-twk"')}
+    ${at(MM_SPARK("#C6E3B5"), "right:18%;bottom:60px;animation-delay:2s").replace('<div', '<div class="mm-twk"')}
     ${at(MM_FLAG("#EBAF75"), "left:2%;bottom:20px")}${at(MM_FLAG("#A9C9E8"), "right:2%;bottom:20px")}
     ${at(MM_PENCIL, "left:3%;top:46%;transform:rotate(-18deg)")}${at(MM_BOOK, "right:3%;top:52%;transform:rotate(10deg)")}</div>`;
 }
@@ -510,22 +515,14 @@ function mmArt(i){
       <path d="M14 20h104" stroke="#C2513A" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M14 44h104" stroke="#2C7DA0" stroke-width="2.5" stroke-dasharray="6 4"/>
       <path d="M100 24v16" stroke="#194437" stroke-width="2.5" marker-end="url(#mmA)" marker-start="url(#mmA)"/><defs><marker id="mmA" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="#194437"/></marker></defs></svg>
     ${im("ge", "left:18px;height:94px")}${im("di", "left:62px;height:72px")}`;
-  if(i === 1) return `<svg viewBox="0 0 150 120"><path d="M75 22v80M52 108h46" stroke="#194437" stroke-width="5" stroke-linecap="round"/>
-      <g transform="rotate(-10 75 30)"><path d="M22 30h106" stroke="#194437" stroke-width="5" stroke-linecap="round"/><path d="M30 30l-12 30M30 30l12 30M120 30l-12 30M120 30l12 30" stroke="#194437" stroke-width="2"/>
-      <path d="M14 60h32c0 10-7 14-16 14s-16-4-16-14zM104 60h32c0 10-7 14-16 14s-16-4-16-14z" fill="#FFF8E8" stroke="#194437" stroke-width="2.5"/></g>
-      <circle cx="75" cy="22" r="6" fill="#EBAF75" stroke="#194437" stroke-width="2.5"/></svg>
-    ${im("coffee", "left:16px;bottom:auto;top:46px;height:22px")}${im("milktea", "right:16px;bottom:auto;top:16px;height:36px")}`;
+  if(i === 1) return `<svg viewBox="0 0 150 120"><ellipse cx="75" cy="108" rx="62" ry="6" fill="#B9D3E8"/><g transform="rotate(-6 32 18)"><path d="M6 8h53l9 10-9 10H6z" fill="#FFF8E8" stroke="#194437" stroke-width="2.2" stroke-linejoin="round"/><circle cx="59" cy="18" r="2.8" fill="#194437"/><text x="10" y="23" font-size="13" font-weight="900" fill="#194437" font-family="system-ui">3000块</text></g><g transform="rotate(6 110 24)"><path d="M88 14h45l9 10-9 10H88z" fill="#F8E8A6" stroke="#194437" stroke-width="2.2" stroke-linejoin="round"/><circle cx="133" cy="24" r="2.8" fill="#194437"/><text x="92" y="29" font-size="13" font-weight="900" fill="#194437" font-family="system-ui">100块</text></g></svg>
+    ${im("watch_g", "left:24px;bottom:12px;height:70px")}${im("watch_c", "right:30px;bottom:12px;height:70px")}`;
   if(i === 2) return `<svg viewBox="0 0 150 120"><rect x="0" y="70" width="150" height="50" fill="#E07A52"/><path d="M0 92h150" stroke="#FFF8E8" stroke-width="2.5"/>
       <path d="M128 70h8v50h-8zM136 70h8v50h-8z" fill="#FFF8E8"/>${[0, 1, 2, 3, 4].map(k => `<rect x="${k % 2 ? 136 : 128}" y="${70 + k * 10}" width="8" height="10" fill="#194437"/>`).join("")}
       <path d="M122 30v40" stroke="#194437" stroke-width="3"/><path d="M122 30h22l-5 6 5 6h-22z" fill="#F8E8A6" stroke="#194437" stroke-width="2"/></svg>
     ${im("dad_r0", "left:50px;bottom:34px;height:64px")}${im("mom_r1", "left:14px;bottom:8px;height:62px")}`;
-  return `<svg viewBox="0 0 150 120"><g transform="rotate(-8 40 40)"><path d="M14 22h46l12 14-12 14H14z" fill="#FFF8E8" stroke="#194437" stroke-width="2.5"/><circle cx="58" cy="36" r="3.5" fill="#194437"/>
-      <text x="20" y="42" font-size="15" font-weight="900" fill="#194437" font-family="system-ui">15块</text></g>
-      <g transform="rotate(7 110 40)"><path d="M84 30h46l12 14-12 14H84z" fill="#F8E8A6" stroke="#194437" stroke-width="2.5"/><circle cx="128" cy="44" r="3.5" fill="#194437"/>
-      <text x="90" y="50" font-size="15" font-weight="900" fill="#194437" font-family="system-ui">16块</text></g>
-      ${[[96, 104], [108, 98], [120, 104], [108, 110]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="11" ry="5" fill="#E6A93B" stroke="#194437" stroke-width="2"/>`).join("")}
-      <path d="M58 90h22" stroke="#194437" stroke-width="3"/><text x="61" y="84" font-size="13" font-weight="900" fill="#C2513A" font-family="system-ui">+1</text></svg>
-    ${im("watch_g", "left:20px;bottom:6px;height:44px")}`;
+  return `<svg viewBox="0 0 150 120"><ellipse cx="75" cy="108" rx="62" ry="6" fill="#EFC9A6"/><g transform="rotate(-6 26 18)"><path d="M8 8h37l9 10-9 10H8z" fill="#FFF8E8" stroke="#194437" stroke-width="2.2" stroke-linejoin="round"/><circle cx="45" cy="18" r="2.8" fill="#194437"/><text x="12" y="23" font-size="13" font-weight="900" fill="#194437" font-family="system-ui">15块</text></g><g transform="rotate(6 108 24)"><path d="M90 14h37l9 10-9 10H90z" fill="#F8E8A6" stroke="#194437" stroke-width="2.2" stroke-linejoin="round"/><circle cx="127" cy="24" r="2.8" fill="#194437"/><text x="94" y="29" font-size="13" font-weight="900" fill="#194437" font-family="system-ui">16块</text></g></svg>
+    ${im("milktea", "left:28px;bottom:12px;height:68px")}${im("coffee", "right:30px;bottom:12px;height:42px")}`;
 }
 function home(){
   G.token++; LV.stop();
