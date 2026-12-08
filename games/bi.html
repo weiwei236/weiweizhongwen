@@ -102,6 +102,13 @@ svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .tag.nm{transform:translate(-50%,0);font-family:var(--han);font-weight:400;background:#FFF7D6;font-size:calc(var(--u,1px)*30)}
 .tag.lane{transform:translate(0,-50%);font-family:var(--han);font-weight:400;font-size:calc(var(--u,1px)*30);background:#FFF7D6}
 .tag.fin{background:#FDE68A;animation:pop .3s}
+.tag.lbl{font-family:var(--han);font-weight:400;font-size:calc(var(--u,1px)*34);background:#FFF8E8;border-radius:10px;z-index:1600}
+.tag.ask{font-family:var(--han);font-weight:400;font-size:calc(var(--u,1px)*40);border-radius:14px;max-width:none;z-index:1700}
+.tag.ask small{font-family:var(--body);font-size:.6em;color:var(--muted);font-weight:700}
+.stmt{font-size:clamp(24px,2.3vw,34px);background:#FFF8E8;border:3px dashed var(--ink);padding:8px 14px;margin:8px 0;border-radius:10px}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.tfb{display:flex;flex-direction:column;align-items:center;padding:10px}.tfb .han{font-size:34px;line-height:1.1}.tfb small{font-size:13px;color:var(--muted)}
+.tfb.yes{background:#EAF7EE}.tfb.no{background:#FCEDEA}.tfb.ok{outline:4px solid var(--good)}.tfb.sel{background:#FDE68A}
 .tag.stars{color:#E8B52A;letter-spacing:.05em;text-shadow:1px 1px 0 #7a5b16}
 .bub.say{white-space:nowrap;font-family:var(--han);font-weight:400;font-size:calc(var(--u,1px)*40)}
 .bub.say.neat{font-size:calc(var(--u,1px)*64)}
@@ -219,16 +226,16 @@ const DIR = "quxiang/";
 const W = 1672, H = 941, RES = 4;
 const SCENES = { room: { bg: "room.webp", k: 4.4, depth: [600, 3.9, 920, 4.9], y: 870 }, shop: { bg: "shop.webp", k: 7, y: 500 },
   track: { bg: "track.webp", k: 3.5 }, sky: { bg: "track.webp", k: 2.9 },
-  house: { bg: "house.webp", k: 2.45 }, office: { bg: "office.webp", k: 4.2, depth: [700, 3.8, 900, 4.6] } };
+  house: { bg: "house.webp", k: 2.45 }, map: { bg: "map.webp", k: 4 }, office: { bg: "office.webp", k: 4.2, depth: [700, 3.8, 900, 4.6] } };
 const kAt = y => { const d = SC.depth; if(!d) return SC.k; const t = Math.max(0, Math.min(1, (y - d[0]) / (d[2] - d[0]))); return d[1] + (d[3] - d[1]) * t; };
-const WHO = { me: "我", mom: "妈妈", dad: "爸爸", ge: "哥哥", di: "弟弟", fr: "朋友", ye: "爷爷", nai: "奶奶", dog: "小狗" };
+const WHO = { me: "我", mom: "妈妈", dad: "爸爸", ge: "哥哥", di: "弟弟", fr: "朋友", ye: "爷爷", nai: "奶奶", dog: "小狗", cat: "小猫", boy: "那个男孩儿", mt: "我", ft: "朋友" };
 const RUNNERS = ["ge", "di", "dog", "mom", "dad"];
 const FILES = ["room.webp", "shop.webp", "track.webp", "watch_g.png", "watch_c.png", "jeans.png", "trousers.png", "milktea.png", "coffee.png", "bk_thick.png", "bk_thin.png",
   "w_sun.png", "w_cloud.png", "w_rain.png", "w_snow.png"];
 Object.keys(WHO).forEach(w => FILES.push(w + ".png", w + "_w0.png", w + "_w1.png"));
 RUNNERS.forEach(w => FILES.push(w + "_r0.png", w + "_r1.png"));
 const ACTS = ["mom_sing", "dad_sing", "dad_cook", "mom_cook", "di_wr", "ge_wr", "me_tk", "fr_tk"];
-ACTS.forEach(a => [0, 1, 2].forEach(i => FILES.push(a + i + ".png"))); FILES.push("house.webp", "office.webp");
+ACTS.forEach(a => [0, 1, 2].forEach(i => FILES.push(a + i + ".png"))); FILES.push("house.webp", "office.webp", "map.webp", "frbk.png", "frbk_0.png", "frbk_1.png", "frbk_2.png", "phone_n.png", "phone_b.png", "laptop.png", "laptop_b.png");
 const LANE = [714, 822], START = 110, GOAL = 1560;
 
 /* người / vật trên sân khấu: who = nhân vật, it = đồ vật, w = thẻ thời tiết; nm = tên dùng trong câu; tag = nhãn (tuổi, giá, nhiệt độ…) */
@@ -256,20 +263,29 @@ const LV1 = [
   { scene: "room", s: AGE_MD, f: [S, "比", S, DEG("—", "很", "还"), ADJ("大", "小")], ans: ["我比弟弟大", "弟弟比我小"], py: "Wǒ bǐ dìdi dà.", vi: "Tôi lớn tuổi hơn em trai.", tip: "Bạn (我) 12 tuổi, em trai 8 tuổi." },
   { scene: "sky", s: DAYS("w_cloud", "5°C", "w_snow", "−3°C"), cap: "昨天很冷。今天呢？", f: [S, "比", S, DEG("很", "更", "还"), "冷"], ans: ["今天比昨天更冷", "今天比昨天还冷"], py: "Jīntiān bǐ zuótiān gèng lěng.", vi: "Hôm nay còn lạnh hơn hôm qua.", tip: "Hôm qua 5°C đã lạnh, hôm nay −3°C còn lạnh hơn." }
 ];
-/* ---------- MÀN 2: A 没有 B (那么) + tính từ · 有……吗？ (bài 9) ---------- */
+/* ---------- MÀN 2: A 没有 B (那么/这么) + tính từ · 有……吗？ (bài 9: 离 · 远 · 近 · 走路 · 个子 · 男孩儿 · 坏) ---------- */
+const ME_PATH = [[868, 395], [868, 475], [740, 475], [740, 640], [550, 640], [535, 510]];
+const FR_PATH = [[1525, 845], [1525, 905], [1440, 905], [1395, 840], [1330, 785], [1240, 760], [1205, 700], [1205, 560], [1170, 495], [1100, 475], [740, 475], [740, 640], [550, 640], [575, 510]];
+const MAP = { scene: "map", together: 1, speed: 230, walkers: [{ who: "mt", nm: "我", path: ME_PATH }, { who: "ft", nm: "朋友", path: FR_PATH }],
+  spots: [[868, 350, 95], [1525, 800, 100], [550, 420, 125]], labels: [[868, 268, "我家"], [1525, 718, "朋友家"], [550, 290, "学校"]] };
+const BOY = [{ who: "di", x: 600, nm: "儿子", tag: "儿子" }, { who: "boy", x: 960, nm: "那个男孩儿", tag: "那个男孩儿" }];
 const LV2 = [
-  { scene: "room", s: GE_DI, ruler: 1, cap: "Nói bằng 没有:", f: [S, "没有", S, o("", "—", "那么"), ADJ("高", "快")], ans: ["弟弟没有哥哥高", "弟弟没有哥哥那么高"], py: "Dìdi méiyǒu gēge gāo.", vi: "Em trai không cao bằng anh trai.", tip: "Em trai thấp hơn → 弟弟没有哥哥高." },
-  { t: "pick", scene: "shop", s: WATCH, opts: ["右边的手表没有左边的贵。", "左边的手表没有右边的贵。", "右边的手表没有左边的很贵。"], ans: 0,
-    why: ["", "Ngược rồi: đồng hồ bên trái (3000 tệ) mới đắt hơn.", "Câu có 没有 không dùng 很 – dùng 那么/这么 hoặc bỏ trống."], py: "Yòubian de shǒubiǎo méiyǒu zuǒbian de guì.", vi: "Đồng hồ bên phải không đắt bằng đồng hồ bên trái." },
-  { scene: "sky", s: DAYS("w_snow", "−2°C", "w_cloud", "8°C"), f: [S, "没有", S, o("", "—", "那么"), ADJ("冷", "热")], ans: ["今天没有昨天那么冷", "今天没有昨天冷"], py: "Jīntiān méiyǒu zuótiān nàme lěng.", vi: "Hôm nay không lạnh bằng hôm qua.", tip: "Hôm qua −2°C, hôm nay 8°C – hôm nay đỡ lạnh hơn." },
-  { t: "pick", scene: "room", s: AGE_YN(80, 76), cap: "奶奶有爷爷大吗？", opts: ["有，奶奶有爷爷大。", "没有，奶奶没有爷爷大。", "没有，爷爷没有奶奶大。"], ans: 1,
-    why: ["Bà 76 tuổi, ông 80 tuổi – bà ít tuổi hơn.", "", "Ngược rồi: ông mới lớn tuổi hơn."], py: "Méiyǒu, nǎinai méiyǒu yéye dà.", vi: "Không, bà không lớn tuổi bằng ông." },
-  { t: "pick", scene: "room", s: GE_DI, ruler: 1, cap: "弟弟有哥哥高吗？", opts: ["有，弟弟有哥哥高。", "没有，弟弟没有哥哥那么高。", "没有，弟弟没有哥哥很高。"], ans: 1,
-    why: ["Nhìn lại thước đo: em trai thấp hơn.", "", "Câu có 没有 không dùng 很."], py: "Méiyǒu, dìdi méiyǒu gēge nàme gāo.", vi: "Không, em trai không cao bằng anh trai." },
-  { scene: "shop", s: DRINK(15, 25), f: [S, "没有", S, o("", "—", "那么"), ADJ("贵", "便宜")], ans: ["奶茶没有咖啡贵", "奶茶没有咖啡那么贵", "咖啡没有奶茶便宜", "咖啡没有奶茶那么便宜"], py: "Nǎichá méiyǒu kāfēi guì.", vi: "Trà sữa không đắt bằng cà phê.", tip: "Trà sữa 15 tệ, cà phê 25 tệ." },
-  { t: "pick", scene: "shop", s: PANTS, cap: "Hai chiếc quần (裤子)", opts: ["右边的裤子没有左边的贵。", "左边的裤子没有右边的贵。", "右边的裤子比左边的贵。"], ans: 0,
-    why: ["", "Ngược rồi: quần bên trái 300 tệ, đắt hơn.", "Quần bên phải 150 tệ – rẻ hơn chứ không đắt hơn."], py: "Yòubian de kùzi méiyǒu zuǒbian de guì.", vi: "Quần bên phải không đắt bằng quần bên trái." },
-  { scene: "room", s: AGE_MD, f: [S, "没有", S, o("", "—", "那么"), ADJ("大", "小")], ans: ["弟弟没有我大", "弟弟没有我那么大"], py: "Dìdi méiyǒu wǒ dà.", vi: "Em trai không lớn tuổi bằng tôi.", tip: "Bạn (我) 12 tuổi, em trai 8 tuổi." }
+  { ...MAP, cap: "Hai bạn cùng đi bộ (走路) đến trường. Nhà ai xa hơn?", f: [S, "家离学校没有", S, "家", o("", "—", "那么"), ADJ("远", "近")],
+    ans: ["我家离学校没有朋友家那么远", "我家离学校没有朋友家远", "朋友家离学校没有我家那么近", "朋友家离学校没有我家近"], py: "Wǒ jiā lí xuéxiào méiyǒu péngyou jiā nàme yuǎn.", vi: "Nhà tôi cách trường không xa bằng nhà bạn ấy.", tip: "Nhà bạn (我家) ngay cạnh trường, nhà bạn ấy ở tít góc bản đồ." },
+  { ...MAP, t: "pick", ask: { i: 1, text: "你家有我家远吗？" }, opts: ["没有，我家没有你家那么远。", "有，我家有你家远。", "没有，你家没有我家那么远。"], ans: 0,
+    why: ["", "Nhà bạn (我家) gần trường hơn nhiều – không xa bằng.", "Ngược rồi: bạn ấy hỏi về nhà CỦA BẠN, trả lời 我家没有你家…"], py: "Méiyǒu, wǒ jiā méiyǒu nǐ jiā nàme yuǎn.", vi: "Không, nhà mình không xa bằng nhà bạn." },
+  { scene: "track", race: [{ who: "me", t: 7.5, nm: "我", walk: 1 }, { who: "frbk", t: 3.6, nm: "朋友", bike: 1 }], cap: "我走路，朋友骑车 (đạp xe). Ai nhanh hơn?",
+    f: [S, "没有", S, o("", "—", "那么"), ADJ("快", "慢")], ans: ["我没有朋友那么快", "我没有朋友快", "朋友没有我那么慢", "朋友没有我慢"], py: "Wǒ méiyǒu péngyou nàme kuài.", vi: "Tôi không nhanh bằng bạn ấy.", tip: "Bạn (我) đi bộ, bạn ấy đạp xe về trước rất xa." },
+  { t: "tiles", scene: "room", s: BOY, ruler: 1, cap: "Con trai (儿子) và cậu bé ở cửa:", tiles: ["儿子的个子", "没有", "那个男孩儿", "那么", "高"], ans: ["儿子的个子没有那个男孩儿那么高"],
+    py: "Érzi de gèzi méiyǒu nàge nánháir nàme gāo.", vi: "Con trai không cao bằng cậu bé kia.", tip: "A 没有 B 那么 + tính từ." },
+  { t: "pick", scene: "room", s: [{ who: "cat", x: 640, nm: "小猫" }, { who: "dog", x: 1000, nm: "小狗" }], st: "小狗没有小猫大。", opts: ["对", "不对"], ans: 1, fix: "小猫没有小狗大。",
+    why: ["Nhìn lại: con chó to hơn con mèo – câu này sai.", ""], py: "Xiǎo māo méiyǒu xiǎo gǒu dà.", vi: "Con mèo không to bằng con chó." },
+  { t: "pick", scene: "shop", s: [{ it: "phone_n", x: 560, nm: "左边的" }, { it: "phone_b", x: 1110, nm: "右边的" }], st: "右边的手机没有左边的好。", opts: ["对", "不对"], ans: 0, fix: "右边的手机没有左边的好。",
+    why: ["", "Điện thoại bên phải bị hỏng (坏了) – nó không tốt bằng cái bên trái, nên câu này đúng."], py: "Yòubian de shǒujī méiyǒu zuǒbian de hǎo.", vi: "Điện thoại bên phải không tốt bằng cái bên trái." },
+  { scene: "shop", s: [{ it: "laptop", x: 560, nm: "左边的" }, { it: "laptop_b", x: 1110, nm: "右边的" }], cap: "Cái máy tính bên phải bị hỏng (坏了).", f: [S, "电脑没有", S, o("", "—", "那么"), ADJ("好", "贵", "高")],
+    ans: ["右边的电脑没有左边的好", "右边的电脑没有左边的那么好"], py: "Yòubian de diànnǎo méiyǒu zuǒbian de hǎo.", vi: "Máy tính bên phải không tốt bằng cái bên trái.", tip: "Máy bên phải hỏng → 右边的 没有 左边的 好." },
+  { t: "pick", scene: "room", s: BOY, ruler: 1, ask: { i: 1, text: "你有我高吗？" }, opts: ["没有，我没有你高。", "有，我有你高。", "没有，你没有我高。"], ans: 0,
+    why: ["", "Nhìn thước đo: 儿子 thấp hơn cậu bé.", "Ngược rồi: cậu bé cao hơn – trả lời 我没有你高."], py: "Méiyǒu, wǒ méiyǒu nǐ gāo.", vi: "Không, mình không cao bằng bạn." }
 ];
 /* ---------- MÀN 3: V得 + 比 · 多了/得多 · đua, đi làm, về nhà, hát, nói, viết, nấu (bài 12) ----------
    walkers = người lần lượt đi vào (kèm giờ đến) · perf = người lần lượt biểu diễn (act = hình động, say = lời, stars = điểm) */
@@ -344,7 +360,7 @@ class Sprite {
       const x0 = this.x, y0 = this.y, dur = dist / sp * 1000, t0 = performance.now();
       await new Promise(res => { const step = now => { if(tok !== G.token) return res();
         const p = Math.min(1, (now - t0) / dur); this.x = x0 + dx * p; this.y = y0 + dy * p;
-        if(now - ft > iv){ ft = now; f ^= 1; this.frame(this.name + pre + f + ".png"); if(f && opt.sound) SND.step(); }
+        if(now - ft > iv){ ft = now; if(opt.seq){ f = (f + 1) % opt.seq.length; this.frame(opt.seq[f]); } else { f ^= 1; this.frame(this.name + pre + f + ".png"); } if(f && opt.sound) SND.step(); }
         if(opt.run){ ph += .35; this.bob = Math.abs(Math.sin(ph)) * 9; }
         this.draw(); p < 1 ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); });
       if(tok !== G.token) return;
@@ -376,6 +392,19 @@ function stage(q, onTap){
     if(onTap && o.el){ o.el.classList.add("tap"); o.el.onclick = () => onTap(s.nm); }
     SUBS.push(o); });
   if(q.ruler) ruler();
+  if(q.scene === "map") mapLayer(q);
+  if(q.ask){ const a = SUBS[q.ask.i], lp = a.path && a.path[a.path.length - 1], x = lp ? lp[0] + 120 : a.sp.x, y = lp ? lp[1] - 70 : a.sp.y - a.sp.h;
+    const t = mkTag(x, y - 12, q.ask.text, "hide ask"); t.innerHTML = `<small>${a.nm}:</small> ${q.ask.text}`; }
+}
+function mapLayer(q){
+  const pts = p => p.map(([x, y]) => x + "," + y).join(" "), cols = ["#D7262E", "#E6A93B"];
+  const ov = document.createElementNS("http://www.w3.org/2000/svg", "svg"); ov.setAttribute("viewBox", `0 0 ${W} ${H}`); ov.setAttribute("class", "ov"); ov.style.zIndex = 5;
+  ov.innerHTML = `<defs><mask id="mmMask"><rect width="${W}" height="${H}" fill="#fff"/>${q.spots.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#000"/>`).join("")}
+      ${q.walkers.map(w => `<polyline points="${pts(w.path)}" fill="none" stroke="#000" stroke-width="54" stroke-linejoin="round" stroke-linecap="round"/>`).join("")}</mask></defs>
+    <rect width="${W}" height="${H}" fill="#F4F8F1" opacity=".62" mask="url(#mmMask)"/>
+    ${q.walkers.map((w, i) => `<polyline points="${pts(w.path)}" fill="none" stroke="#fff" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/><polyline points="${pts(w.path)}" fill="none" stroke="${cols[i]}" stroke-width="7" stroke-dasharray="16 12" stroke-linejoin="round" stroke-linecap="round"/>`).join("")}`;
+  STG.appendChild(ov);
+  q.labels.forEach(([x, y, t]) => mkTag(x, y, t, "lbl"));
 }
 function ruler(){ const ps = SUBS.filter(s => s.sp && s.who); const x0 = Math.min(...ps.map(p => p.sp.x)) - 160, x1 = Math.max(...ps.map(p => p.sp.x)) + 160;
   const cols = ["#C2513A", "#2C7DA0", "#7A4FB0"];
@@ -387,17 +416,21 @@ async function play(q, tok){
   if(q.race){
     SUBS.forEach(s => { s.sp.x = START; s.sp.y = s.y; s.sp.frame(s.who + ".png"); s.sp.draw(); });
     STG.querySelectorAll(".tag.fin").forEach(e => e.remove());
-    const t = toast(q.race[0].walk ? "Đi học thôi!" : "预备… 跑！", 1200); SND.go(); await sleep(1100); if(tok !== G.token) return;
+    const t = toast(q.race.some(r => r.walk) ? "出发！" : "预备… 跑！", 1200); SND.go(); await sleep(1100); if(tok !== G.token) return;
     let rank = 0;
-    await Promise.all(SUBS.map(async (s, i) => { await s.sp.walk([[GOAL, s.y]], tok, { run: !s.walk, speed: (GOAL - START) / s.t, sound: i === 0 });
+    await Promise.all(SUBS.map(async (s, i) => { await s.sp.walk([[GOAL, s.y]], tok, { run: !s.walk && !s.bike, speed: (GOAL - START) / s.t, sound: i === 0, seq: s.bike ? ["frbk_0.png", "frbk_1.png", "frbk_2.png"] : null });
       if(tok !== G.token) return; rank++; SND.pop();
       mkTag(GOAL + 150, s.y - s.sp.h * .35, q.clock ? q.clock[i] : rank === 1 ? "🥇 1" : "🥈 2", "fin"); }));
     return;
   }
   if(q.walkers){ STG.querySelectorAll(".tag.fin").forEach(e => e.remove());
     for(const w of SUBS){ w.sp.x = w.path[0][0]; w.sp.y = w.path[0][1]; w.sp.op = 0; w.sp.frame(w.who + ".png"); w.sp.draw(); }
-    for(const w of SUBS){ if(tok !== G.token) return; w.sp.op = 1; await w.sp.walk(w.path.slice(1), tok, { speed: 300, sound: 1 }); if(tok !== G.token) return;
-      SND.pop(); mkTag(w.sp.x, w.sp.y - w.sp.h - 8, w.nm + " 🕐 " + w.clock, "fin"); await sleep(500); }
+    const one = async (w, i) => { w.sp.op = 1; await w.sp.walk(w.path.slice(1), tok, { speed: q.speed || 300, sound: i === 0 }); if(tok !== G.token) return;
+      SND.pop(); mkTag(w.sp.x, w.sp.y - w.sp.h - 8 - (q.together ? rank * 46 : 0), w.clock ? w.nm + " 🕐 " + w.clock : (rank++ ? "" : "🏁 ") + w.nm, "fin"); };
+    let rank = 0;
+    if(q.together){ SUBS.forEach(w => { w.sp.op = 1; w.sp.draw(); }); await Promise.all(SUBS.map(one)); }
+    else for(let i = 0; i < SUBS.length; i++){ if(tok !== G.token) return; await one(SUBS[i], i); await sleep(500); }
+    if(tok === G.token) showTags();
     return; }
   if(q.perf){ for(const p of SUBS){ p.sp.frame(p.who + ".png"); p.sp.draw(); if(p.tagEl) p.tagEl.classList.add("hide"); }
     for(const p of SUBS){ if(tok !== G.token) return;
@@ -407,6 +440,7 @@ async function play(q, tok){
       b.remove(); SND.pop(); if(p.tagEl) p.tagEl.classList.remove("hide"); await sleep(400); }
     return; }
   for(const s of SUBS){ if(tok !== G.token) return; if(s.sp) hop(s.sp); else if(s.el) s.el.classList.add("pop"); SND.pop(); if(s.tagEl) s.tagEl.classList.remove("hide"); await sleep(650); }
+  if(tok === G.token) STG.querySelectorAll(".tag.ask").forEach(t => t.classList.remove("hide"));
 }
 const showTags = () => STG && STG.querySelectorAll(".tag.hide").forEach(t => t.classList.remove("hide"));
 
@@ -434,7 +468,10 @@ function drawQA(q, onAns){
     $("#clr").onclick = () => { if(G.done) return; G.fill = {}; paint(); };
     $("#chk").onclick = () => { if(G.done) return; const s = built(q, G.fill), f = sl.map(i => G.fill[i]); onAns({ s, f }, q.ans.includes(s)); };
   } else if(q.t === "pick"){
-    A.innerHTML = `${cap}<div class="cap">Nhìn hình, chọn câu đúng:</div><div class="picks">${q.opts.map((t, i) => `<button class="pbtn pick" data-pc="${i}"><b>${"ABC"[i]}</b> <span class="han">${t}</span></button>`).join("")}</div>`;
+    if(q.st) A.innerHTML = `${cap}<div class="cap">Câu này đúng hay sai? Nhìn hình rồi chọn:</div><div class="stmt han">${q.st}</div>
+      <div class="tf">${q.opts.map((t, i) => `<button class="pbtn tfb ${i ? "no" : "yes"}" data-pc="${i}"><span class="han">${t}</span><small>${i ? "Sai" : "Đúng"}</small></button>`).join("")}</div>`;
+    else A.innerHTML = `${cap}<div class="cap">${q.ask ? "Trả lời câu hỏi của bạn ấy:" : "Nhìn hình, chọn câu đúng:"}</div><div class="picks">${q.opts.map((t, i) => `<button class="pbtn pick" data-pc="${i}"><b>${"ABC"[i]}</b> <span class="han">${t}</span></button>`).join("")}</div>`;
+    if(q.st) setTimeout(() => say(clean(q.st)), 600);
     A.querySelectorAll("[data-pc]").forEach(b => b.onclick = () => { if(G.done) return; const i = +b.dataset.pc; onAns({ i, b }, i === q.ans); });
   } else {
     const order = [...q.tiles.keys()].sort(() => Math.random() - .5); if(order.every((v, i) => v === i)) order.reverse();
@@ -463,7 +500,7 @@ function explain(q, v){
       if(q.ans.includes(built(q, fill))) return "Ngược rồi! " + q.tip; } }
   return "Chưa đúng. " + (q.tip || "");
 }
-const fullOf = q => q.t === "pick" ? q.opts[q.ans] : q.ans[0] + "。";
+const fullOf = q => q.st ? q.fix : q.t === "pick" ? q.opts[q.ans] : q.ans[0] + "。";
 const altOf = (q, mine) => q.t === "pick" ? [] : q.ans.filter(a => a !== mine);
 function showFull(q, mine){
   $("#fullH").textContent = fullOf(q); $("#fullP").textContent = q.py; $("#fullV").textContent = q.vi; $("#full").style.display = "block";
