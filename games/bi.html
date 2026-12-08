@@ -125,9 +125,12 @@ svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .sumt div{background:#fff;border:3px solid var(--ink);padding:8px 12px}
 .sumt small{display:block;color:var(--muted);font-weight:700}
 .sumt .han{font-size:22px}.sumt b{color:var(--accent)}.sumt s{color:var(--bad);font-size:16px}
+
+.mm-hero{margin:auto auto 4px!important}
+.mm-actions{margin-bottom:auto!important;padding-bottom:28px}
 /* ===== MÀN HÌNH CHÍNH (chỉ dùng cho màn hình chọn màn – mọi class đều bắt đầu bằng mm-) ===== */
 .mm{--mm-bg:#EAF5EF;--mm-ink:#194437;--mm-cream:#FFF8E8;--mm-yel:#F8E8A6;--mm-peach:#EBAF75;--mm-blue:#A9C9E8;
-  position:relative;isolation:isolate;overflow:hidden;background:var(--mm-bg);border:4px solid var(--mm-ink);box-shadow:8px 8px 0 rgba(25,68,55,.22);padding:14px 22px 26px;min-height:calc(100vh - 40px);color:var(--mm-ink)}
+  position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;background:var(--mm-bg);border:4px solid var(--mm-ink);box-shadow:8px 8px 0 rgba(25,68,55,.22);padding:14px 22px 26px;min-height:calc(100vh - 40px);color:var(--mm-ink)}
 .mm .top{position:relative;z-index:3;margin-bottom:0}
 .mm .top .pbtn{border:3px solid var(--mm-ink);box-shadow:3px 3px 0 var(--mm-ink);background:var(--mm-cream);border-radius:10px;font-size:14px;padding:6px 14px;color:var(--mm-ink)}
 .mm .top .pbtn:hover{background:var(--mm-yel)}
@@ -159,7 +162,7 @@ svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .mm-sub b{color:var(--mm-ink)}
 .mm-podium{width:150px;height:auto}
 /* thẻ màn */
-.mm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:1040px;margin:22px auto 8px}
+.mm-grid{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:1040px;margin:22px auto 8px}
 .mm-card{position:relative;display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center;text-align:left;padding:14px 18px 14px 14px;
   background:var(--mm-cream);border:4px solid var(--mm-ink);border-radius:18px;box-shadow:6px 6px 0 var(--mm-ink);color:var(--mm-ink);
   transition:transform .12s ease,box-shadow .12s ease}
