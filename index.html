@@ -13011,7 +13011,7 @@ const GRAMMAR = {
        [["A","家月中文说得{好不好}？"],["B","{说得很好}。"]] ] }] }
   ],
   8: [
-   { id:"bi1", zh:"比较句（1）", vi:"Câu so sánh (1) – A 比 B + tính từ",
+   { id:"bi1", zh:"比较句（1）", vi:"Câu so sánh (1) – A 比 B + tính từ", game:["bi", "比一比！", "", "4 màn · tự chơi hoặc cả lớp"],
      desc:"Dùng “比” để so sánh hai người/vật: A 比 B + tính từ / cụm tính từ.",
      forms:[{ slots:[["S","A"],["kw","比"],["O","B"],["A","Tính từ"]], ex:[
        { c:["左边的","[比]","右边的","好看"], end:"。", vi:"Chiếc bên trái đẹp hơn chiếc bên phải." },
@@ -13021,7 +13021,7 @@ const GRAMMAR = {
        [["A","这家饭店有包子、饺子和面条儿。你想吃什么？"],["B","饺子吧，我觉得{饺子比包子好吃}。"]],
        [["A","这家书店{比前边那家大}。"],["B","对，前边那家书店太小了。"]],
        [["A","这条黑色的裤子{比那条白色的长}。"],["B","是，我也觉得有点儿长，还是买那条白色的吧。"]] ] }] },
-   { id:"bi2", zh:"比较句（2）", vi:"Câu so sánh (2) – dùng 更 / 还",
+   { id:"bi2", zh:"比较句（2）", vi:"Câu so sánh (2) – dùng 更 / 还", game:["bi", "比一比！", "", "4 màn · tự chơi hoặc cả lớp"],
      desc:"Trong câu so sánh với “比”, KHÔNG dùng 很, 非常 trước tính từ; muốn nói mức độ cao hơn thì dùng “更” hoặc “还”.",
      forms:[{ slots:[["S","A"],["kw","比"],["O","B"],["kw","更 / 还"],["A","Tính từ"]], ex:[
        { c:["这个电影","[比]","那个爱情片","[更]","有意思"], end:"。", vi:"Bộ phim này hay hơn bộ phim tình cảm kia." },
@@ -13042,7 +13042,7 @@ const GRAMMAR = {
        [["A","你喜欢打篮球吗？"],["B","{虽然喜欢}，但是打得不太好。"]] ] }] }
   ],
   9: [
-   { id:"bi3", zh:"比较句（3）", vi:"Câu so sánh (3) – A 没有 B …",
+   { id:"bi3", zh:"比较句（3）", vi:"Câu so sánh (3) – A 没有 B …", game:["bi", "比一比！", "", "4 màn · tự chơi hoặc cả lớp"],
      desc:"A 没有 B (+这么/那么) + tính từ: A không bằng B. Câu nghi vấn dùng “有”: A 有 B + tính từ + 吗?",
      forms:[{ slots:[["S","A"],["kw","没有 / 有"],["O","B"],["X","(这么/那么)"],["A","Tính từ"]], ex:[
        { c:["儿子的个子","[没有]","他","那么","高"], end:"。", vi:"Con trai không cao bằng cậu bé đó." },
@@ -13142,7 +13142,7 @@ const GRAMMAR = {
        [["A","你最喜欢什么颜色？"],["B","我{最喜欢红色}。"]] ] }] }
   ],
   12: [
-   { id:"bi4", zh:"比较句（4）", vi:"Câu so sánh (4) – … 多了 / 得多",
+   { id:"bi4", zh:"比较句（4）", vi:"Câu so sánh (4) – … 多了 / 得多", game:["bi", "比一比！", "", "4 màn · tự chơi hoặc cả lớp"],
      desc:"Trong câu so sánh với “比”, “多了” hoặc “得多” đặt sau tính từ để biểu thị sự khác biệt rất lớn: A 比 B + tính từ + 多了/得多.",
      forms:[{ slots:[["S","A"],["kw","比"],["O","B"],["A","Tính từ"],["kw","多了 / 得多"]], ex:[
        { c:["我这里","[比]","北京","冷","[多了]"], end:"。", vi:"Chỗ em lạnh hơn Bắc Kinh nhiều." },
@@ -13152,7 +13152,7 @@ const GRAMMAR = {
        [["A","左边这块手表好看还是右边那块好看？"],["B","左边这块，但是它{贵多了}。"]],
        [["A","走，我请你喝咖啡。"],["B","喝奶茶吧，奶茶店{近得多}。我有点儿累，不想走太远。"]],
        [["A","几年没见你女儿了，她个子很高了吧？"],["B","是啊，个子{比我高多了}。"]] ] }] },
-   { id:"bi5", zh:"比较句（5）", vi:"Câu so sánh (5) – với bổ ngữ trạng thái",
+   { id:"bi5", zh:"比较句（5）", vi:"Câu so sánh (5) – với bổ ngữ trạng thái", game:["bi", "比一比！", "", "4 màn · tự chơi hoặc cả lớp"],
      desc:"Trong câu so sánh với “比”, nếu động từ có bổ ngữ trạng thái thì “比” có thể đặt trước hoặc sau động từ.",
      forms:[
       { cap:"比 đặt trước động từ", slots:[["S","A"],["kw","比"],["O","B"],["V","ĐT + 得"],["A","Tính từ"]], ex:[
@@ -13164,7 +13164,7 @@ const GRAMMAR = {
        [["A","家月，你今天来得真早！"],["B","老师，天中{比我来得早}，他去外面跑步了。"]],
        [["A","小明，你中午没吃饭吧？晚上吃得这么多！"],["B","多吗？您看看姐姐，她{吃得比我多}。"]],
        [["A","一飞，这些汉字是外国人写的吗？"],["B","是啊！"],["A","真好看！我觉得{他们写得比我好}。"]] ] }] },
-   { id:"bi6", zh:"比较句（6）", vi:"Câu so sánh (6) – động từ có tân ngữ",
+   { id:"bi6", zh:"比较句（6）", vi:"Câu so sánh (6) – động từ có tân ngữ", game:["bi", "比一比！", "", "4 màn · tự chơi hoặc cả lớp"],
      desc:"Nếu động từ vừa mang tân ngữ vừa mang bổ ngữ trạng thái thì có thể đưa tân ngữ lên trước hoặc lặp lại động từ. Nếu là từ li hợp thì lặp lại phần động từ.",
      forms:[{ slots:[["S","A"],["O","(ĐT +) Tân ngữ"],["V","ĐT + 得"],["kw","比"],["O","B"],["A","Tính từ"]], ex:[
        { c:["你","跑步","跑得","[比]","我","快"], end:"。", vi:"Bạn chạy nhanh hơn mình." },
@@ -13186,7 +13186,7 @@ const GRAMMAR = {
        [["A","我想送给{她一本书}，她会喜欢吗？"],["B","没问题，她的爱好就是读书。"]],
        [["A","昨天过生日，爸爸送{给我一个新手机}。"],["B","我看看。这个手机很好啊！"]],
        [["A","小雪，你爸爸回来了吗？"],["B","回来了，他还拿{给我一个蛋糕}。"]] ] }] },
-   { id:"bi7", zh:"比较句（7）", vi:"Câu so sánh (7) – khác biệt cụ thể",
+   { id:"bi7", zh:"比较句（7）", vi:"Câu so sánh (7) – khác biệt cụ thể", game:["bi", "比一比！", "", "4 màn · tự chơi hoặc cả lớp"],
      desc:"Trong câu so sánh với “比”, cụm số lượng đặt sau tính từ để chỉ sự khác biệt cụ thể: A 比 B + tính từ + cụm số lượng.",
      forms:[{ slots:[["S","A"],["kw","比"],["O","B"],["A","Tính từ"],["Nu","Số lượng"]], ex:[
        { c:["今天的词","[比]","昨天","多了","十个"], end:"。", vi:"Từ mới hôm nay nhiều hơn hôm qua mười từ." },
@@ -13196,7 +13196,7 @@ const GRAMMAR = {
        [["A","今天你是几点起床的？"],["B","七点半，比昨天早{半个小时}。"]],
        [["A","这一课的汉字真多啊！"],["B","是啊，比第十课多{五个}。"]],
        [["A","你比弟弟大几岁？"],["B","{我比弟弟大两岁}。"]] ] }] },
-   { id:"bi8", zh:"比较句（8）", vi:"Câu so sánh (8) – khác biệt nhỏ",
+   { id:"bi8", zh:"比较句（8）", vi:"Câu so sánh (8) – khác biệt nhỏ", game:["bi", "比一比！", "", "4 màn · tự chơi hoặc cả lớp"],
      desc:"Trong câu so sánh với “比”, “一点儿” hoặc “一些” đặt sau tính từ để biểu thị sự khác biệt không lớn: A 比 B + tính từ + 一点儿/一些.",
      forms:[{ slots:[["S","A"],["kw","比"],["O","B"],["A","Tính từ"],["kw","一点儿 / 一些"]], ex:[
        { c:["这个本子","[比]","我们一起买的那个","贵","[一点儿]"], end:"。", vi:"Cuốn này đắt hơn cuốn chúng ta cùng mua một chút." },

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>比一比！· Câu so sánh 比</title>
+<style>
+:root{--bg:#F1F8F3;--ink:#17332A;--muted:#58715F;--line:#CFE1D5;--accent:#21836A;--good:#2C9A58;--bad:#C2513A;--gold:#E8B52A;
+  --han:"KaiTi","楷体","STKaiti","Kaiti SC","LXGW WenKai","Noto Serif SC",serif;--body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px}
+button{font:inherit;color:inherit;cursor:pointer}
+.han{font-family:var(--han)}
+.py{font-family:"Noto Sans","Segoe UI",Arial,sans-serif;color:var(--muted)}
+#app{max-width:1760px;margin:0 auto;padding:14px}
+/* khung & nút kiểu pixel */
+.px{background:#fff;border:4px solid var(--ink);box-shadow:6px 6px 0 rgba(23,51,42,.25)}
+.pbtn{background:#fff;border:4px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:10px 18px;font-weight:700;transition:transform .06s}
+.pbtn:hover{background:#E4F3DC}
+.pbtn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.pbtn.pri{background:var(--accent);color:#fff}
+.pbtn.pri:hover{background:#1b6f5a}
+.pbtn:disabled{opacity:.45;cursor:default;transform:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.top h1{margin:0;font-size:22px}
+.top .tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools .pbtn{padding:6px 12px;font-size:14px}
+.tools .pbtn[aria-pressed=true]{background:var(--ink);color:#fff}
+/* sân khấu */
+.stage{position:relative;width:100%;aspect-ratio:1672/941;background-size:100% 100%;overflow:hidden}
+.stage img.sp{position:absolute;pointer-events:none;transform-origin:50% 100%}
+.stage img.sp.flip{transform:scaleX(-1)}
+.mark{position:absolute;transform:translate(-50%,-100%);pointer-events:none;text-align:center;font-weight:800;color:#fff;font-size:clamp(11px,1.6vw,18px);line-height:1;z-index:900}
+.mark b{display:inline-block;background:#D7262E;border:3px solid var(--ink);padding:3px 7px;font-family:var(--han);box-shadow:3px 3px 0 rgba(0,0,0,.3)}
+.mark i{display:block;color:#D7262E;font-style:normal;font-size:1.3em;margin-top:-4px;animation:bob 1s infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+.bub{position:absolute;transform:translate(-50%,-100%);background:#fff;border:3px solid var(--ink);padding:2px 9px;font-weight:900;font-size:clamp(14px,2.2vw,26px);z-index:950;pointer-events:none;animation:pop .3s}
+@keyframes pop{from{transform:translate(-50%,-80%) scale(.3)}}
+.toast{position:absolute;left:50%;top:6%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;font-weight:700;z-index:999;border:3px solid #fff;box-shadow:4px 4px 0 rgba(0,0,0,.3);text-align:center;max-width:90%}
+svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:800}
+.replay{position:absolute;right:10px;bottom:10px;z-index:990;padding:6px 12px;font-size:14px}
+/* bố cục: sân khấu bên trái, khu trả lời bên phải */
+.play{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:16px;align-items:start}
+.play .stbox{padding:6px;width:100%;max-width:calc((100vh - 100px) * 1.777);justify-self:center}
+.play .panel{margin-top:0;position:sticky;top:10px}
+.play .sent{font-size:clamp(28px,2.6vw,40px)} .play .tile{font-size:clamp(20px,2vw,28px)}
+@media (max-width:1050px){.play{grid-template-columns:1fr}.play .panel{position:static}}
+.alt{margin-top:6px;font-size:15px}
+.alt .han{font-size:22px!important}
+/* khu trả lời */
+.panel{margin-top:14px;padding:16px 18px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-size:14px;font-weight:700}
+.dots{display:flex;gap:5px}
+.dots i{width:14px;height:14px;border:3px solid var(--ink);background:#fff;display:block}
+.dots i.ok{background:var(--good)} .dots i.half{background:var(--gold)} .dots i.cur{background:#FDE68A}
+.cap{margin:8px 0 2px;font-size:15px;color:var(--muted)}
+.sent{font-family:var(--han);font-size:clamp(28px,4.2vw,46px);margin:6px 0;display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-height:1.4em}
+.blank{display:inline-block;min-width:1.6em;border-bottom:5px solid var(--ink);text-align:center;color:var(--accent)}
+.blank.w2{min-width:2.6em}
+.opts{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+.opts .pbtn{font-family:var(--han);font-size:clamp(26px,3.6vw,40px);min-width:110px;padding:6px 22px;font-weight:400}
+.opts .pbtn.sel{background:#FDE68A}
+.opts.sm .pbtn{font-size:clamp(22px,3vw,32px);min-width:64px;padding:4px 14px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.row>span{font-size:14px;color:var(--muted);font-weight:700;min-width:70px}
+.fb{margin-top:12px;min-height:1.6em;font-weight:700}
+.fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.full{margin-top:8px;padding:10px 14px;background:#E4F3DC;border:3px dashed var(--accent);display:none}
+.full .han{font-size:clamp(22px,3vw,32px)}
+.full .vi{color:var(--muted);font-size:15px}
+.acts{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+/* màn 3: xếp thẻ */
+.line{min-height:66px;border:4px dashed var(--line);padding:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#FAFDFB}
+.pool{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;min-height:58px}
+.tile{font-family:var(--han);font-size:clamp(22px,3vw,32px);padding:2px 14px;background:#fff;border:4px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.tile:hover{background:#E4F3DC}
+.line .tile{background:#FFF7D6}
+.tile.place{border-color:#7a5b16}
+/* màn hình chọn màn / tổng kết */
+.home{text-align:center;padding:26px 18px}
+.home h2{font-family:var(--han);font-size:clamp(40px,7vw,72px);margin:4px 0;color:var(--accent);text-shadow:4px 4px 0 rgba(23,51,42,.15)}
+.home p{color:var(--muted);margin:6px 0 18px}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0}
+.lv button{padding:16px;text-align:left;background:#fff;border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.lv button:disabled{opacity:.45;cursor:not-allowed}
+.lv button b{display:block;font-size:19px}
+.lv button small{color:var(--muted);display:block;margin-top:4px}
+.lv .st{color:var(--gold);font-size:22px;letter-spacing:2px}
+@media (max-width:700px){.lv{grid-template-columns:1fr}}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.sum div{background:#fff;border:3px solid var(--ink);padding:8px}
+.sum svg{width:100%;height:auto;display:block}
+.sum b{font-family:var(--han);font-size:26px}
+@media (max-width:700px){.sum{grid-template-columns:repeat(2,1fr)}}
+.stars{font-size:46px;color:var(--gold);letter-spacing:6px}
+.load{padding:60px;text-align:center;color:var(--muted)}
+.lv{grid-template-columns:repeat(2,1fr)}
+.stage .tap{pointer-events:auto!important;cursor:pointer}
+.stage img.sp.tap:hover{filter:drop-shadow(0 0 6px #FDE68A) drop-shadow(0 0 2px #fff)}
+.tag{position:absolute;transform:translate(-50%,-100%);background:#fff;border:3px solid var(--ink);padding:.1em .45em;font-weight:900;font-size:calc(var(--u,1px)*34);white-space:nowrap;z-index:1500;box-shadow:3px 3px 0 rgba(0,0,0,.25);font-family:var(--body);transition:transform .25s,opacity .25s}
+.tag.hide{opacity:0;transform:translate(-50%,-60%) scale(.4)}
+.tag.nm{transform:translate(-50%,0);font-family:var(--han);font-weight:400;background:#FFF7D6;font-size:calc(var(--u,1px)*30)}
+.tag.lane{transform:translate(0,-50%);font-family:var(--han);font-weight:400;font-size:calc(var(--u,1px)*30);background:#FFF7D6}
+.tag.fin{background:#FDE68A;animation:pop .3s}
+.wcard{position:absolute;background:rgba(255,255,255,.93);border:4px solid var(--ink);box-shadow:5px 5px 0 rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--u,1px)*16) 0;z-index:1200;transition:transform .2s}
+.wcard.pop{animation:pop .35s}
+.wcard b{font-size:calc(var(--u,1px)*56);font-weight:400}
+.wcard .wic{display:flex;justify-content:center;align-items:center;gap:calc(var(--u,1px)*6);height:45%}
+.wcard .wic img{height:100%;max-width:90%;object-fit:contain}
+.wcard .wic.many img{height:62%;max-width:32%}
+.wcard .t{font-style:normal;font-weight:900;font-size:calc(var(--u,1px)*64);color:#C2513A}
+.sent.frame{font-size:clamp(22px,2vw,32px)}
+.blank.subj{min-width:2.2em}
+.blank.on{cursor:pointer;background:#FFF7D6}
+.picks{display:grid;gap:10px;margin-top:8px}
+.pick{text-align:left;font-weight:400}
+.pick .han{font-size:clamp(20px,1.9vw,26px)}
+.pick.ok{background:#E4F3DC;border-color:var(--good)}
+.pick.sel{background:#FDE68A}
+.sumt{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:16px 0;text-align:left}
+.sumt div{background:#fff;border:3px solid var(--ink);padding:8px 12px}
+.sumt small{display:block;color:var(--muted);font-weight:700}
+.sumt .han{font-size:22px}.sumt b{color:var(--accent)}.sumt s{color:var(--bad);font-size:16px}
+</style>
+</head>
+<body>
+<div id="app"><div class="load px">Đang tải hình…</div></div>
+<script src="live.js"></script>
+<script>
+/* =====================================================================
+   比一比！ – game câu so sánh 比 (HSK2 bài 8 · 9 · 12 · 13) · tự chơi hoặc chơi cả lớp (live.js)
+   Dữ liệu câu hỏi ở LV1…LV4 – giáo viên sửa trực tiếp được. Toạ độ theo ảnh nền 1672 × 941.
+   Dạng câu:  frame = điền khung câu (S = chỗ người/vật, o = các lựa chọn) · pick = chọn câu đúng · tiles = xếp thẻ
+   ===================================================================== */
+const DIR = "quxiang/";
+const W = 1672, H = 941, RES = 4;
+const SCENES = { room: { bg: "room.webp", k: 4.4, depth: [600, 3.9, 920, 4.9], y: 870 }, shop: { bg: "shop.webp", k: 7, y: 500 },
+  track: { bg: "track.webp", k: 3.5 }, sky: { bg: "track.webp", k: 2.9 } };
+const kAt = y => { const d = SC.depth; if(!d) return SC.k; const t = Math.max(0, Math.min(1, (y - d[0]) / (d[2] - d[0]))); return d[1] + (d[3] - d[1]) * t; };
+const WHO = { me: "我", mom: "妈妈", dad: "爸爸", ge: "哥哥", di: "弟弟", fr: "朋友", ye: "爷爷", nai: "奶奶", dog: "小狗" };
+const RUNNERS = ["ge", "di", "dog", "mom", "dad"];
+const FILES = ["room.webp", "shop.webp", "track.webp", "watch_g.png", "watch_c.png", "jeans.png", "trousers.png", "milktea.png", "coffee.png", "bk_thick.png", "bk_thin.png",
+  "w_sun.png", "w_cloud.png", "w_rain.png", "w_snow.png"];
+Object.keys(WHO).forEach(w => FILES.push(w + ".png", w + "_w0.png", w + "_w1.png"));
+RUNNERS.forEach(w => FILES.push(w + "_r0.png", w + "_r1.png"));
+const LANE = [714, 822], START = 110, GOAL = 1560;
+
+/* người / vật trên sân khấu: who = nhân vật, it = đồ vật, w = thẻ thời tiết; nm = tên dùng trong câu; tag = nhãn (tuổi, giá, nhiệt độ…) */
+const GE_DI = [{ who: "ge", x: 640, nm: "哥哥" }, { who: "di", x: 1000, nm: "弟弟" }];
+const AGE_YN = (a, b) => [{ who: "ye", x: 640, nm: "爷爷", tag: a + "岁" }, { who: "nai", x: 1000, nm: "奶奶", tag: b + "岁" }];
+const AGE_MD = [{ who: "me", x: 640, nm: "我", tag: "12岁" }, { who: "di", x: 1000, nm: "弟弟", tag: "8岁" }];
+const WATCH = [{ it: "watch_g", x: 560, nm: "左边的", tag: "3000块" }, { it: "watch_c", x: 1110, nm: "右边的", tag: "100块" }];
+const DRINK = (a, b) => [{ it: "milktea", x: 560, nm: "奶茶", tag: a + "块" }, { it: "coffee", x: 1110, nm: "咖啡", tag: b + "块" }];
+const PANTS = [{ it: "jeans", x: 560, nm: "左边的", tag: "300块" }, { it: "trousers", x: 1110, nm: "右边的", tag: "150块" }];
+const BOOKS = [{ it: "bk_thick", x: 560, nm: "左边的", tag: "12块" }, { it: "bk_thin", x: 1110, nm: "右边的", tag: "10块" }];
+const DAYS = (a, ta, b, tb) => [{ w: [].concat(a), x: 500, nm: "昨天", tag: ta }, { w: [].concat(b), x: 1170, nm: "今天", tag: tb }];
+const RACE = (a, ta, b, tb, walk) => [{ who: a, t: ta, nm: WHO[a] }, { who: b, t: tb, nm: WHO[b] }].map(r => walk ? { ...r, walk: 1 } : r);
+const S = { k: "S" }, o = (l, ...xs) => ({ o: xs, l });
+const ADJ = (...xs) => o("Tính từ", ...xs), DEG = (...xs) => o("Mức độ", ...xs), DIF = (...xs) => o("Hơn bao nhiêu?", ...xs);
+
+/* ---------- MÀN 1: A 比 B + tính từ · 更/还 (bài 8) ---------- */
+const LV1 = [
+  { scene: "room", s: GE_DI, ruler: 1, f: [S, "比", S, ADJ("高", "快", "贵")], ans: ["哥哥比弟弟高"], py: "Gēge bǐ dìdi gāo.", vi: "Anh trai cao hơn em trai.", tip: "Nhìn thước đo: anh trai cao hơn em trai." },
+  { scene: "shop", s: WATCH, cap: "Hai chiếc đồng hồ (手表)", f: [S, "比", S, ADJ("贵", "便宜", "高")], ans: ["左边的比右边的贵", "右边的比左边的便宜"], py: "Zuǒbian de bǐ yòubian de guì.", vi: "Cái bên trái đắt hơn cái bên phải.", tip: "Đồng hồ bên trái 3000 tệ, bên phải chỉ 100 tệ." },
+  { scene: "sky", s: DAYS("w_snow", "2°C", "w_sun", "25°C"), f: [S, "比", S, ADJ("冷", "热", "高")], ans: ["今天比昨天热", "昨天比今天冷"], py: "Jīntiān bǐ zuótiān rè.", vi: "Hôm nay nóng hơn hôm qua.", tip: "Hôm qua 2°C, hôm nay 25°C." },
+  { scene: "room", s: AGE_YN(80, 76), f: [S, "比", S, ADJ("大", "小", "高")], ans: ["爷爷比奶奶大", "奶奶比爷爷小"], py: "Yéye bǐ nǎinai dà.", vi: "Ông lớn tuổi hơn bà.", tip: "Ông 80 tuổi, bà 76 tuổi." },
+  { scene: "room", s: [{ who: "di", x: 470, nm: "弟弟" }, { who: "ge", x: 800, nm: "哥哥" }, { who: "dad", x: 1140, nm: "爸爸", sc: 1.12 }], ruler: 1, cap: "哥哥比弟弟高。爸爸呢？",
+    f: [S, "比", S, DEG("很", "更", "还"), "高"], ans: ["爸爸比哥哥更高", "爸爸比哥哥还高"], py: "Bàba bǐ gēge gèng gāo.", vi: "Bố còn cao hơn anh trai.", tip: "Bố cao nhất – cao hơn cả anh trai (mà anh trai đã cao rồi)." },
+  { scene: "shop", s: DRINK(15, 25), f: [S, "比", S, DEG("—", "很", "更"), ADJ("贵", "便宜")], ans: ["咖啡比奶茶贵", "奶茶比咖啡便宜"], py: "Kāfēi bǐ nǎichá guì.", vi: "Cà phê đắt hơn trà sữa.", tip: "Trà sữa 15 tệ, cà phê 25 tệ – chỉ so sánh bình thường, không cần 更." },
+  { scene: "room", s: AGE_MD, f: [S, "比", S, DEG("—", "很", "还"), ADJ("大", "小")], ans: ["我比弟弟大", "弟弟比我小"], py: "Wǒ bǐ dìdi dà.", vi: "Tôi lớn tuổi hơn em trai.", tip: "Bạn (我) 12 tuổi, em trai 8 tuổi." },
+  { scene: "sky", s: DAYS("w_cloud", "5°C", "w_snow", "−3°C"), cap: "昨天很冷。今天呢？", f: [S, "比", S, DEG("很", "更", "还"), "冷"], ans: ["今天比昨天更冷", "今天比昨天还冷"], py: "Jīntiān bǐ zuótiān gèng lěng.", vi: "Hôm nay còn lạnh hơn hôm qua.", tip: "Hôm qua 5°C đã lạnh, hôm nay −3°C còn lạnh hơn." }
+];
+/* ---------- MÀN 2: A 没有 B (那么) + tính từ · 有……吗？ (bài 9) ---------- */
+const LV2 = [
+  { scene: "room", s: GE_DI, ruler: 1, cap: "Nói bằng 没有:", f: [S, "没有", S, o("", "—", "那么"), ADJ("高", "快")], ans: ["弟弟没有哥哥高", "弟弟没有哥哥那么高"], py: "Dìdi méiyǒu gēge gāo.", vi: "Em trai không cao bằng anh trai.", tip: "Em trai thấp hơn → 弟弟没有哥哥高." },
+  { t: "pick", scene: "shop", s: WATCH, opts: ["右边的手表没有左边的贵。", "左边的手表没有右边的贵。", "右边的手表没有左边的很贵。"], ans: 0,
+    why: ["", "Ngược rồi: đồng hồ bên trái (3000 tệ) mới đắt hơn.", "Câu có 没有 không dùng 很 – dùng 那么/这么 hoặc bỏ trống."], py: "Yòubian de shǒubiǎo méiyǒu zuǒbian de guì.", vi: "Đồng hồ bên phải không đắt bằng đồng hồ bên trái." },
+  { scene: "sky", s: DAYS("w_snow", "−2°C", "w_cloud", "8°C"), f: [S, "没有", S, o("", "—", "那么"), ADJ("冷", "热")], ans: ["今天没有昨天那么冷", "今天没有昨天冷"], py: "Jīntiān méiyǒu zuótiān nàme lěng.", vi: "Hôm nay không lạnh bằng hôm qua.", tip: "Hôm qua −2°C, hôm nay 8°C – hôm nay đỡ lạnh hơn." },
+  { t: "pick", scene: "room", s: AGE_YN(80, 76), cap: "奶奶有爷爷大吗？", opts: ["有，奶奶有爷爷大。", "没有，奶奶没有爷爷大。", "没有，爷爷没有奶奶大。"], ans: 1,
+    why: ["Bà 76 tuổi, ông 80 tuổi – bà ít tuổi hơn.", "", "Ngược rồi: ông mới lớn tuổi hơn."], py: "Méiyǒu, nǎinai méiyǒu yéye dà.", vi: "Không, bà không lớn tuổi bằng ông." },
+  { t: "pick", scene: "room", s: GE_DI, ruler: 1, cap: "弟弟有哥哥高吗？", opts: ["有，弟弟有哥哥高。", "没有，弟弟没有哥哥那么高。", "没有，弟弟没有哥哥很高。"], ans: 1,
+    why: ["Nhìn lại thước đo: em trai thấp hơn.", "", "Câu có 没有 không dùng 很."], py: "Méiyǒu, dìdi méiyǒu gēge nàme gāo.", vi: "Không, em trai không cao bằng anh trai." },
+  { scene: "shop", s: DRINK(15, 25), f: [S, "没有", S, o("", "—", "那么"), ADJ("贵", "便宜")], ans: ["奶茶没有咖啡贵", "奶茶没有咖啡那么贵", "咖啡没有奶茶便宜", "咖啡没有奶茶那么便宜"], py: "Nǎichá méiyǒu kāfēi guì.", vi: "Trà sữa không đắt bằng cà phê.", tip: "Trà sữa 15 tệ, cà phê 25 tệ." },
+  { t: "pick", scene: "shop", s: PANTS, cap: "Hai chiếc quần (裤子)", opts: ["右边的裤子没有左边的贵。", "左边的裤子没有右边的贵。", "右边的裤子比左边的贵。"], ans: 0,
+    why: ["", "Ngược rồi: quần bên trái 300 tệ, đắt hơn.", "Quần bên phải 150 tệ – rẻ hơn chứ không đắt hơn."], py: "Yòubian de kùzi méiyǒu zuǒbian de guì.", vi: "Quần bên phải không đắt bằng quần bên trái." },
+  { scene: "room", s: AGE_MD, f: [S, "没有", S, o("", "—", "那么"), ADJ("大", "小")], ans: ["弟弟没有我大", "弟弟没有我那么大"], py: "Dìdi méiyǒu wǒ dà.", vi: "Em trai không lớn tuổi bằng tôi.", tip: "Bạn (我) 12 tuổi, em trai 8 tuổi." }
+];
+/* ---------- MÀN 3: cuộc đua · 多了/得多 · V得 + 比 (bài 12) ---------- */
+const LV3 = [
+  { scene: "track", race: RACE("ge", 3.6, "di", 6.2), f: [S, "比", S, ADJ("快", "慢"), DEG("多了", "得多", "很")],
+    ans: ["哥哥比弟弟快多了", "哥哥比弟弟快得多", "弟弟比哥哥慢多了", "弟弟比哥哥慢得多"], py: "Gēge bǐ dìdi kuài duō le.", vi: "Anh trai nhanh hơn em trai nhiều.", tip: "Anh trai về đích trước rất xa → chênh nhiều: 多了 / 得多." },
+  { t: "tiles", scene: "track", race: RACE("ge", 4.4, "di", 5.3), tiles: ["哥哥", "跑得", "比", "弟弟", "快"], ans: ["哥哥跑得比弟弟快", "哥哥比弟弟跑得快"], py: "Gēge pǎo de bǐ dìdi kuài.", vi: "Anh trai chạy nhanh hơn em trai.", tip: "比 + B đứng trước hoặc sau 跑得 đều được; tính từ đứng cuối." },
+  { t: "tiles", scene: "track", race: RACE("dog", 3.2, "mom", 6.0), tiles: ["小狗", "比", "妈妈", "跑得", "快", "多了"], ans: ["小狗比妈妈跑得快多了", "小狗跑得比妈妈快多了"], py: "Xiǎogǒu bǐ māma pǎo de kuài duō le.", vi: "Con chó chạy nhanh hơn mẹ nhiều.", tip: "多了 đứng sau tính từ 快." },
+  { t: "tiles", scene: "sky", s: DAYS(["w_rain", "w_rain", "w_rain"], "", "w_rain", ""), cap: "Hôm qua mưa thế nào? Hôm nay thì sao?", tiles: ["昨天", "比", "今天", "下得", "大"], ans: ["昨天比今天下得大", "昨天下得比今天大"], py: "Zuótiān bǐ jīntiān xià de dà.", vi: "Hôm qua mưa to hơn hôm nay.", tip: "下得 + 大: mưa to. 比今天 đứng trước hoặc sau 下得." },
+  { t: "tiles", scene: "track", race: RACE("dad", 4.6, "mom", 5.6), tiles: ["爸爸", "跑步", "跑得", "比", "妈妈", "快"], ans: ["爸爸跑步跑得比妈妈快", "爸爸跑步比妈妈跑得快"], py: "Bàba pǎobù pǎo de bǐ māma kuài.", vi: "Bố chạy bộ nhanh hơn mẹ.", tip: "Động từ có tân ngữ (跑步) thì lặp lại động từ: 跑步跑得…" },
+  { t: "tiles", scene: "track", race: RACE("me", 5.0, "fr", 7.5, 1), clock: ["7:50", "8:10"], cap: "Ai đến trường sớm hơn?", tiles: ["我", "比", "朋友", "来得", "早"], ans: ["我比朋友来得早", "我来得比朋友早"], py: "Wǒ bǐ péngyou lái de zǎo.", vi: "Tôi đến sớm hơn bạn.", tip: "Bạn (我) đến lúc 7:50, bạn ấy 8:10." },
+  { scene: "track", race: RACE("dad", 3.8, "ge", 6.4), f: [S, "跑得比", S, ADJ("快", "慢"), DEG("多了", "很", "—")], ans: ["爸爸跑得比哥哥快多了", "哥哥跑得比爸爸慢多了"], py: "Bàba pǎo de bǐ gēge kuài duō le.", vi: "Bố chạy nhanh hơn anh trai nhiều.", tip: "Bố về đích trước rất xa." },
+  { t: "tiles", scene: "track", race: RACE("di", 6.4, "dog", 3.4), tiles: ["弟弟", "跑得", "没有", "小狗", "快"], ans: ["弟弟跑得没有小狗快", "弟弟没有小狗跑得快"], py: "Dìdi pǎo de méiyǒu xiǎogǒu kuài.", vi: "Em trai chạy không nhanh bằng con chó.", tip: "Ôn bài 9: A 没有 B + tính từ." }
+];
+/* ---------- MÀN 4: hơn bao nhiêu? 一点儿 / 一些 / số lượng (bài 13) ---------- */
+const LV4 = [
+  { scene: "room", s: AGE_YN(80, 78), cap: "Nói rõ hơn mấy tuổi:", f: [S, "比", S, ADJ("大", "小"), DIF("两岁", "一点儿", "多了")], ans: ["爷爷比奶奶大两岁", "奶奶比爷爷小两岁"], py: "Yéye bǐ nǎinai dà liǎng suì.", vi: "Ông lớn hơn bà hai tuổi.", tip: "Ông 80, bà 78 – nói rõ con số: 两岁." },
+  { scene: "shop", s: BOOKS, cap: "Hai cuốn vở (本子) – hơn bao nhiêu tiền?", f: [S, "比", S, ADJ("贵", "便宜"), DIF("两块", "二十块", "多了")], ans: ["左边的比右边的贵两块", "右边的比左边的便宜两块"], py: "Zuǒbian de bǐ yòubian de guì liǎng kuài.", vi: "Cuốn bên trái đắt hơn cuốn bên phải hai tệ.", tip: "12 tệ và 10 tệ – chênh 2 tệ: 两块." },
+  { scene: "shop", s: WATCH, f: [S, "比", S, ADJ("贵", "便宜"), DIF("一点儿", "多了")], ans: ["左边的比右边的贵多了", "右边的比左边的便宜多了"], py: "Zuǒbian de bǐ yòubian de guì duō le.", vi: "Cái bên trái đắt hơn cái bên phải rất nhiều.", tip: "3000 tệ và 100 tệ – chênh rất nhiều: 多了." },
+  { scene: "shop", s: DRINK(15, 16), f: [S, "比", S, ADJ("贵", "便宜"), DIF("一点儿", "一些", "多了")], ans: ["咖啡比奶茶贵一点儿", "咖啡比奶茶贵一些", "奶茶比咖啡便宜一点儿", "奶茶比咖啡便宜一些"], py: "Kāfēi bǐ nǎichá guì yìdiǎnr.", vi: "Cà phê đắt hơn trà sữa một chút.", tip: "15 tệ và 16 tệ – chỉ chênh một chút: 一点儿 / 一些." },
+  { scene: "sky", s: DAYS("w_cloud", "18°C", "w_sun", "20°C"), f: [S, "比", S, ADJ("冷", "热"), DIF("一点儿", "多了")], ans: ["今天比昨天热一点儿", "昨天比今天冷一点儿"], py: "Jīntiān bǐ zuótiān rè yìdiǎnr.", vi: "Hôm nay nóng hơn hôm qua một chút.", tip: "18°C và 20°C – chênh ít: 一点儿." },
+  { scene: "sky", s: DAYS("w_snow", "2°C", "w_sun", "30°C"), f: [S, "比", S, ADJ("冷", "热"), DIF("一点儿", "多了", "得多")], ans: ["今天比昨天热多了", "今天比昨天热得多", "昨天比今天冷多了", "昨天比今天冷得多"], py: "Jīntiān bǐ zuótiān rè duō le.", vi: "Hôm nay nóng hơn hôm qua nhiều.", tip: "2°C và 30°C – chênh rất nhiều: 多了 / 得多." },
+  { scene: "room", s: AGE_MD, f: [S, "比", S, ADJ("大", "小"), DIF("四岁", "两岁", "一点儿")], ans: ["我比弟弟大四岁", "弟弟比我小四岁"], py: "Wǒ bǐ dìdi dà sì suì.", vi: "Tôi lớn hơn em trai bốn tuổi.", tip: "12 tuổi và 8 tuổi – hơn 4 tuổi: 四岁." },
+  { scene: "track", race: RACE("ge", 4.6, "di", 4.95), f: [S, "比", S, ADJ("快", "慢"), DIF("一点儿", "多了")], ans: ["哥哥比弟弟快一点儿", "弟弟比哥哥慢一点儿"], py: "Gēge bǐ dìdi kuài yìdiǎnr.", vi: "Anh trai nhanh hơn em trai một chút.", tip: "Hai bạn về đích gần như cùng lúc – chênh một chút: 一点儿." }
+];
+const LEVELS = [
+  { name: "Màn 1 · Ai hơn?", sub: "A 比 B + tính từ · 更 / 还", tag: "Bài 8", qs: LV1 },
+  { name: "Màn 2 · Không bằng", sub: "A 没有 B (那么) + tính từ", tag: "Bài 9", qs: LV2 },
+  { name: "Màn 3 · Cuộc đua", sub: "跑得比…快 · 多了 / 得多", tag: "Bài 12", qs: LV3 },
+  { name: "Màn 4 · Hơn bao nhiêu?", sub: "一点儿 / 一些 / 两岁 · 两块", tag: "Bài 13", qs: LV4 }
+];
+LEVELS.forEach((L, i) => L.qs.forEach(q => { q._lv = i; q.t = q.t || "frame"; }));
+
+/* ======================= tiện ích ======================= */
+const $ = s => document.querySelector(s), sleep = ms => new Promise(r => setTimeout(r, ms));
+const store = { get(k, d){ try{ return JSON.parse(localStorage.getItem("bi_" + k)) ?? d; }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem("bi_" + k, JSON.stringify(v)); }catch(e){} } };
+const G = { lv: 0, i: 0, first: [], py: store.get("py", true), mute: store.get("mute", false), unlocked: store.get("unl", 1), stars: store.get("stars", [0, 0, 0, 0]), token: 0 };
+const IMG = {};
+function preload(){ return Promise.all(FILES.map(n => new Promise(res => { const im = new Image(); im.onload = () => { IMG[n] = im; res(); }; im.onerror = res; im.src = DIR + n; }))); }
+let AC; function beep(seq){ if(G.mute) return; try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); let t = AC.currentTime;
+  seq.forEach(([f, d, type]) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type || "square"; o.frequency.value = f; g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); t += d * .9; }); }catch(e){} }
+const SND = { tap: () => beep([[660, .05]]), ok: () => beep([[523, .09], [659, .09], [784, .16]]), no: () => beep([[220, .14, "sawtooth"], [180, .2, "sawtooth"]]), win: () => beep([[523, .1], [659, .1], [784, .1], [1047, .3]]), step: () => beep([[140, .03, "triangle"]]), pop: () => beep([[880, .05], [1175, .08]]), go: () => beep([[440, .12], [440, .12], [880, .3]]) };
+function say(t){ if(G.mute || !window.speechSynthesis) return; try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "zh-CN"; u.rate = .85;
+  const v = speechSynthesis.getVoices().find(v => /zh[-_]CN/i.test(v.lang)); if(v) u.voice = v; speechSynthesis.speak(u); }catch(e){} }
+const clean = s => s.replace(/[。！？，]/g, "");
+
+/* ======================= sân khấu ======================= */
+let STG, SC, SUBS = [];
+function unit(){ if(STG) STG.style.setProperty("--u", STG.clientWidth / W + "px"); }
+window.addEventListener("resize", unit);
+function setScene(name){ SC = SCENES[name]; STG = $("#stage"); STG.style.backgroundImage = `url(${DIR + SC.bg})`; STG.querySelectorAll(".sp,.bub,.toast,svg.ov,.tag,.wcard").forEach(e => e.remove()); unit(); }
+class Sprite {
+  constructor(name, x, y, sc){ this.name = name; this.x = x; this.y = y; this.sc = sc || 1; this.flip = false; this.op = 1;
+    this.el = document.createElement("img"); this.el.className = "sp"; this.el.alt = ""; STG.appendChild(this.el); this.frame(name + ".png"); this.draw(); }
+  frame(f){ this.img = IMG[f]; this.el.src = DIR + f; }
+  draw(){ const k = kAt(this.y) / RES * this.sc, w = (this.img ? this.img.naturalWidth : 96) * k, h = (this.img ? this.img.naturalHeight : 288) * k;
+    Object.assign(this.el.style, { left: (this.x - w / 2) / W * 100 + "%", top: (this.y - h - (this.bob || 0)) / H * 100 + "%", width: w / W * 100 + "%", zIndex: Math.round(this.y), opacity: this.op });
+    this.el.classList.toggle("flip", this.flip); this.h = h; this.w = w; }
+  head(){ return [this.x, this.y - this.h - 10]; }
+  async walk(pts, tok, opt = {}){
+    const sp = opt.speed || 240, pre = opt.run && IMG[this.name + "_r0.png"] ? "_r" : "_w", iv = opt.run ? 105 : 190; let ph = 0, f = 0, ft = 0;
+    for(const [tx, ty] of pts){
+      const dx = tx - this.x, dy = ty - this.y, dist = Math.hypot(dx, dy); if(dist < 1) continue;
+      if(Math.abs(dx) > 2) this.flip = dx < 0;
+      const x0 = this.x, y0 = this.y, dur = dist / sp * 1000, t0 = performance.now();
+      await new Promise(res => { const step = now => { if(tok !== G.token) return res();
+        const p = Math.min(1, (now - t0) / dur); this.x = x0 + dx * p; this.y = y0 + dy * p;
+        if(now - ft > iv){ ft = now; f ^= 1; this.frame(this.name + pre + f + ".png"); if(f && opt.sound) SND.step(); }
+        if(opt.run){ ph += .35; this.bob = Math.abs(Math.sin(ph)) * 9; }
+        this.draw(); p < 1 ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); });
+      if(tok !== G.token) return;
+    }
+    this.bob = 0; this.frame(this.name + ".png"); this.flip = false; this.draw();
+  }
+}
+function bubble(x, y, txt, ms = 1600){ const b = document.createElement("div"); b.className = "bub"; b.textContent = txt;
+  Object.assign(b.style, { left: x / W * 100 + "%", top: (y - 30) / H * 100 + "%" }); STG.appendChild(b); setTimeout(() => b.remove(), ms); }
+function toast(txt, ms = 2200){ const t = document.createElement("div"); t.className = "toast"; t.textContent = txt; STG.appendChild(t); if(ms) setTimeout(() => t.remove(), ms); return t; }
+function hop(sp){ const y = sp.y; let t0 = performance.now(); const f = now => { const p = (now - t0) / 500; sp.y = y - Math.sin(Math.min(p, 1) * Math.PI) * 26; sp.draw(); if(p < 1) requestAnimationFrame(f); else { sp.y = y; sp.draw(); } }; requestAnimationFrame(f); }
+function mkTag(x, y, txt, cls = ""){ const t = document.createElement("div"); t.className = "tag " + cls; t.textContent = txt; Object.assign(t.style, { left: x / W * 100 + "%", top: y / H * 100 + "%" }); STG.appendChild(t); return t; }
+/* dựng cảnh cho một câu: người / đồ vật / thẻ thời tiết / đường đua */
+function stage(q, onTap){
+  setScene(q.scene); SUBS = [];
+  if(q.race){ q.race.forEach((r, i) => { const sp = new Sprite(r.who, START, LANE[i]); SUBS.push({ ...r, sp, x: START, y: LANE[i] });
+      mkTag(70, LANE[i] - 40, r.nm, "lane"); });
+  } else (q.s || []).forEach(s => {
+    const o = { ...s };
+    if(s.w){ const c = document.createElement("div"); c.className = "wcard"; Object.assign(c.style, { left: (s.x - 190) / W * 100 + "%", top: 90 / H * 100 + "%", width: 380 / W * 100 + "%", height: 470 / H * 100 + "%" });
+      c.innerHTML = `<b class="han">${s.nm}</b><div class="wic ${s.w.length > 1 ? "many" : ""}">${s.w.map(n => `<img src="${DIR + n}.png" alt="">`).join("")}</div><i class="t">${s.tag || ""}</i>`;
+      STG.appendChild(c); o.el = c; o.cx = s.x; o.cy = 90; }
+    else { const y = s.y || SC.y; o.sp = new Sprite(s.who || s.it, s.x, y, s.sc); o.el = o.sp.el; o.cx = s.x; o.cy = y - o.sp.h;
+      if(s.tag) o.tagEl = mkTag(s.x, y - o.sp.h - 14, s.tag, "hide");
+      if(s.it) o.nmEl = mkTag(s.x, y + 60, s.nm, "nm"); }
+    if(onTap && o.el){ o.el.classList.add("tap"); o.el.onclick = () => onTap(s.nm); }
+    SUBS.push(o); });
+  if(q.ruler) ruler();
+}
+function ruler(){ const ps = SUBS.filter(s => s.sp && s.who); const x0 = Math.min(...ps.map(p => p.sp.x)) - 160, x1 = Math.max(...ps.map(p => p.sp.x)) + 160;
+  const cols = ["#C2513A", "#2C7DA0", "#7A4FB0"];
+  const ov = document.createElementNS("http://www.w3.org/2000/svg", "svg"); ov.setAttribute("viewBox", `0 0 ${W} ${H}`); ov.setAttribute("class", "ov");
+  ov.innerHTML = ps.map((p, i) => { const y = p.sp.y - p.sp.h; return `<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="#fff" stroke-width="10" opacity=".7"/><line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="${cols[i % 3]}" stroke-width="5" stroke-dasharray="18 10"/>`; }).join("");
+  STG.appendChild(ov); }
+/* phim: đua thì chạy, còn lại nhân vật nhảy lên và hiện nhãn */
+async function play(q, tok){
+  if(q.race){
+    SUBS.forEach(s => { s.sp.x = START; s.sp.y = s.y; s.sp.frame(s.who + ".png"); s.sp.draw(); });
+    STG.querySelectorAll(".tag.fin").forEach(e => e.remove());
+    const t = toast(q.race[0].walk ? "Đi học thôi!" : "预备… 跑！", 1200); SND.go(); await sleep(1100); if(tok !== G.token) return;
+    let rank = 0;
+    await Promise.all(SUBS.map(async (s, i) => { await s.sp.walk([[GOAL, s.y]], tok, { run: !s.walk, speed: (GOAL - START) / s.t, sound: i === 0 });
+      if(tok !== G.token) return; rank++; SND.pop();
+      mkTag(GOAL + 150, s.y - s.sp.h * .35, q.clock ? q.clock[i] : rank === 1 ? "🥇 1" : "🥈 2", "fin"); }));
+    return;
+  }
+  for(const s of SUBS){ if(tok !== G.token) return; if(s.sp) hop(s.sp); else if(s.el) s.el.classList.add("pop"); SND.pop(); if(s.tagEl) s.tagEl.classList.remove("hide"); await sleep(650); }
+}
+const showTags = () => STG && STG.querySelectorAll(".tag.hide").forEach(t => t.classList.remove("hide"));
+
+/* ======================= phần trả lời ======================= */
+const names = q => (q.race || q.s).map(s => s.nm);
+const slotsOf = q => q.f.map((x, i) => typeof x === "string" ? null : i).filter(i => i !== null);
+const built = (q, fill) => q.f.map((x, i) => typeof x === "string" ? x : (fill[i] === "—" ? "" : fill[i] || "")).join("");
+/* vẽ khu trả lời; onAns(v, ok) được gọi khi học viên chốt câu trả lời */
+function drawQA(q, onAns){
+  const A = $("#qa"); G.fill = {}; G.line = [];
+  const cap = q.cap ? `<div class="cap">💬 <b class="han" style="color:var(--ink);font-size:20px">${q.cap}</b></div>` : "";
+  if(q.t === "frame"){
+    const sl = slotsOf(q), subj = sl.filter(i => q.f[i].k === "S");
+    const rows = [`<div class="row"><span>Ai / cái gì?</span><div class="opts sm" style="margin:0">${names(q).map(n => `<button class="pbtn" data-nm="${n}">${n}</button>`).join("")}</div></div>`]
+      .concat(sl.filter(i => q.f[i].o).map(i => `<div class="row"><span>${q.f[i].l || "Chọn"}</span><div class="opts sm" style="margin:0">${q.f[i].o.map(v => `<button class="pbtn" data-sl="${i}" data-v="${v}">${v === "—" ? "（không）" : v}</button>`).join("")}</div></div>`));
+    A.innerHTML = `${cap}<div class="cap">Bấm vào người / vật trên hình hoặc bấm thẻ để điền vào câu:</div>
+      <div class="sent frame">${q.f.map((x, i) => typeof x === "string" ? `<span>${x}</span>` : `<span class="blank ${x.k ? "w2 subj" : ""}" data-bl="${i}">？</span>`).join("")}<span>。</span></div>
+      ${rows.join("")}<div class="acts" style="justify-content:flex-start"><button class="pbtn" id="clr">↺ Làm lại</button><button class="pbtn pri" id="chk" disabled>Kiểm tra</button></div>`;
+    const paint = () => { sl.forEach(i => { const b = A.querySelector(`[data-bl="${i}"]`); const v = G.fill[i]; b.textContent = v == null ? "？" : v === "—" ? "∅" : v; b.classList.toggle("on", v != null); });
+      A.querySelectorAll("[data-sl]").forEach(b => b.classList.toggle("sel", G.fill[b.dataset.sl] === b.dataset.v)); $("#chk").disabled = sl.some(i => G.fill[i] == null); };
+    G.tapName = n => { if(G.done) return; const i = subj.find(k => G.fill[k] == null); if(i === undefined) return; SND.tap(); G.fill[i] = n; paint(); };
+    A.querySelectorAll("[data-nm]").forEach(b => b.onclick = () => G.tapName(b.dataset.nm));
+    A.querySelectorAll("[data-sl]").forEach(b => b.onclick = () => { if(G.done) return; SND.tap(); G.fill[b.dataset.sl] = b.dataset.v; paint(); });
+    A.querySelectorAll("[data-bl]").forEach(b => b.onclick = () => { if(G.done) return; delete G.fill[b.dataset.bl]; paint(); });
+    $("#clr").onclick = () => { if(G.done) return; G.fill = {}; paint(); };
+    $("#chk").onclick = () => { if(G.done) return; const s = built(q, G.fill), f = sl.map(i => G.fill[i]); onAns({ s, f }, q.ans.includes(s)); };
+  } else if(q.t === "pick"){
+    A.innerHTML = `${cap}<div class="cap">Nhìn hình, chọn câu đúng:</div><div class="picks">${q.opts.map((t, i) => `<button class="pbtn pick" data-pc="${i}"><b>${"ABC"[i]}</b> <span class="han">${t}</span></button>`).join("")}</div>`;
+    A.querySelectorAll("[data-pc]").forEach(b => b.onclick = () => { if(G.done) return; const i = +b.dataset.pc; onAns({ i, b }, i === q.ans); });
+  } else {
+    const order = [...q.tiles.keys()].sort(() => Math.random() - .5); if(order.every((v, i) => v === i)) order.reverse();
+    G.pool = order.map(i => q.tiles[i]); G.line = [];
+    A.innerHTML = `${cap}<div class="cap">Bấm thẻ để xếp câu · bấm thẻ trong câu để bỏ ra</div>${q.ans.length > 1 ? `<div class="cap" style="color:var(--accent);font-weight:700">💡 Câu này có <b>2 cách xếp đúng</b>.</div>` : ""}
+      <div class="line" id="line"></div><div class="pool" id="pool"></div>
+      <div class="acts" style="justify-content:flex-start"><button class="pbtn" id="clr">↺ Xếp lại</button><button class="pbtn pri" id="chk" disabled>Kiểm tra</button></div>`;
+    const draw = () => { const t = (w, i, k) => `<button class="tile" data-${k}="${i}">${w}</button>`;
+      $("#line").innerHTML = G.line.map((w, i) => t(w, i, "ln")).join("") || `<span style="color:var(--muted)">…</span>`; $("#pool").innerHTML = G.pool.map((w, i) => t(w, i, "pl")).join("");
+      A.querySelectorAll("[data-pl]").forEach(b => b.onclick = () => { if(G.done) return; SND.tap(); G.line.push(G.pool.splice(+b.dataset.pl, 1)[0]); draw(); });
+      A.querySelectorAll("[data-ln]").forEach(b => b.onclick = () => { if(G.done) return; SND.tap(); G.pool.push(G.line.splice(+b.dataset.ln, 1)[0]); draw(); });
+      $("#chk").disabled = G.pool.length > 0; };
+    draw(); G.redrawTiles = draw;
+    $("#clr").onclick = () => { if(G.done) return; G.pool = G.pool.concat(G.line); G.line = []; draw(); };
+    $("#chk").onclick = () => { if(G.done) return; const s = G.line.join(""); onAns({ s }, q.ans.includes(s)); };
+  }
+}
+/* lời giải thích khi sai */
+function explain(q, v){
+  if(q.t === "pick") return q.why[v.i] || "Chưa đúng.";
+  const s = v.s || "";
+  if(s.includes("很")) return "Câu so sánh có 比 / 没有 không dùng 很 – muốn nhấn mạnh thì dùng 更 hoặc 还.";
+  if(q.t === "frame"){ const f = v.f || [], sub = slotsOf(q).map((i, k) => [i, f[k]]).filter(([i]) => q.f[i].k === "S");
+    if(sub.length === 2 && sub[0][1] === sub[1][1]) return "A và B phải là hai người / vật khác nhau.";
+    if(sub.length === 2){ const fill = {}; slotsOf(q).forEach((i, k) => fill[i] = f[k]); [fill[sub[0][0]], fill[sub[1][0]]] = [fill[sub[1][0]], fill[sub[0][0]]];
+      if(q.ans.includes(built(q, fill))) return "Ngược rồi! " + q.tip; } }
+  return "Chưa đúng. " + (q.tip || "");
+}
+const fullOf = q => q.t === "pick" ? q.opts[q.ans] : q.ans[0] + "。";
+const altOf = (q, mine) => q.t === "pick" ? [] : q.ans.filter(a => a !== mine);
+function showFull(q, mine){
+  $("#fullH").textContent = fullOf(q); $("#fullP").textContent = q.py; $("#fullV").textContent = q.vi; $("#full").style.display = "block";
+  const alt = altOf(q, mine === undefined ? q.ans[0] : mine); if(alt.length){ const d = document.createElement("div"); d.className = "alt";
+    d.innerHTML = `✅ Cách nói khác cũng đúng: <span class="han">${alt.map(a => a + "。").join(" ")}</span>`; $("#full").appendChild(d); }
+}
+function markRight(q){ if(q.t === "pick") document.querySelectorAll("[data-pc]").forEach(b => b.classList.toggle("ok", +b.dataset.pc === q.ans)); }
+
+/* ======================= màn hình chính ======================= */
+function topbar(title){
+  return `<div class="top"><h1>${title}</h1><div class="tools">
+    <button class="pbtn" id="tPy" aria-pressed="${G.py}">Pinyin</button><button class="pbtn" id="tMute" aria-pressed="${G.mute}">${G.mute ? "🔇 Tắt tiếng" : "🔊 Âm thanh"}</button>
+    ${title ? `<button class="pbtn" id="tHome">☰ Chọn màn</button>` : ""}</div></div>`;
+}
+function bindTop(redraw){
+  $("#tPy").onclick = () => { G.py = !G.py; store.set("py", G.py); $("#tPy").setAttribute("aria-pressed", G.py); const f = $("#fullP"); if(f) f.hidden = !G.py; };
+  $("#tMute").onclick = () => { G.mute = !G.mute; store.set("mute", G.mute); if(G.mute) try{ speechSynthesis.cancel(); }catch(e){} $("#tMute").setAttribute("aria-pressed", G.mute); $("#tMute").textContent = G.mute ? "🔇 Tắt tiếng" : "🔊 Âm thanh"; };
+  const h = $("#tHome"); if(h) h.onclick = () => { G.token++; home(); };
+}
+function home(){
+  G.token++; LV.stop();
+  $("#app").innerHTML = topbar("") + `<div class="px home"><div style="font-size:18px;color:var(--muted)">薇薇中文 · Câu so sánh 比较句 (HSK2 bài 8 · 9 · 12 · 13)</div><h2>比一比！</h2>
+    <p>Nhìn thước đo, nhãn giá, nhiệt độ, cuộc đua… rồi nói xem <b>ai hơn, hơn bao nhiêu</b>.</p>
+    <div class="lv">${LEVELS.map((L, i) => `<button data-lv="${i}" ${i >= G.unlocked ? "disabled" : ""}><small style="font-weight:800;color:var(--accent)">${L.tag}</small><b>${L.name}</b><small class="han" style="font-size:15px">${L.sub}</small><span class="st">${"★".repeat(G.stars[i] || 0)}${"☆".repeat(3 - (G.stars[i] || 0))}</span>${i >= G.unlocked ? "<small>🔒 Qua màn trước để mở</small>" : ""}</button>`).join("")}</div>
+    ${LV.homeBtn()}<br><button class="pbtn" id="unl" style="font-size:13px;padding:5px 10px">Giáo viên: mở hết các màn</button></div>`;
+  bindTop(home); LV.bindHome();
+  document.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => { SND.tap(); start(+b.dataset.lv); });
+  $("#unl").onclick = () => { G.unlocked = 4; store.set("unl", 4); home(); };
+}
+function start(lv){ G.lv = lv; G.i = 0; G.first = []; question(); }
+const panelHTML = (head) => `<div class="play"><div class="px stbox"><div class="stage" id="stage"></div></div>
+  <div class="px panel">${head}<div id="qa"></div><div class="fb" id="fb"></div>
+  <div class="full" id="full"><div class="han" id="fullH"></div><div class="py" id="fullP" ${G.py ? "" : "hidden"}></div><div class="vi" id="fullV"></div></div>`;
+async function question(){
+  const L = LEVELS[G.lv], q = L.qs[G.i], tok = ++G.token; G.tries = 0; G.done = false;
+  $("#app").innerHTML = topbar(L.name) + panelHTML(`<div class="qhead"><span>Câu ${G.i + 1} / ${L.qs.length}</span><div class="dots">${L.qs.map((_, k) => `<i class="${k < G.i ? (G.first[k] ? "ok" : "half") : k === G.i ? "cur" : ""}"></i>`).join("")}</div></div>`)
+    + `<div class="acts"><button class="pbtn" id="rep">▶ Xem lại</button><button class="pbtn" id="sayB" hidden>🔊 Nghe câu</button><button class="pbtn pri" id="next" hidden>Câu tiếp ▶</button></div></div></div>`;
+  bindTop(() => {});
+  stage(q, n => G.tapName && G.tapName(n));
+  drawQA(q, (v, ok) => ok ? right(q, v) : wrong(q, v));
+  $("#rep").onclick = () => { SND.tap(); play(q, ++G.token); };
+  $("#next").onclick = () => { SND.tap(); G.i++; G.i >= L.qs.length ? finish() : question(); };
+  $("#sayB").onclick = () => say(clean(fullOf(q)));
+  await play(q, tok);
+}
+function right(q, v){
+  G.done = true; if(G.first[G.i] === undefined) G.first[G.i] = G.tries === 0; SND.ok(); showTags();
+  SUBS.forEach(s => s.sp && hop(s.sp)); markRight(q);
+  $("#fb").className = "fb ok"; $("#fb").textContent = ["Đúng rồi! 太棒了！", "Chính xác! 很好！", "Giỏi quá! 对了！"][G.i % 3];
+  const mine = q.t === "pick" ? undefined : v.s; showFull(q, q.ans[0]);
+  $("#next").hidden = false; $("#sayB").hidden = false; $("#next").textContent = G.i + 1 >= LEVELS[G.lv].qs.length ? "Xem kết quả ▶" : "Câu tiếp ▶";
+  setTimeout(() => say(clean(mine || fullOf(q))), 400);
+  document.querySelectorAll("#qa button").forEach(b => b.disabled = true);
+}
+function wrong(q, v){ G.tries++; G.first[G.i] = false; SND.no(); showTags(); if(v.b) v.b.disabled = true; $("#fb").className = "fb no"; $("#fb").textContent = explain(q, v); }
+function finish(){
+  G.token++; const L = LEVELS[G.lv], ok = G.first.filter(Boolean).length, n = L.qs.length;
+  const st = ok >= n - 1 ? 3 : ok >= Math.ceil(n * .6) ? 2 : 1;
+  G.stars[G.lv] = Math.max(G.stars[G.lv] || 0, st); store.set("stars", G.stars);
+  if(G.lv + 2 > G.unlocked){ G.unlocked = Math.min(4, G.lv + 2); store.set("unl", G.unlocked); }
+  SND.win();
+  $("#app").innerHTML = topbar(L.name) + `<div class="px home"><div class="stars">${"★".repeat(st)}${"☆".repeat(3 - st)}</div>
+    <h2 style="font-size:40px">${st === 3 ? "太棒了！" : st === 2 ? "很好！" : "加油！"}</h2><p>Đúng ngay lần đầu <b>${ok}/${n}</b> câu.</p>${summary()}
+    <div class="acts" style="justify-content:center"><button class="pbtn" id="again">↺ Chơi lại màn này</button>${G.lv < 3 ? `<button class="pbtn pri" id="nx">Màn ${G.lv + 2} ▶</button>` : `<button class="pbtn pri" id="hm">Về màn hình chính</button>`}</div></div>`;
+  bindTop(finish); $("#again").onclick = () => start(G.lv);
+  const nx = $("#nx"); if(nx) nx.onclick = () => start(G.lv + 1); const hm = $("#hm"); if(hm) hm.onclick = home;
+}
+function summary(){
+  const R = [["A 比 B + tính từ", "哥哥<b>比</b>弟弟高。"], ["A 比 B + 更 / 还 + tính từ", "爸爸<b>比</b>哥哥<b>还</b>高。 <s>很高</s>"], ["A 没有 B (那么) + tính từ", "弟弟<b>没有</b>哥哥<b>那么</b>高。"],
+    ["V得 + 比 B + tính từ / 比 B + V得 + tính từ", "哥哥跑得<b>比</b>弟弟快。= 哥哥<b>比</b>弟弟跑得快。"], ["… + 多了 / 得多 (hơn nhiều)", "今天<b>比</b>昨天热<b>多了</b>。"],
+    ["… + 一点儿 / 一些 (hơn một chút)", "咖啡<b>比</b>奶茶贵<b>一点儿</b>。"], ["… + số lượng cụ thể", "我<b>比</b>弟弟大<b>四岁</b>。"]];
+  return `<div class="sumt">${R.map(([a, b]) => `<div><small>${a}</small><span class="han">${b}</span></div>`).join("")}</div>`;
+}
+
+/* ======================= chơi cả lớp (phòng chơi đồng bộ – xem live.js) ======================= */
+window.LIVEGAME = {
+  id: "bi", title: "比一比！", def: "1",
+  sets: { "1": LV1, "2": LV2, "3": LV3, "4": LV4, "12": LV1.concat(LV2), "34": LV3.concat(LV4), "all": LV1.concat(LV2, LV3, LV4) },
+  names: { "1": "Màn 1 · Ai hơn? (bài 8)", "2": "Màn 2 · Không bằng (bài 9)", "3": "Màn 3 · Cuộc đua (bài 12)", "4": "Màn 4 · Hơn bao nhiêu? (bài 13)",
+    "12": "Màn 1 + 2 · bài 8–9 (16 câu)", "34": "Màn 3 + 4 · bài 12–13 (16 câu)", "all": "Cả 4 màn (32 câu)" },
+  setup(q, host){ G.done = false; stage(q, host ? null : n => G.tapName && G.tapName(n));
+    drawQA(q, (v, ok) => { if(v.b) v.b.classList.add("sel"); LV.send({ s: v.s, f: v.f, i: v.i }, ok); }); },
+  async play(q, tok){ await play(q, tok); },
+  show(q, v){ return q.t === "pick" ? "ABC"[v.i] + ". " + (q.opts[v.i] || "") : (v.s || "") + "。"; },
+  explain(q, v){ return explain(q, v); },
+  reveal(q){ showTags(); markRight(q); SUBS.forEach(s => s.sp && hop(s.sp)); const alt = altOf(q, q.ans[0]);
+    if(alt && alt.length && !$("#full .alt")){ const d = document.createElement("div"); d.className = "alt"; d.innerHTML = `✅ Cách nói khác cũng đúng: <span class="han">${alt.map(a => a + "。").join(" ")}</span>`; $("#full").appendChild(d); } },
+  full(q){ return [fullOf(q), q.py, q.vi]; },
+  summary(){ return summary(); }
+};
+document.addEventListener("keydown", e => { if(e.key === "Enter"){ const n = $("#next"); if(n && !n.hidden){ e.preventDefault(); n.click(); } } });
+preload().then(() => { if(!LV.boot()) home(); });
+</script>
+</body>
+</html>
