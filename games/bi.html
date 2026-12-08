@@ -198,17 +198,17 @@ const OFFICE_IN = [[245, 698], [330, 715], [620, 780]], HOME_IN = [[1560, 905], 
 const LV3 = [
   { scene: "track", race: RACE("ge", 3.6, "di", 6.2), f: [S, "比", S, ADJ("快", "慢"), DEG("多了", "得多", "很")],
     ans: ["哥哥比弟弟快多了", "哥哥比弟弟快得多", "弟弟比哥哥慢多了", "弟弟比哥哥慢得多"], py: "Gēge bǐ dìdi kuài duō le.", vi: "Anh trai nhanh hơn em trai nhiều.", tip: "Anh trai về đích trước rất xa → chênh nhiều: 多了 / 得多." },
-  { t: "tiles", scene: "track", race: RACE("dad", 4.4, "mom", 5.6), tiles: ["爸爸", "跑步", "跑得", "比", "妈妈", "快"], ans: ["爸爸跑步跑得比妈妈快", "爸爸跑步比妈妈跑得快"], py: "Bàba pǎobù pǎo de bǐ māma kuài.", vi: "Bố chạy bộ nhanh hơn mẹ.", tip: "Động từ có tân ngữ (跑步) thì lặp lại động từ: 跑步跑得…" },
+  { t: "tiles", scene: "track", race: RACE("dad", 4.4, "mom", 5.6), tiles: ["爸爸", "跑步", "跑得", "比", "妈妈", "快"], ans: ["爸爸跑步跑得比妈妈快", "爸爸跑步比妈妈跑得快", "爸爸比妈妈跑步跑得快"], py: "Bàba pǎobù pǎo de bǐ māma kuài.", vi: "Bố chạy bộ nhanh hơn mẹ.", tip: "Động từ có tân ngữ (跑步) thì lặp lại động từ: 跑步跑得…; 比妈妈 đứng trước 跑步, trước 跑得 hoặc sau 跑得 đều được." },
   { t: "tiles", scene: "office", cap: "Ai đến công ty sớm hơn?", walkers: [{ who: "me", nm: "我", path: [...OFFICE_IN, [1000, 815]], clock: "7:50" }, { who: "fr", nm: "朋友", path: [...OFFICE_IN, [740, 795]], clock: "8:10" }],
     tiles: ["我", "比", "朋友", "来得", "早"], ans: ["我比朋友来得早", "我来得比朋友早"], py: "Wǒ bǐ péngyou lái de zǎo.", vi: "Tôi đến sớm hơn bạn.", tip: "Bạn (我) đến lúc 7:50, bạn ấy 8:10." },
   { t: "tiles", scene: "house", cap: "Tan làm, ai về nhà muộn hơn?", walkers: [{ who: "mom", nm: "妈妈", path: [...HOME_IN, [430, 745]], clock: "5:30" }, { who: "dad", nm: "爸爸", path: [...HOME_IN, [800, 745]], clock: "7:00" }],
     tiles: ["爸爸", "比", "妈妈", "回来得", "晚"], ans: ["爸爸比妈妈回来得晚", "爸爸回来得比妈妈晚"], py: "Bàba bǐ māma huílái de wǎn.", vi: "Bố về muộn hơn mẹ.", tip: "Mẹ về lúc 5:30, bố về lúc 7:00." },
   { t: "tiles", scene: "room", perf: [{ who: "mom", act: "mom_sing", x: 560, say: "♪ 祝你生日快乐 ♪", stars: 5 }, { who: "dad", act: "dad_sing", x: 1110, say: "♪ 祝…你…生…♪ 😵", stars: 2 }],
-    tiles: ["妈妈", "唱歌", "唱得", "比", "爸爸", "好听"], ans: ["妈妈唱歌唱得比爸爸好听", "妈妈唱歌比爸爸唱得好听"], py: "Māma chàng gē chàng de bǐ bàba hǎotīng.", vi: "Mẹ hát hay hơn bố.", tip: "唱歌 có tân ngữ → lặp lại động từ: 唱歌唱得…" },
+    tiles: ["妈妈", "唱歌", "唱得", "比", "爸爸", "好听"], ans: ["妈妈唱歌唱得比爸爸好听", "妈妈唱歌比爸爸唱得好听", "妈妈比爸爸唱歌唱得好听"], py: "Māma chàng gē chàng de bǐ bàba hǎotīng.", vi: "Mẹ hát hay hơn bố.", tip: "唱歌 có tân ngữ → lặp lại động từ: 唱歌唱得…" },
   { scene: "room", perf: [{ who: "fr", act: "fr_tk", x: 560, say: "你好！我叫大卫，很高兴认识你！", stars: 5 }, { who: "me", act: "me_tk", x: 1110, say: "你…你好…我…我叫…", stars: 2 }],
     f: [S, "说汉语说得比", S, ADJ("好", "高", "贵")], ans: ["朋友说汉语说得比我好"], py: "Péngyou shuō Hànyǔ shuō de bǐ wǒ hǎo.", vi: "Bạn ấy nói tiếng Trung giỏi hơn tôi.", tip: "Bạn ấy nói trôi chảy, còn bạn (我) nói ngắc ngứ." },
   { t: "tiles", scene: "room", perf: [{ who: "di", act: "di_wr", x: 560, say: "你好", sayCls: "neat", stars: 5 }, { who: "ge", act: "ge_wr", x: 1110, say: "你好", sayCls: "messy", stars: 2 }],
-    tiles: ["弟弟", "写字", "写得", "比", "哥哥", "好看"], ans: ["弟弟写字写得比哥哥好看", "弟弟写字比哥哥写得好看"], py: "Dìdi xiě zì xiě de bǐ gēge hǎokàn.", vi: "Em trai viết chữ đẹp hơn anh trai.", tip: "写字 có tân ngữ → 写字写得… hoặc 写字比哥哥写得…" },
+    tiles: ["弟弟", "写字", "写得", "比", "哥哥", "好看"], ans: ["弟弟写字写得比哥哥好看", "弟弟写字比哥哥写得好看", "弟弟比哥哥写字写得好看"], py: "Dìdi xiě zì xiě de bǐ gēge hǎokàn.", vi: "Em trai viết chữ đẹp hơn anh trai.", tip: "写字 có tân ngữ → 写字写得… hoặc 写字比哥哥写得…" },
   { scene: "room", perf: [{ who: "dad", act: "dad_cook", x: 560, say: "好吃！😋", stars: 5 }, { who: "mom", act: "mom_cook", x: 1110, say: "啊！😱", stars: 1 }],
     f: [S, "做饭做得比", S, ADJ("好吃", "好听", "好看"), DEG("多了", "很", "—")], ans: ["爸爸做饭做得比妈妈好吃多了", "爸爸做饭做得比妈妈好吃"], py: "Bàba zuò fàn zuò de bǐ māma hǎochī duō le.", vi: "Bố nấu ăn ngon hơn mẹ nhiều.", tip: "Món của bố ngon (5 sao), món của mẹ bị cháy (1 sao)." }
 ];
@@ -360,7 +360,7 @@ function drawQA(q, onAns){
   } else {
     const order = [...q.tiles.keys()].sort(() => Math.random() - .5); if(order.every((v, i) => v === i)) order.reverse();
     G.pool = order.map(i => q.tiles[i]); G.line = [];
-    A.innerHTML = `${cap}<div class="cap">Bấm thẻ để xếp câu · bấm thẻ trong câu để bỏ ra</div>${q.ans.length > 1 ? `<div class="cap" style="color:var(--accent);font-weight:700">💡 Câu này có <b>2 cách xếp đúng</b>.</div>` : ""}
+    A.innerHTML = `${cap}<div class="cap">Bấm thẻ để xếp câu · bấm thẻ trong câu để bỏ ra</div>${q.ans.length > 1 ? `<div class="cap" style="color:var(--accent);font-weight:700">💡 Câu này có <b>${q.ans.length} cách xếp đúng</b>.</div>` : ""}
       <div class="line" id="line"></div><div class="pool" id="pool"></div>
       <div class="acts" style="justify-content:flex-start"><button class="pbtn" id="clr">↺ Xếp lại</button><button class="pbtn pri" id="chk" disabled>Kiểm tra</button></div>`;
     const draw = () => { const t = (w, i, k) => `<button class="tile" data-${k}="${i}">${w}</button>`;
