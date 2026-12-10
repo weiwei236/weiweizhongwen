@@ -227,7 +227,7 @@ const DIR = "quxiang/";
 const W = 1672, H = 941, RES = 4;
 const SCENES = { room: { bg: "room.webp", k: 4.4, depth: [600, 3.9, 920, 4.9], y: 880, ps: 1.25 }, shop: { bg: "shop.webp", k: 7, y: 500 },
   track: { bg: "track.webp", k: 3.5 }, sky: { bg: "track.webp", k: 2.9 },
-  house: { bg: "house.webp", k: 2.45 }, bedroom: { bg: "bedroom.webp", k: 4.2, y: 890, ps: 1.15 }, field: { bg: "field.webp", k: 4.1, y: 860, ps: 1.15 }, map: { bg: "map.webp", k: 4 }, office: { bg: "office.webp", k: 4.2, depth: [700, 3.8, 900, 4.6] } };
+  house: { bg: "house.webp", k: 2.45 }, bedroom: { bg: "bedroom.webp", k: 4.2, y: 895, ps: 1.55 }, field: { bg: "field.webp", k: 4.1, y: 860, ps: 1.15 }, map: { bg: "map.webp", k: 4 }, office: { bg: "office.webp", k: 4.2, depth: [700, 3.8, 900, 4.6] } };
 const kAt = y => { const d = SC.depth; if(!d) return SC.k; const t = Math.max(0, Math.min(1, (y - d[0]) / (d[2] - d[0]))); return d[1] + (d[3] - d[1]) * t; };
 const WHO = { me: "我", mom: "妈妈", dad: "爸爸", ge: "哥哥", di: "弟弟", fr: "朋友", tea: "老师", ye: "爷爷", nai: "奶奶", dog: "小狗", cat: "小猫", boy: "那个男孩儿", mt: "我", ft: "朋友" };
 const RUNNERS = ["ge", "di", "dog", "mom", "dad"];
@@ -258,10 +258,10 @@ const P = {
   frTalk: { who: "fr", act: "fr_tk", say: "你好！我叫大卫，很高兴认识你！", stars: 5 }, meTalk: { who: "me", act: "me_tk", say: "你…你好…我…我叫…", stars: 2 },
   diWrite: { who: "di", act: "di_wr", say: "你好", sayCls: "neat", stars: 5 }, geWrite: { who: "ge", act: "ge_wr", say: "你好", sayCls: "messy", stars: 1 },
   dadCook: { who: "dad", act: "dad_cook", say: "好吃！😋", stars: 5 }, momCook: { who: "mom", act: "mom_cook", say: "啊！😱", stars: 1 },
-  diPaint: { who: "di", act: "di_pt", say: "🎨 ✨", seq: [0, 1, 1, 0, 1, 1, 2, 2, 2], stars: 5, sc: 1.2 }, gePaint: { who: "ge", act: "ge_pt", say: "🎨 😵", seq: [0, 0, 1, 1, 0, 1, 2, 2, 2], stars: 1, sc: 1.2 },
-  geSleep: { who: "ge", act: "ge_sl", say: "💤", seq: [0, 0, 1, 1, 2, 2, 1, 1, 2], stars: 5, scene: "bedroom", sc: 1.3 }, dadSleep: { who: "dad", act: "dad_sl", say: "😩 …", seq: [0, 0, 1, 1, 0, 1, 2, 2, 2], stars: 1, scene: "bedroom", sc: 1.3 },
-  diWake: { who: "di", act: "di_wk", say: "🕕 6:00", seq: [0, 0, 0, 1, 1, 2, 2, 2, 2], stars: 5, scene: "bedroom", sc: 1.25 },
-  geEat: { who: "ge", act: "ge_eat", say: "🍚🍚🍚", seq: [0, 1, 0, 1, 0, 1, 2, 2, 2], stars: 5, sc: 1.35 }, momEat: { who: "mom", act: "mom_eat", say: "🍚", seq: [0, 0, 1, 1, 1, 2, 2, 2, 2], stars: 1, sc: 1.35 },
+  diPaint: { who: "di", act: "di_pt", say: "🎨 ✨", seq: [0, 1, 1, 0, 1, 1, 2, 2, 2], stars: 5 }, gePaint: { who: "ge", act: "ge_pt", say: "🎨 😵", seq: [0, 0, 1, 1, 0, 1, 2, 2, 2], stars: 1 },
+  geSleep: { who: "ge", act: "ge_sl", say: "💤", seq: [0, 0, 1, 1, 2, 2, 1, 1, 2], stars: 5, scene: "bedroom" }, dadSleep: { who: "dad", act: "dad_sl", say: "😩 …", seq: [0, 0, 1, 1, 0, 1, 2, 2, 2], stars: 1, scene: "bedroom" },
+  diWake: { who: "di", act: "di_wk", say: "🕕 6:00", seq: [0, 0, 0, 1, 1, 2, 2, 2, 2], stars: 5, scene: "bedroom" },
+  geEat: { who: "ge", act: "ge_eat", say: "🍚🍚🍚", seq: [0, 1, 0, 1, 0, 1, 2, 2, 2], stars: 5 }, momEat: { who: "mom", act: "mom_eat", say: "🍚", seq: [0, 0, 1, 1, 1, 2, 2, 2, 2], stars: 1 },
   geKick: { who: "ge", act: "ge_kick", say: "⚽ 好球！", seq: [0, 0, 1, 1, 2, 2, 2, 2], fx: "goal", stars: 5 }, diKick: { who: "di", act: "di_kick", say: "⚽ 😅", seq: [0, 0, 1, 1, 2, 2, 2, 2], fx: "miss", stars: 1 }
 };
 const SCN = p => p.scene || (p.fx ? "field" : "room");
@@ -269,8 +269,8 @@ const ONE = (p, x) => [{ ...p, x: x || (p.scene === "bedroom" ? 560 : p.fx ? 560
 const SOLO = p => ({ scene: SCN(p), perf: ONE(p) });
 const ASK = (p, text) => ({ scene: SCN(p), perf: [{ ...p, x: p.scene === "bedroom" ? 520 : 600 }, { who: "tea", x: 1250 }], ask: { i: 1, text } });
 /* bán táo: ông bà đứng SAU quầy (che phần dưới), giỏ táo đặt trên quầy kèm giá */
-const SELL = [{ who: "ye", x: 560, y: 690, sc: .95, clipY: 492, nm: "爷爷", label: 1, ly: 600 }, { who: "nai", x: 1180, y: 690, sc: .95, clipY: 492, nm: "奶奶", label: 1, ly: 600 },
-  { it: "fruit", x: 770, y: 540, sc: .85, z: 3000, tag: "苹果 2块" }, { it: "fruit", x: 1390, y: 540, sc: .85, z: 3000, tag: "苹果 10块" }];
+const SELL = [{ who: "ye", x: 420, y: 880, sc: .86, nm: "爷爷", label: 1 }, { who: "nai", x: 1090, y: 880, sc: .86, nm: "奶奶", label: 1 },
+  { it: "fruit", x: 660, y: 540, sc: .85, tag: "苹果 2块" }, { it: "fruit", x: 1330, y: 540, sc: .85, tag: "苹果 10块" }];
 const OFFICE = { scene: "office", walkers: [{ who: "me", nm: "我", path: [[245, 698], [330, 715], [620, 780], [1000, 815]], clock: "7:50" }, { who: "fr", nm: "朋友", path: [[245, 698], [330, 715], [620, 780], [740, 795]], clock: "9:30" }] };
 const VB = o("", "—", "不"), V = (...xs) => o("Động từ", ...xs), DG = o("很 / 不", "很", "不");
 const FR = (vs, adjs) => [S, V(...vs), "得", DG, ADJ(...adjs)];
