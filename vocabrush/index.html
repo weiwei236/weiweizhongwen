@@ -199,6 +199,28 @@ input.big:focus{border-color:var(--baby-deep)}
 .big-emoji{font-size:70px;line-height:1}
 .praise{font-family:"Baloo 2";font-weight:700;font-size:22px;color:var(--baby-deep);margin-top:10px}
 
+/* Roster (setup) */
+.roster{border-top:2px dashed var(--baby-2);margin-top:14px;padding-top:12px}
+.roster textarea{width:100%;min-height:120px;font:inherit;font-size:14px;padding:10px;border-radius:12px;border:2px solid var(--baby-2);outline:none;resize:vertical}
+.roster textarea:focus{border-color:var(--baby-deep)}
+.clsbox{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.clsbox label{display:flex;align-items:center;gap:6px;background:var(--baby-3);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;cursor:pointer}
+.clsbox input{accent-color:var(--baby-deep)}
+/* Student pickers */
+#pjoin .card{width:min(520px,94vw)}
+.steph{font-family:"Baloo 2";font-weight:800;font-size:22px;color:var(--navy);display:flex;align-items:center;gap:8px;justify-content:center}
+.steph .back{background:var(--baby-3);color:var(--navy);border-radius:10px;padding:2px 12px;font-weight:800;font-size:18px}
+.pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.pickgrid button{font-family:"Baloo 2";font-weight:800;font-size:24px;padding:14px 8px;border-radius:16px;background:var(--baby-3);color:var(--navy);box-shadow:0 4px 0 #9cc6de}
+.pickgrid button:active{transform:translateY(3px);box-shadow:0 1px 0 #9cc6de}
+.namelist{display:flex;flex-direction:column;gap:8px;max-height:42vh;overflow:auto;padding:4px}
+.namelist button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;font-weight:700;font-size:17px;padding:12px 16px;border-radius:14px;background:#fff;border:2px solid var(--baby-2);color:var(--navy);flex:none}
+.namelist button.sel{background:var(--baby-deep);border-color:var(--baby-deep);color:#fff}
+.namelist button:disabled{opacity:.55;cursor:not-allowed;background:#F1F5F9}
+.namelist button small{font-size:12px;font-weight:700;white-space:nowrap}
+.search{width:100%;font:inherit;font-size:16px;padding:10px 14px;border-radius:12px;border:2px solid var(--baby-2);outline:none}
+.clsbadge{display:inline-block;font-family:"Be Vietnam Pro";font-size:.62em;font-weight:700;background:var(--baby-3);color:var(--baby-deep);border-radius:8px;padding:1px 8px;margin-left:8px;vertical-align:middle;white-space:nowrap}
+.mtable .reset{font-size:12px;font-weight:700;background:#FFE3E7;color:#C44E5F;border-radius:999px;padding:3px 9px;margin-top:4px}
 /* Teacher monitor drawer */
 .monbtn{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:30;display:none}
 .monbtn:active{transform:translate(-50%,4px)}
@@ -280,6 +302,19 @@ body.teacher.inroom .monbtn{display:block}
     </div>
     <label class="check"><input type="checkbox" id="optShuffle" checked> Mỗi học sinh nhận thứ tự câu hỏi khác nhau</label>
     <label class="check"><input type="checkbox" id="optMusic" checked> Bật nhạc nền và hiệu ứng âm thanh</label>
+    <div class="roster">
+      <label class="check"><input type="checkbox" id="optRoster"> 👥 Học sinh chọn tên có sẵn (mỗi tên chỉ làm 1 lần)</label>
+      <div id="rosterBox" class="hidden">
+        <textarea id="rosterTxt" placeholder="Mỗi dòng: Lớp, Họ tên  (hoặc copy 2 cột Lớp – Họ tên từ Excel rồi dán vào)&#10;10A, Nguyễn Minh Anh&#10;10A, Trần Bảo Ngọc&#10;10B, Lê Văn Tuấn"></textarea>
+        <div class="row" style="margin-top:8px">
+          <label class="btn light" style="font-size:15px;padding:7px 14px">📂 Nạp danh sách từ Excel<input type="file" id="rosterFile" accept=".xlsx,.xls,.csv" hidden></label>
+          <span class="muted small" id="rosterSum" style="font-weight:700"></span>
+        </div>
+        <div class="muted small" style="font-weight:700;margin-top:10px">Lớp được vào phòng này:</div>
+        <div class="clsbox" id="clsBox"></div>
+        <div class="muted small" style="margin-top:6px">Danh sách được lưu trên trình duyệt này, lần sau không cần nhập lại.</div>
+      </div>
+    </div>
     <div class="row" style="margin-top:6px">
       <label class="btn light" style="font-size:16px;padding:9px 16px">📂 Đổi bộ câu hỏi (.xlsx)
         <input type="file" id="fileIn" accept=".xlsx,.xls,.csv" hidden>
@@ -330,6 +365,7 @@ body.teacher.inroom .monbtn{display:block}
     <div class="stat"><b id="stPlaying">0</b><span>đang chơi</span></div>
     <div class="stat"><b id="stDone">0</b><span>đã hoàn thành</span></div>
     <div class="stat"><b id="stAcc">0%</b><span>tỉ lệ đúng trung bình</span></div>
+    <div class="stat" id="stNotYetBox"><b id="stNotYet">0</b><span>chưa vào làm</span></div>
   </div>
   <div class="livelist" id="liveList"></div>
   <img class="chibi corner-chibi bob" data-chibi="wave" alt="">
@@ -351,9 +387,25 @@ body.teacher.inroom .monbtn{display:block}
   <img class="chibi pchibi bob" data-chibi="wave" alt="Mr.Vincy">
   <div class="card">
     <div class="brand" style="justify-content:center"><span class="mr">Mr.Vincy</span><span class="game">Vocab Rush</span></div>
-    <input class="big" type="tel" id="inPin" placeholder="Mã PIN" maxlength="6" inputmode="numeric" autocomplete="off">
-    <input class="big" type="text" id="inName" placeholder="Tên của bạn" maxlength="18" autocomplete="off">
-    <button class="btn blue" id="joinBtn" style="width:100%;font-size:24px;padding:14px">Vào chơi!</button>
+    <div id="stPin">
+      <input class="big" type="tel" id="inPin" placeholder="Mã PIN" maxlength="6" inputmode="numeric" autocomplete="off">
+      <button class="btn blue" id="pinBtn" style="width:100%;font-size:24px;padding:14px;margin-top:12px">Tiếp tục ▶</button>
+    </div>
+    <div id="stFree" class="hidden">
+      <input class="big" type="text" id="inName" placeholder="Tên của bạn" maxlength="18" autocomplete="off">
+      <button class="btn blue" id="joinBtn" style="width:100%;font-size:24px;padding:14px;margin-top:12px">Vào chơi!</button>
+    </div>
+    <div id="stClass" class="hidden">
+      <button class="btn blue hidden" id="resumeBtn" style="width:100%;font-size:18px;margin-bottom:14px"></button>
+      <div class="steph" style="margin-bottom:12px">Em học lớp nào?</div>
+      <div class="pickgrid" id="classGrid"></div>
+    </div>
+    <div id="stName" class="hidden">
+      <div class="steph" style="margin-bottom:10px"><button class="back" id="backCls">←</button> Lớp <span id="selCls"></span> · chọn tên em</div>
+      <input class="search" id="nameSearch" placeholder="🔍 Tìm tên…" autocomplete="off">
+      <div class="namelist" id="nameGrid" style="margin-top:10px"></div>
+      <button class="btn blue" id="confirmName" style="width:100%;font-size:20px;margin-top:12px" disabled>Chọn tên của em</button>
+    </div>
     <div class="err" id="joinErr"></div>
   </div>
   <button class="btn light sm" data-back style="margin-top:16px">← Quay lại</button>
@@ -461,7 +513,8 @@ function baseUrl(){ return location.origin + location.pathname; }
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 const fmt = n => Number(n||0).toLocaleString("vi-VN");
-function cleanName(s){ return String(s||"").replace(/[\u0000-\u001f<>]/g,"").replace(/\s+/g," ").trim().slice(0,18); }
+function cleanName(s,max=40){ return String(s||"").replace(/[\u0000-\u001f<>]/g,"").replace(/\s+/g," ").trim().slice(0,max); }
+function clsBadge(p){ return p.cls ? el("span","clsbadge",p.cls) : document.createTextNode(""); }
 $$("img[data-chibi]").forEach(i=>i.src=CHIBI[i.dataset.chibi]);
 
 /* ===================== MUSIC (Web Audio, no files needed) ===================== */
@@ -635,7 +688,7 @@ function cyrb53(str,seed=7){ let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed; for(let 
 function isTeacher(){ try{ return sessionStorage.getItem("vr-teacher")===TEACHER_HASH; }catch(e){ return H.logged; } }
 function enterSetup(){ document.body.classList.add("teacher"); renderQuizInfo(); show("setup"); }
 $("#goHost").onclick=()=>{ if(isTeacher()) enterSetup(); else { show("tlogin"); $("#tErr").textContent=""; $("#tPass").value=""; setTimeout(()=>$("#tPass").focus(),50); } };
-$("#goPlayer").onclick=()=>{ show("pjoin"); $("#inPin").focus(); };
+$("#goPlayer").onclick=()=>{ show("pjoin"); joinStep("stPin"); $("#joinErr").textContent=""; $("#inPin").focus(); };
 $("#tPass").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#tLoginBtn").click(); });
 $("#tLoginBtn").onclick=()=>{
   if(cyrb53($("#tPass").value.trim())===TEACHER_HASH){ H.logged=true; try{ sessionStorage.setItem("vr-teacher",TEACHER_HASH); }catch(e){} enterSetup(); }
@@ -668,10 +721,71 @@ $("#fileIn").onchange=async e=>{
   e.target.value="";
 };
 
+/* ---- Class roster (danh sách học sinh) ---- */
+H.roster=[]; H.allowed=new Set();
+function parseRosterText(txt){
+  const out=[], seen=new Set();
+  for(let line of String(txt).split(/\r?\n/)){
+    line=line.trim(); if(!line) continue;
+    let parts=line.split(/\t|;|,/).map(x=>x.trim()).filter(Boolean);
+    if(parts.length>=3 && /^\d+$/.test(parts[0])) parts=parts.slice(1);          // bỏ cột STT
+    if(parts.length<2) continue;
+    if(/^(lớp|lop|class)$/i.test(parts[0]) || /^(họ\s*tên|ho\s*ten|tên|ten|name)$/i.test(parts[1])) continue; // dòng tiêu đề
+    const cls=cleanName(parts[0],12), name=cleanName(parts.slice(1).join(" "));
+    const k=cls+"|"+name; if(cls && name && !seen.has(k)){ seen.add(k); out.push({cls,name}); }
+  }
+  return out;
+}
+function rosterClasses(){ return [...new Set(H.roster.map(r=>r.cls))]; }
+function saveRoster(){ try{ localStorage.setItem("vr-roster",JSON.stringify({txt:$("#rosterTxt").value,on:$("#optRoster").checked,off:[...rosterClasses()].filter(c=>!H.allowed.has(c))})); }catch(e){} }
+function refreshRoster(keepAllowed){
+  H.roster=parseRosterText($("#rosterTxt").value);
+  const classes=rosterClasses(), prevOff=keepAllowed||[];
+  H.allowed=new Set(classes.filter(c=>!prevOff.includes(c)));
+  $("#rosterSum").textContent = H.roster.length ? `${classes.length} lớp · ${H.roster.length} học sinh` : "Chưa có học sinh nào";
+  const box=$("#clsBox"); box.innerHTML="";
+  classes.forEach(c=>{ const l=el("label"); const cb=el("input"); cb.type="checkbox"; cb.checked=H.allowed.has(c);
+    cb.onchange=()=>{ if(cb.checked) H.allowed.add(c); else H.allowed.delete(c); saveRoster(); };
+    l.append(cb, c+" ("+H.roster.filter(r=>r.cls===c).length+")"); box.appendChild(l); });
+}
+$("#optRoster").onchange=()=>{ $("#rosterBox").classList.toggle("hidden",!$("#optRoster").checked); saveRoster(); };
+$("#rosterTxt").addEventListener("input",()=>{ const off=rosterClasses().filter(c=>!H.allowed.has(c)); refreshRoster(off); saveRoster(); });
+$("#rosterFile").onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{
+    if(!window.XLSX) await loadScript("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js");
+    const wb=XLSX.read(await f.arrayBuffer());
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:""});
+    let ci=-1, ni=-1, start=0;
+    for(let r=0;r<Math.min(rows.length,10);r++){ const hd=rows[r].map(c=>String(c).toLowerCase().trim());
+      const a=hd.findIndex(c=>/^(lớp|lop|class)/.test(c)), b=hd.findIndex(c=>/(họ.*tên|ho.*ten|^tên|^ten|name)/.test(c));
+      if(a>=0&&b>=0){ ci=a; ni=b; start=r+1; break; } }
+    let lines;
+    if(ci>=0) lines=rows.slice(start).map(r=>[r[ci],r[ni]]);
+    else lines=rows.map(r=>r.filter(c=>String(c).trim()!==""));
+    const txt=lines.filter(r=>r.length>=2).map(r=>r.map(c=>String(c).trim()).join("\t")).join("\n");
+    $("#rosterTxt").value=($("#rosterTxt").value.trim()?$("#rosterTxt").value.trim()+"\n":"")+txt;
+    refreshRoster(); saveRoster(); toast("Đã nạp danh sách ✔");
+  }catch(err){ toast("Không đọc được file. File cần có cột Lớp và cột Họ tên."); }
+  e.target.value="";
+};
+(function loadRoster(){ try{ const d=JSON.parse(localStorage.getItem("vr-roster")||"null"); if(d){ $("#rosterTxt").value=d.txt||""; $("#optRoster").checked=!!d.on; $("#rosterBox").classList.toggle("hidden",!d.on); refreshRoster(d.off||[]); } else refreshRoster(); }catch(e){ refreshRoster(); } })();
+function rosterMsg(){
+  if(!H.listMode) return {t:"roster",mode:"free"};
+  const classes=[];
+  for(const c of rosterClasses()){ if(!H.allowed.has(c)) continue;
+    classes.push({cls:c,names:H.roster.filter(r=>r.cls===c).map(r=>{ const p=H.players.get(c+"|"+r.name); return [r.name, p ? (p.state==="done"?2:1) : 0]; })}); }
+  return {t:"roster",mode:"list",classes};
+}
+
 /* ---- Create room ---- */
 $("#createRoom").onclick=async ()=>{
   Sound.unlock(); Sound.setOn($("#optMusic").checked);
-  const btn=$("#createRoom"); btn.disabled=true; btn.textContent="Đang tạo phòng…"; $("#setupErr").textContent="";
+  const btn=$("#createRoom");
+  H.listMode=$("#optRoster").checked;
+  if(H.listMode){ refreshRoster(rosterClasses().filter(c=>!H.allowed.has(c))); if(!H.roster.some(r=>H.allowed.has(r.cls))){ $("#setupErr").textContent="Danh sách học sinh đang trống (hoặc chưa chọn lớp nào). Hãy nhập danh sách hoặc bỏ chọn ô “Học sinh chọn tên có sẵn”."; return; } }
+  H.rosterSet=new Set(H.roster.filter(r=>H.allowed.has(r.cls)).map(r=>r.cls+"|"+r.name));
+  btn.disabled=true; btn.textContent="Đang tạo phòng…"; $("#setupErr").textContent="";
   try{ H.tr=await hostTransport(hostOnMsg, hostOnClose); H.pin=H.tr.pin; }
   catch(e){ $("#setupErr").textContent="Không kết nối được máy chủ trò chơi. Kiểm tra Internet rồi thử lại. (mã lỗi: "+e+")"; btn.disabled=false; btn.textContent="Tạo phòng →"; return; }
   btn.disabled=false; btn.textContent="Tạo phòng →";
@@ -693,14 +807,14 @@ function enterLobby(){
 function renderPlayers(){
   const list=$("#playerList"); list.innerHTML="";
   const ps=[...H.players.values()].filter(p=>p.online);
-  ps.forEach(p=>{ const c=el("button","chip",p.name); c.title="Bấm để mời ra"; c.onclick=()=>kick(p.name); list.appendChild(c); });
+  ps.forEach(p=>{ const c=el("button","chip",p.name); c.appendChild(clsBadge(p)); c.title="Bấm để mời ra"; c.onclick=()=>kick(p.key); list.appendChild(c); });
   $("#pcount").textContent=ps.length;
   $("#waitTxt").classList.toggle("hidden",ps.length>0);
 }
-function kick(name){
-  const p=H.players.get(name); if(!p) return;
-  if(p.conn){ H.tr.send(p.conn,{t:"kicked"}); H.byConn.delete(p.conn); }
-  H.players.delete(name); renderPlayers(); scheduleRender();
+function kick(key,msg){
+  const p=H.players.get(key); if(!p) return;
+  if(p.conn){ H.tr.send(p.conn,{t:"kicked",msg}); H.byConn.delete(p.conn); }
+  H.players.delete(key); renderPlayers(); scheduleRender(); H.monSig=null; renderMonitor(true);
 }
 
 /* ---- per-player game state (self-paced) ---- */
@@ -738,16 +852,23 @@ function scheduleRankPush(){ if(rankPushT) return; rankPushT=setTimeout(()=>{ ra
 
 function hostOnMsg(connId,msg){
   if(!msg||typeof msg!=="object") return;
+  if(msg.t==="hello"){ H.tr.send(connId,rosterMsg()); return; }
   if(msg.t==="join"){
-    const name=cleanName(msg.name);
-    if(!name){ H.tr.send(connId,{t:"error",msg:"Tên không hợp lệ."}); return; }
-    let p=H.players.get(name);
-    if(p && p.online && p.conn!==connId){ H.tr.send(connId,{t:"error",msg:"Tên này đã có người dùng, hãy chọn tên khác."}); return; }
+    const name=cleanName(msg.name, H.listMode?40:18), cls=H.listMode?cleanName(msg.cls,12):"";
+    const fail=(m,code)=>H.tr.send(connId,{t:"error",msg:m,code});
+    if(!name){ fail("Tên không hợp lệ."); return; }
+    if(H.listMode && !H.rosterSet.has(cls+"|"+name)){ fail("Tên này không có trong danh sách lớp.","taken"); return; }
+    const key=H.listMode?cls+"|"+name:name;
+    let p=H.players.get(key);
+    if(p){
+      if(H.listMode && msg.token!==p.token){ fail("Tên này đã có bạn chọn rồi. Nếu đây đúng là tên của em, hãy báo thầy cô bấm “Cho làm lại”.","taken"); return; }
+      if(!H.listMode && p.online && p.conn!==connId){ fail("Tên này đã có người dùng, hãy chọn tên khác."); return; }
+    }
     const isNew=!p;
-    if(!p){ p={name}; resetPlayer(p); H.players.set(name,p); }
-    if(p.conn) H.byConn.delete(p.conn);
-    p.conn=connId; p.online=true; H.byConn.set(connId,name);
-    H.tr.send(connId,{t:"joined",name,score:p.score,started:H.phase==="playing"});
+    if(!p){ p={name,cls,key,token:rid()+rid()}; resetPlayer(p); H.players.set(key,p); }
+    if(p.conn && p.conn!==connId){ if(p.online) H.tr.send(p.conn,{t:"kicked",msg:"Tên của em vừa được mở trên một máy khác."}); H.byConn.delete(p.conn); }
+    p.conn=connId; p.online=true; H.byConn.set(connId,key);
+    H.tr.send(connId,{t:"joined",name,cls,token:p.token,score:p.score,started:H.phase==="playing"});
     if(H.phase==="lobby"){ if(isNew) Sound.sfx("join"); renderPlayers(); }
     syncPlayer(p); scheduleRender();
     return;
@@ -783,6 +904,7 @@ $("#startGame").onclick=()=>{
   H.phase="playing";
   for(const p of H.players.values()){ resetPlayer(p); if(p.online) sendQuestion(p); }
   $("#endGame").textContent="Kết thúc & vinh danh 🏆"; $("#endGame").onclick=endGame;
+  $("#stNotYetBox").classList.toggle("hidden",!H.listMode);
   show("live"); renderLive(); Sound.play("board");
 };
 let renderT=null;
@@ -794,12 +916,13 @@ function renderLive(){
   $("#stPlaying").textContent=playing; $("#stDone").textContent=done+"/"+ranked.length; $("#stAcc").textContent=(ans?Math.round(cor/ans*100):0)+"%";
   ranked.forEach((p,i)=>{
     const r=el("div","lrow");
-    const nm=el("span","nm"+(p.online||p.state==="done"?"":" off"),p.name+(p.state==="done"?" 🏁":""));
+    const nm=el("span","nm"+(p.online||p.state==="done"?"":" off"),p.name+(p.state==="done"?" 🏁":"")); nm.appendChild(clsBadge(p));
     const pc=el("div","pcell"); const bar=el("div","prog"+(p.state==="done"?" done":"")); const fill=el("i"); fill.style.width=(p.pos/p.order.length*100)+"%"; bar.appendChild(fill);
     pc.append(bar,el("div","ptxt",p.state==="done"?"Đã hoàn thành":`Câu ${Math.min(p.pos+1,p.order.length)}/${p.order.length}`+(p.online?"":" · mất kết nối")));
     r.append(el("span","rk",i+1),nm,pc,el("span","ok","✔ "+p.correctCount),el("span","sc",fmt(p.score)));
     list.appendChild(r);
   });
+  if(H.listMode){ const notYet=H.rosterSet.size-ranked.filter(p=>H.rosterSet.has(p.key)).length; $("#stNotYet").textContent=notYet; }
   if(!ranked.length) list.appendChild(el("div","emptylive","Chưa có học sinh nào. Học sinh vào trang và nhập mã PIN là chơi được ngay!"));
   if(H.phase==="playing" && ranked.length && done===ranked.length && !H.allDoneToast){ H.allDoneToast=true; toast("🎉 Tất cả học sinh đã hoàn thành! Bấm “Kết thúc & vinh danh”.",5000); }
   if(done<ranked.length) H.allDoneToast=false;
@@ -815,7 +938,7 @@ async function showPodium(){
   const ranked=rankList(), pod=$("#pod"); pod.innerHTML="";
   const cols={};
   [[1,"p2","🥈"],[0,"p1","🥇"],[2,"p3","🥉"]].forEach(([idx,cls,medal])=>{ const p=ranked[idx]; const c=el("div","pcol "+cls);
-    if(p) c.append(el("div","medal",medal),el("div","nm",p.name),el("div","sc",fmt(p.score)+" điểm"));
+    if(p){ const nm=el("div","nm",p.name); nm.appendChild(clsBadge(p)); c.append(el("div","medal",medal),nm,el("div","sc",fmt(p.score)+" điểm")); }
     c.appendChild(el("div","blk",idx+1)); pod.appendChild(c); cols[idx]=c; });
   Sound.sfx("gong"); await sleep(900); cols[2].classList.add("show");
   await sleep(1100); cols[1].classList.add("show"); Sound.sfx("join");
@@ -824,7 +947,7 @@ async function showPodium(){
 }
 $("#fullBoard").onclick=()=>{ renderLive(); $("#endGame").textContent="← Vinh danh"; $("#endGame").onclick=()=>show("podium"); show("live"); };
 $("#playAgain").onclick=()=>{
-  for(const p of [...H.players.values()]){ if(!p.online){ H.players.delete(p.name); continue; } p.comment=""; p.draft=""; resetPlayer(p); }
+  for(const p of [...H.players.values()]){ if(!p.online){ H.players.delete(p.key); continue; } p.comment=""; p.draft=""; resetPlayer(p); }
   for(const p of H.players.values()) send(p,{t:"wait",reset:true,title:"Ván mới!",msg:"Chờ thầy cô bấm bắt đầu nhé."});
   enterLobby();
 };
@@ -842,16 +965,19 @@ function renderMonitor(force){
   [["🟢 Online",online+"/"+ranked.length],["🏁 Hoàn thành",ranked.filter(p=>p.state==="done").length+"/"+ranked.length],["🎯 Tỉ lệ đúng TB",(ans?Math.round(cor/ans*100):0)+"%"]]
     .forEach(([k,v])=>{ const s=el("span","s"); s.append(k+": ",el("b","",v)); st.appendChild(s); });
   if(!force && document.activeElement?.dataset?.cmt) return;
-  const sig=JSON.stringify(ranked.map(p=>[p.name,p.online,p.score,p.pos,p.state,p.comment]));
+  const sig=JSON.stringify(ranked.map(p=>[p.key,p.online,p.score,p.pos,p.state,p.comment]));
   if(!force && sig===H.monSig) return; H.monSig=sig;
   const body=$("#monRows"); body.innerHTML="";
   const nQ=H.quiz.questions.length;
   ranked.forEach((p,i)=>{
     const tr=document.createElement("tr");
-    const nm=el("td","nm"); nm.append(el("span","dot"+(p.online?" on":"")),document.createTextNode(p.name));
+    const nm=el("td","nm"); nm.append(el("span","dot"+(p.online?" on":"")),document.createTextNode(p.name),clsBadge(p));
+    if(H.listMode){ const rb=el("button","reset","↺ Cho làm lại"); rb.title="Xoá kết quả, mở khoá tên này để em chọn lại (vd: đổi máy)";
+      rb.onclick=()=>{ if(confirm("Xoá kết quả của "+p.name+" và mở khoá tên để em làm lại?")) kick(p.key,"Thầy cô đã mở lại tên của em. Hãy chọn tên để làm lại nhé."); };
+      nm.appendChild(el("br")); nm.appendChild(rb); }
     const hist=el("div","hist"); for(let k=0;k<nQ;k++) hist.appendChild(el("i",p.hist?.[k]||""));
     const histTd=el("td"); histTd.appendChild(hist);
-    const ci=el("input"); ci.placeholder="Write a message…"; ci.maxLength=200; ci.dataset.cmt=p.name; ci.value=p.draft||""; ci.oninput=()=>p.draft=ci.value;
+    const ci=el("input"); ci.placeholder="Write a message…"; ci.maxLength=200; ci.dataset.cmt=p.key; ci.value=p.draft||""; ci.oninput=()=>p.draft=ci.value;
     const cb=el("button","","Gửi");
     const go=()=>{ const t=ci.value.trim(); if(!t) return; p.draft=""; sendComment(p,t); };
     cb.onclick=go; ci.onkeydown=e=>{ if(e.key==="Enter") go(); };
@@ -870,10 +996,11 @@ $("#allCmtBtn").onclick=()=>{ const t=$("#allCmt").value.trim(); if(!t) return; 
 $("#allCmt").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#allCmtBtn").click(); });
 $("#exportBtn").onclick=()=>{
   const qs=H.quiz.questions, ranked=rankList();
-  const head=["Hạng","Học sinh","Điểm","Số câu đúng","Số câu đã làm",...qs.map((_,i)=>"Câu "+(i+1)),"Nhận xét"];
+  const head=["Hạng","Lớp","Học sinh","Điểm","Số câu đúng","Số câu đã làm",...qs.map((_,i)=>"Câu "+(i+1)),"Nhận xét"];
   const lab={c:"Đúng",w:"Sai",t:"Hết giờ"};
-  const rows=ranked.map((p,i)=>[i+1,p.name,p.score,p.correctCount,p.answered,...qs.map((_,k)=>lab[p.hist?.[k]]||""),p.comment||""]);
-  const qrow=["","Nội dung câu hỏi","","","",...qs.map(q=>q.q),""];
+  const rows=ranked.map((p,i)=>[i+1,p.cls||"",p.name,p.score,p.correctCount,p.answered,...qs.map((_,k)=>lab[p.hist?.[k]]||""),p.comment||""]);
+  if(H.listMode) H.roster.filter(r=>H.rosterSet.has(r.cls+"|"+r.name) && !H.players.has(r.cls+"|"+r.name)).forEach(r=>rows.push(["Chưa làm",r.cls,r.name,"","","",...qs.map(()=>""),""]));
+  const qrow=["","","Nội dung câu hỏi","","","",...qs.map(q=>q.q),""];
   const esc=v=>{ v=String(v??""); return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
   const csv="﻿"+[head,...rows,[],qrow].map(r=>r.map(esc).join(",")).join("\r\n");
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
@@ -892,30 +1019,30 @@ function confetti(){
 
 /* ===================== PLAYER ===================== */
 const P = { tr:null, name:"", pin:"", pos:-1, timer:null, score:0, answered:false };
-function setPlayerHead(){ $$("[data-pname]").forEach(e=>e.textContent=P.name); $$("[data-pscore]").forEach(e=>e.textContent=fmt(P.score)); }
+function setPlayerHead(){ $$("[data-pname]").forEach(e=>e.textContent=P.name+(P.cls?" · "+P.cls:"")); $$("[data-pscore]").forEach(e=>e.textContent=fmt(P.score)); }
 $("#pcOk").onclick=()=>$("#pcomment").classList.remove("on");
 $("#inPin").addEventListener("input",e=>e.target.value=e.target.value.replace(/\D/g,"").slice(0,6));
-$("#inPin").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#inName").focus(); });
+$("#inPin").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#pinBtn").click(); });
 $("#inName").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#joinBtn").click(); });
-
+function joinStep(id){ ["stPin","stFree","stClass","stName"].forEach(s=>$("#"+s).classList.toggle("hidden",s!==id)); }
+function savedClaim(){ try{ const c=JSON.parse(localStorage.getItem("vr-claim")||"null"); return c&&c.pin===P.pin?c:null; }catch(e){ return null; } }
+function clearClaim(){ try{ localStorage.removeItem("vr-claim"); }catch(e){} }
 function playerLost(canAuto){
   if(!P.joined) return;
   clearInterval(P.timer);
   show("pwait"); $("#pwaitTitle").textContent="Mất kết nối 😢";
   $("#pwaitSub").textContent = canAuto ? "Đang tự kết nối lại… Nếu lâu quá, hãy tải lại trang và vào lại với đúng tên cũ để giữ điểm." : "Tải lại trang và vào lại với đúng tên cũ để giữ điểm nhé.";
 }
-function playerReconnected(){ if(P.joined && P.tr) P.tr.send({t:"join",name:P.name}); }
 
-$("#joinBtn").onclick=async ()=>{
-  const pin=$("#inPin").value.trim(), name=cleanName($("#inName").value);
-  const err=$("#joinErr"); err.textContent="";
+// Step 1: connect to the room with the PIN, receive the class list
+$("#pinBtn").onclick=async ()=>{
+  const pin=$("#inPin").value.trim(), err=$("#joinErr"); err.textContent="";
   if(pin.length!==6){ err.textContent="Mã PIN gồm 6 chữ số."; return; }
-  if(!name){ err.textContent="Nhập tên của bạn nhé."; return; }
   Sound.unlock();
-  const btn=$("#joinBtn"); btn.disabled=true; btn.textContent="Đang kết nối…";
-  const reset=()=>{ btn.disabled=false; btn.textContent="Vào chơi!"; };
+  const btn=$("#pinBtn"); btn.disabled=true; btn.textContent="Đang kết nối…";
+  const reset=()=>{ btn.disabled=false; btn.textContent="Tiếp tục ▶"; };
   if(P.tr){ try{P.tr.close();}catch(e){} P.tr=null; }
-  P.pin=pin; P.name=name; P.joined=false;
+  P.pin=pin; P.joined=false;
   const d=+pin[0], attempts=[];
   if(LOCAL) attempts.push(()=>playerLocal(pin,playerOnMsg));
   else{
@@ -927,9 +1054,9 @@ $("#joinBtn").onclick=async ()=>{
     let tr=null;
     try{
       tr=await make(); P.tr=tr;
-      const r=await new Promise(res=>{ P.joinWait=res; tr.send({t:"join",name}); setTimeout(()=>res("noreply"),7000); });
-      P.joinWait=null;
-      if(r==="ok"||r==="error"){ reset(); return; }
+      const r=await new Promise(res=>{ P.rosterWait=res; tr.send({t:"hello"}); setTimeout(()=>res(null),7000); });
+      P.rosterWait=null;
+      if(r){ reset(); showRoster(r); return; }
       errs.push(tr.kind+":noreply");
     }catch(e){ errs.push(String(e)); }
     if(tr){ try{tr.close();}catch(e){} } P.tr=null;
@@ -939,22 +1066,63 @@ $("#joinBtn").onclick=async ()=>{
     ? "Không tìm thấy phòng. Kiểm tra lại mã PIN và chắc chắn màn hình giáo viên vẫn đang mở."
     : "Không kết nối được. Kiểm tra Internet / Wi-Fi rồi thử lại. (mã lỗi: "+errs.join(", ")+")";
 };
+// Step 2: choose class + name (or type a name in free mode)
+function showRoster(r){
+  P.roster=r;
+  if(r.mode!=="list"){ joinStep("stFree"); try{ const s=JSON.parse(sessionStorage.getItem("vr-player")||"null"); if(s&&s.pin===P.pin) $("#inName").value=s.name; }catch(e){} setTimeout(()=>$("#inName").focus(),50); return; }
+  const c=savedClaim(), rb=$("#resumeBtn");
+  if(c){ rb.textContent=`▶ Tiếp tục: ${c.name} (${c.cls})`; rb.classList.remove("hidden"); rb.onclick=()=>joinAs(c.name,c.cls); } else rb.classList.add("hidden");
+  const g=$("#classGrid"); g.innerHTML="";
+  r.classes.forEach(k=>{ const b=el("button","",k.cls); b.onclick=()=>pickClass(k.cls); g.appendChild(b); });
+  if(r.classes.length===1 && !c) pickClass(r.classes[0].cls); else joinStep("stClass");
+}
+function pickClass(cls){
+  P.cls=cls; P.sel=null; $("#selCls").textContent=cls; $("#nameSearch").value=""; $("#confirmName").disabled=true; $("#confirmName").textContent="Chọn tên của em";
+  renderNames(); joinStep("stName");
+}
+function renderNames(){
+  const k=(P.roster.classes||[]).find(x=>x.cls===P.cls); const g=$("#nameGrid"); g.innerHTML=""; if(!k) return;
+  const q=$("#nameSearch").value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d");
+  k.names.forEach(([n,st])=>{
+    const plain=n.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d");
+    if(q && !plain.includes(q)) return;
+    const b=el("button",P.sel===n?"sel":"",n);
+    if(st){ b.disabled=true; b.appendChild(el("small","",st===2?"✓ đã làm xong":"✓ đã có bạn chọn")); }
+    else b.onclick=()=>{ P.sel=n; $("#confirmName").disabled=false; $("#confirmName").textContent="✔ Em là "+n; renderNames(); };
+    g.appendChild(b);
+  });
+}
+$("#nameSearch").addEventListener("input",renderNames);
+$("#backCls").onclick=()=>{ if(P.roster.classes.length>1) joinStep("stClass"); else { joinStep("stPin"); } };
+$("#confirmName").onclick=()=>{ if(P.sel) joinAs(P.sel,P.cls); };
+$("#joinBtn").onclick=()=>{ const n=cleanName($("#inName").value,18); if(!n){ $("#joinErr").textContent="Nhập tên của bạn nhé."; return; } joinAs(n,""); };
+async function joinAs(name,cls){
+  const err=$("#joinErr"); err.textContent="";
+  const c=savedClaim(); const token = c && c.name===name && c.cls===cls ? c.token : undefined;
+  const btns=[$("#confirmName"),$("#joinBtn"),$("#resumeBtn")]; btns.forEach(b=>b.disabled=true);
+  const r=await new Promise(res=>{ P.joinWait=res; P.tr.send({t:"join",name,cls,token}); setTimeout(()=>res("noreply"),8000); });
+  P.joinWait=null; btns.forEach(b=>b.disabled=false); if(!P.sel) $("#confirmName").disabled=true;
+  if(r==="noreply"){ err.textContent="Phòng không phản hồi, thử lại nhé."; return; }
+  if(r && r.code==="taken"){ P.tr.send({t:"hello"}); }   // refresh the list
+}
+function playerReconnected(){ if(P.joined && P.tr) P.tr.send({t:"join",name:P.name,cls:P.cls||"",token:P.token}); }
 
 function playerOnMsg(m){
   if(!m||typeof m!=="object") return;
   switch(m.t){
-    case "error": $("#joinErr").textContent=m.msg; if(P.joinWait) P.joinWait("error"); break;
+    case "roster": if(P.rosterWait) P.rosterWait(m); else if(!P.joined){ if($("#stName").classList.contains("hidden")) showRoster(m); else { P.roster=m; renderNames(); } } break;
+    case "error": $("#joinErr").textContent=m.msg; if(P.joinWait) P.joinWait(m); break;
     case "joined":
       if(P.joinWait) P.joinWait("ok");
       const wasLost = $("#pwaitTitle").textContent==="Mất kết nối 😢";
       P.score=m.score||0; setPlayerHead();
       if(P.joined && !wasLost) break;
-      P.joined=true; P.name=m.name; setPlayerHead();
-      try{ sessionStorage.setItem("vr-player",JSON.stringify({pin:P.pin,name:P.name})); }catch(e){}
+      P.joined=true; P.name=m.name; P.cls=m.cls||""; P.token=m.token; setPlayerHead();
+      try{ sessionStorage.setItem("vr-player",JSON.stringify({pin:P.pin,name:P.name})); if(m.cls) localStorage.setItem("vr-claim",JSON.stringify({pin:P.pin,name:m.name,cls:m.cls,token:m.token})); }catch(e){}
       $("#pwaitTitle").textContent = m.started ? "Vào chơi thôi!" : "Bạn đã vào phòng!";
       $("#pwaitSub").textContent = m.started ? "Câu hỏi đang tới…" : "Thấy tên mình trên màn hình chưa? Chờ thầy cô bấm bắt đầu nhé.";
       show("pwait"); break;
-    case "kicked": P.joined=false; clearInterval(P.timer); show("pjoin"); $("#joinErr").textContent="Bạn đã được mời ra khỏi phòng."; break;
+    case "kicked": P.joined=false; clearInterval(P.timer); clearClaim(); show("pjoin"); $("#joinErr").textContent=m.msg||"Bạn đã được mời ra khỏi phòng."; P.sel=null; if(P.tr) P.tr.send({t:"hello"}); else joinStep("stPin"); break;
     case "wait": if(m.reset){ P.score=0; setPlayerHead(); } clearInterval(P.timer); $("#pwaitTitle").textContent=m.title||"Chuẩn bị nào!"; $("#pwaitSub").textContent=m.msg||""; show("pwait"); break;
     case "question": playerQuestion(m); break;
     case "result": playerResult(m); break;
@@ -1044,9 +1212,8 @@ function playerFinal(m,ended){
 (function boot(){
   const pin=params.get("pin");
   if(pin){
-    show("pjoin"); $("#inPin").value=pin.replace(/\D/g,"").slice(0,6);
-    try{ const saved=JSON.parse(sessionStorage.getItem("vr-player")||"null"); if(saved&&saved.pin===pin) $("#inName").value=saved.name; }catch(e){}
-    setTimeout(()=>$("#inName").focus(),100);
+    show("pjoin"); joinStep("stPin"); $("#inPin").value=pin.replace(/\D/g,"").slice(0,6);
+    if($("#inPin").value.length===6) setTimeout(()=>$("#pinBtn").click(),300);
   } else show("landing");
   if(!LOCAL){ needMqtt().catch(()=>{}); needPeer().catch(()=>{}); }
 })();
