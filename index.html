@@ -1460,6 +1460,7 @@ body.hw-lock{overflow:hidden}
 .rv-boxes b,.rv-boxes small{position:relative;z-index:1}.rv-boxes small{font-size:10.5px;color:var(--muted);line-height:1.2}
 .srs-btn{background:#FFF1C9;border-color:#F2C94C}.srs-btn .n{background:#E8453C;color:#fff;border-radius:999px;font-size:12px;padding:1px 7px;margin-left:2px}
 .bs-btn{background:#F3E8FF;border-color:#C9B3EE}
+.sd-btn{background:#E5F3FA;border-color:#B4D9EC;color:var(--ink);text-decoration:none}
 /* ---- Bộ thủ ---- */
 .bs-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .bs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
@@ -10571,7 +10572,8 @@ function renderHello(){
         <button class="btn srs-btn" id="hiSrs">🔁 Ôn tập hôm nay${srsN ? `<span class="n">${srsN}</span>` : " ✓"}</button>
         <button class="btn gr-btn" id="hiGr">${ICON.book}Ngữ pháp</button>
         <button class="btn kt-btn" id="hiKt">${ICON.quiz}Kiểm tra</button>
-        <button class="btn bs-btn" id="hiBs"><span class="han">部</span> Bộ thủ</button></div></div>
+        <button class="btn bs-btn" id="hiBs"><span class="han">部</span> Bộ thủ</button>
+        <a class="btn sd-btn" id="hiSd" href="shadowing.html">🎧 Nghe – nói theo video</a></div></div>
       <div class="hi-row"><span class="hi-lb">Khám phá</span><div class="hi-btns">
         <button class="btn trip-btn" id="hiTrip"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>Khám phá TQ</button>
         ${CUL_ON ? `<button class="btn cul-btn" id="hiCul">🏮 Văn hoá TQ</button>` : ""}
@@ -15956,7 +15958,7 @@ const GrGame = {
     const P = document.createElement("div"); P.className = "cul-play"; P.id = "grPlay";
     P.innerHTML = `<div class="cul-bar"><button class="btn sm" id="grgBack">← Quay lại bài học</button><b class="han">${esc(title)}</b>
       ${document.fullscreenEnabled || document.webkitFullscreenEnabled ? `<button class="btn sm" id="grgFs">⛶ Toàn màn hình</button>` : ""}</div>
-      <iframe src="games/${id}.html?v=2612080946${q ? "&" + q : ""}" title="${esc(title)}" allow="autoplay; fullscreen" allowfullscreen style="background:#F1F8F3"></iframe>`;
+      <iframe src="games/${id}.html?v=2612130355${q ? "&" + q : ""}" title="${esc(title)}" allow="autoplay; fullscreen" allowfullscreen style="background:#F1F8F3"></iframe>`;
     document.body.appendChild(P);
     P.querySelector("#grgBack").onclick = () => { if(document.fullscreenElement || document.webkitFullscreenElement){ try{ (document.exitFullscreen || document.webkitExitFullscreen).call(document); }catch(e){} } this.close(); };
     const fs = P.querySelector("#grgFs"); if(fs) fs.onclick = () => { const on = document.fullscreenElement || document.webkitFullscreenElement;
