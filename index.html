@@ -10598,7 +10598,7 @@ function renderHello(){
 function renderMini(p, gt, srsN){
   const M=$("#miniBar"); if(!M) return;
   M.innerHTML=`<div class="wrap mb-in"><button class="mb-me" id="mbTop" title="Lên đầu trang">${avatarSVG(p.avatar,{label:"Nhân vật"})}</button><b class="mb-name">${esc(p.name)}</b><span class="hw-bw" data-hwbell></span>
-    <div class="mb-btns"><button class="btn srs-btn" data-mb="hiSrs">🔁<span> Ôn tập</span>${srsN?`<span class="n">${srsN}</span>`:""}</button><button class="btn gr-btn" data-mb="hiGr">${ICON.book}<span> Ngữ pháp</span></button><button class="btn kt-btn" data-mb="hiKt">${ICON.quiz}<span> Kiểm tra</span></button><button class="btn bs-btn" data-mb="hiBs"><span class="han">部</span><span> Bộ thủ</span></button>
+    <div class="mb-btns"><button class="btn srs-btn" data-mb="hiSrs">🔁<span> Ôn tập</span>${srsN?`<span class="n">${srsN}</span>`:""}</button><button class="btn gr-btn" data-mb="hiGr">${ICON.book}<span> Ngữ pháp</span></button><button class="btn kt-btn" data-mb="hiKt">${ICON.quiz}<span> Kiểm tra</span></button><button class="btn bs-btn" data-mb="hiBs"><span class="han">部</span><span> Bộ thủ</span></button><button class="btn sd-btn" data-mb="hiSd">🎧<span> Nghe – nói</span></button>
     <i class="mb-sep"></i><button class="btn trip-btn" data-mb="hiTrip">✈️<span> Khám phá</span></button>${CUL_ON?`<button class="btn cul-btn" data-mb="hiCul">🏮<span> Văn hoá</span></button>`:""}<button class="btn farm-btn" data-mb="hiFarm">🌾<span> Trại</span> ${coinSVG()}<b class="coin-count">${Farm.coins()}</b></button>${gt?"":`<button class="btn ch-btn" data-mb="hiCh">👥<span> Nhân vật</span></button>`}</div>
     <button class="btn set-btn" data-mb="setBtn" title="Cài đặt">⚙</button></div>`;
   M.querySelectorAll("[data-mb]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const t=$("#"+b.dataset.mb); if(t) t.click(); });
@@ -11558,7 +11558,7 @@ const Reading = {
   async fetch(){
     if(!Auth.on()) return this.list;
     if(this.loading) return this.loading;
-    this.loading = Auth.call("readings", {}).then(res => { this.loading = null; if(res.ok){ this.list = res.readings || []; rawSet("ww_readings", this.list); } return this.list; });
+    this.loading = Auth.call("readings", {}).then(res => { this.loading = null; if(res.ok){ this.list = (res.readings || []).filter(r => r && r.level !== "sd"); rawSet("ww_readings", this.list); } return this.list; });
     return this.loading;
   },
   mount(les){
@@ -15958,7 +15958,7 @@ const GrGame = {
     const P = document.createElement("div"); P.className = "cul-play"; P.id = "grPlay";
     P.innerHTML = `<div class="cul-bar"><button class="btn sm" id="grgBack">← Quay lại bài học</button><b class="han">${esc(title)}</b>
       ${document.fullscreenEnabled || document.webkitFullscreenEnabled ? `<button class="btn sm" id="grgFs">⛶ Toàn màn hình</button>` : ""}</div>
-      <iframe src="games/${id}.html?v=2612130355${q ? "&" + q : ""}" title="${esc(title)}" allow="autoplay; fullscreen" allowfullscreen style="background:#F1F8F3"></iframe>`;
+      <iframe src="games/${id}.html?v=2612130458${q ? "&" + q : ""}" title="${esc(title)}" allow="autoplay; fullscreen" allowfullscreen style="background:#F1F8F3"></iframe>`;
     document.body.appendChild(P);
     P.querySelector("#grgBack").onclick = () => { if(document.fullscreenElement || document.webkitFullscreenElement){ try{ (document.exitFullscreen || document.webkitExitFullscreen).call(document); }catch(e){} } this.close(); };
     const fs = P.querySelector("#grgFs"); if(fs) fs.onclick = () => { const on = document.fullscreenElement || document.webkitFullscreenElement;
