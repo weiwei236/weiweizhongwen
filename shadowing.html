@@ -95,6 +95,17 @@ header.top{background:linear-gradient(100deg,#DDF0E3 0%,#E9F5EC 45%,var(--peach)
 .segnav .btn:disabled{opacity:1;background:var(--peach);border-color:var(--peach-line);color:var(--peach-ink)}
 #prevBtn:disabled{visibility:hidden}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9;background:var(--accent);color:#fff;font-weight:700;padding:10px 16px;border-radius:12px;box-shadow:var(--shadow)}
+.prog{display:grid;gap:4px}
+.pline{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;color:var(--accent-deep)}
+.pbar{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--leaf);transition:width .3s}
+.ctx{display:flex;gap:8px;align-items:center;opacity:.6;font-size:15px;padding:2px 0}
+.ctx .who{margin-top:0}
+.one{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start;padding:10px 0 6px;border-top:1px dashed #E2EDE6}
+.zh.big{font-size:30px;line-height:1.35}
+.one .pyl{font-size:17px}.one .vi{font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.editbox{font-size:13.5px;background:#FFF3EE;border:1px dashed var(--peach-line);border-radius:12px;padding:8px 12px}
+.tedit{font-size:13px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--peach-line);display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .tips{font-size:13px;color:var(--muted);margin:0;padding-left:18px}
 
 .segs{display:grid;gap:12px}
@@ -113,6 +124,7 @@ header.top{background:linear-gradient(100deg,#DDF0E3 0%,#E9F5EC 45%,var(--peach)
 .vi{font-size:14px;color:var(--muted)}
 .lnb{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
 .ln .res{grid-column:2/4;font-size:13.5px}
+.seg .res{font-size:13.5px;margin-top:4px}
 .res .ok{color:var(--good);font-weight:700}.res .mid{color:var(--warn);font-weight:700}.res .low{color:var(--bad);font-weight:700}
 .res .hz{font-family:var(--f-han);font-size:18px}
 .res .g{color:var(--good)}.res .r{color:var(--bad);text-decoration:underline wavy}
@@ -128,6 +140,7 @@ header.top{background:linear-gradient(100deg,#DDF0E3 0%,#E9F5EC 45%,var(--peach)
   .tips{display:none}
   .ctrl.mini-hide .more{display:none}
   .zh{font-size:21px}
+  .zh.big{font-size:26px}
 }
 </style>
 </head>
@@ -276,27 +289,43 @@ function renderList(){
 }
 
 /* ===================== TRANG LUYỆN ===================== */
-/* Học từng đoạn một. Mỗi câu bấm "Nói & chấm": máy nghe và cho điểm (giữ điểm cao nhất).
-   Điểm đoạn = trung bình điểm các câu; đạt PASS% thì mở đoạn sau. Tiến độ lưu trên máy (localStorage). */
-const PASS = 80;
-const P = { v: null, mode: "hz", player: null, ready: false, cur: 0, stopAt: null, rate: 1, lvAll: store.get("lv", 0), prog: null, selfMode: !ASR };
+/* Học từng câu một. Bấm ▶ để nghe đúng câu đó (video tự dừng), rồi "Nói & chấm".
+   Câu đạt PASS% thì mở câu sau. Tiến độ lưu trên máy (localStorage).
+   Mốc giây từng câu: phụ đề chỉ có mốc theo cụm, nên mỗi câu được ước tính bằng cách chia
+   thời lượng cụm theo số chữ. Chỉnh tay bằng cách mở trang với ?chinh (chế độ giáo viên). */
+const PASS = 80, PAD_A = 0.3, PAD_B = 0.3;
+const P = { v: null, mode: "hz", player: null, ready: false, cur: 0, stopAt: null, rate: 1, lvAll: store.get("lv", 0),
+  prog: null, selfMode: !ASR, L: [], adj: {}, edit: params.has("chinh") };
 
-function segTimes(i){
-  const v = P.v, m = P.mode, s = v.segs[i].s[m];
-  const nx = v.segs[i + 1] ? v.segs[i + 1].s[m] : v.modes[m].end;
-  return { a: Math.max(0, s - 0.3), b: nx == null ? null : nx - 0.15 };
+function buildLines(v){
+  const L = [];
+  v.segs.forEach((g, i) => {
+    const st = g.s.hz, en = v.segs[i + 1] ? v.segs[i + 1].s.hz : v.modes.hz.end;
+    const w = g.lines.map(l => [...l[1]].filter(c => /[㐀-鿿]/.test(c)).length + 2), tot = w.reduce((a, b) => a + b, 0);
+    let t = st;
+    g.lines.forEach((l, j) => { const d = (en - st) * w[j] / tot; L.push({ i, j, key: i + "." + j, l, est: [+t.toFixed(1), +(t + d).toFixed(1)] }); t += d; });
+  });
+  return L;
+}
+/* mốc của câu n (tính theo phần video chữ Hán), rồi đổi sang phần video đang chọn */
+function rawTime(n){ const x = P.L[n]; return P.adj[x.key] || (P.v.times && P.v.times[x.key]) || x.est; }
+function lineTime(n){
+  const x = P.L[n], r = rawTime(n), g = P.v.segs[x.i], off = g.s[P.mode] - g.s.hz;
+  return { a: Math.max(0, r[0] + off - PAD_A), b: r[1] + off + PAD_B };
 }
 const progKey = () => "prog_" + P.v.key;
 function saveProg(){ store.set(progKey(), P.prog); }
-function lineBest(i, j){ return P.prog.best[i + "." + j] || 0; }
-function segScore(i){ const ls = P.v.segs[i].lines; return Math.round(ls.reduce((a, l, j) => a + lineBest(i, j), 0) / ls.length); }
-function segPassed(i){ return segScore(i) >= PASS; }
-function unlockedUpTo(){ let k = 0; while(k < P.v.segs.length - 1 && segPassed(k)) k++; return k; }
+const best = key => P.prog.best[key] || 0;
+const passed = n => best(P.L[n].key) >= PASS;
+function unlockedUpTo(){ if(P.edit) return P.L.length - 1; let k = 0; while(k < P.L.length - 1 && passed(k)) k++; return k; }
+const segDone = i => P.L.every((x, n) => x.i !== i || passed(n));
+const firstOfSeg = i => P.L.findIndex(x => x.i === i);
 
 function renderStudy(v){
-  P.v = v; P.mode = store.get("mode_" + v.key, "hz");
+  P.v = v; P.mode = store.get("mode_" + v.key, "hz"); P.L = buildLines(v);
   P.prog = store.get("prog_" + v.key, null) || { best: {} };
-  P.cur = Math.min(store.get("at_" + v.key, 0), unlockedUpTo());
+  P.adj = P.edit ? store.get("times_" + v.key, {}) : {};
+  P.cur = Math.min(store.get("atl_" + v.key, 0), unlockedUpTo());
   document.title = v.zh + " · Luyện nghe – nói · 薇薇中文";
   $("#main").innerHTML = `<div class="wrap study">
     <div class="vidcol">
@@ -306,108 +335,135 @@ function renderStudy(v){
         <div class="row more"><span class="lb">Tốc độ</span><div class="seg-btns" id="rateBtns">${[0.75, 1].map(r => `<button data-r="${r}" aria-pressed="${r === 1}">${r === 1 ? "Bình thường" : "Chậm"}</button>`).join("")}</div>
           <span class="lb" style="margin-left:6px">Phụ đề trên video</span><div class="seg-btns" id="modeBtns">${Object.keys(v.modes).map(k => `<button data-m="${k}" aria-pressed="${k === P.mode}">${k === "hz" ? "Chữ Hán" : "Có pinyin"}</button>`).join("")}</div></div>
         <div class="row more"><span class="lb">Hiện chữ</span><div class="seg-btns" id="lvBtns">${["Chữ Hán", "+ Pinyin", "+ Nghĩa"].map((t, i) => `<button data-l="${i}" aria-pressed="${i === P.lvAll}">${t}</button>`).join("")}</div></div>
-        <ul class="tips more"><li>Nghe đoạn, rồi bấm <b>Nói &amp; chấm</b> ở từng câu và nói theo. Muốn nghe lại giọng mình thì bấm <b>Ghi âm</b>.</li><li>Điểm trung bình của đoạn đạt ${PASS}% thì mở đoạn tiếp theo.</li></ul>
+        <ul class="tips more"><li>Bấm <b>▶ Nghe</b> để nghe câu, rồi bấm <b>Nói &amp; chấm</b> và nói theo.</li><li>Đạt ${PASS}% thì mở câu tiếp theo. Muốn nghe lại giọng mình thì bấm <b>Ghi âm</b>.</li></ul>
       </div>
     </div>
     <div class="segs">
+      <div class="prog"><div class="pline"><span id="pText"></span><span id="pSeg" class="muted"></span></div><div class="pbar"><i id="pBar"></i></div></div>
       <div class="steps" id="steps"></div>
       <div id="segBox"></div>
-      <div class="segnav"><button class="btn" id="prevBtn">← Đoạn trước</button><button class="btn primary" id="nextBtn">Đoạn sau →</button></div>
+      <div class="segnav"><button class="btn" id="prevBtn">← Câu trước</button><button class="btn primary" id="nextBtn">Câu sau →</button></div>
+      ${P.edit ? `<div class="editbox"><b>Chế độ chỉnh mốc giây (giáo viên).</b> Mọi câu đều mở. Chỉnh xong bấm <button class="btn sm" id="copyTimes">Sao chép bảng thời gian</button> rồi gửi cho Claude để cập nhật cho học sinh. <span id="copyMsg" class="muted"></span></div>` : ""}
       <p class="muted" style="font-size:12.5px;margin:4px 2px">Video: ${esc(v.src)} trên YouTube. Tiến độ được lưu trên máy này.</p>
     </div>
   </div>`;
-  bindStudy(); showSeg(P.cur, false); loadYT();
+  bindStudy(); show(P.cur, false); loadYT();
 }
 
 function stepsHTML(){
   const up = unlockedUpTo();
-  return P.v.segs.map((g, i) => `<button class="st${i === P.cur ? " cur" : ""}${segPassed(i) ? " ok" : ""}" data-go="${i}" ${i > up ? "disabled" : ""} title="Đoạn ${i + 1}">${i > up ? "🔒" : i + 1}</button>`).join("");
+  return P.v.segs.map((g, i) => { const f = firstOfSeg(i), open = f <= up, cur = P.L[P.cur].i === i;
+    return `<button class="st${cur ? " cur" : ""}${segDone(i) ? " ok" : ""}" data-go="${f}" ${open ? "" : "disabled"} title="Đoạn ${i + 1}">${open ? i + 1 : "🔒"}</button>`; }).join("");
 }
 
-function segHTML(i){
-  const g = P.v.segs[i], sc = segScore(i);
-  return `<article class="seg lv${P.lvAll}" data-i="${i}">
-    <div class="seg-h"><span class="no">Đoạn ${i + 1} / ${P.v.segs.length}</span><span class="t">${fmt(g.s[P.mode])}</span>
-      <button class="btn sm primary" data-play="${i}">▶ Nghe</button><button class="btn sm" data-lv="${i}">${["Pinyin", "Nghĩa", "Ẩn bớt"][P.lvAll]}</button></div>
-    <div class="score"><div class="sbar"><i style="width:${sc}%"></i><b style="left:${PASS}%"></b></div>
-      <span class="${sc >= PASS ? "ok" : ""}">${sc >= PASS ? "✓ Đạt " + sc + "%" : "Điểm đoạn: " + sc + "% · cần " + PASS + "%"}</span></div>
-    ${g.lines.map((l, j) => { const b = lineBest(i, j); return `<div class="ln" data-j="${j}"><span class="who ${l[0]}">${l[0] === "q" ? "Hỏi" : "Đáp"}</span>
-      <div><div class="zh">${esc(l[1])}</div><div class="pyl">${esc(l[2])}</div><div class="vi">${esc(l[3])}</div></div>
-      <div class="lnb"><span class="pct ${b >= PASS ? "ok" : b ? "mid" : ""}">${b ? b + "%" : "–"}</span>
-        <button class="btn sm say" data-asr="${i}.${j}">${P.selfMode ? "🎤 Ghi âm" : "🗣 Nói &amp; chấm"}</button>${P.selfMode ? "" : `<button class="btn sm rec" data-rec="${i}.${j}">🎤 Ghi âm</button>`}
-        <button class="btn sm" data-me="${i}.${j}" ${Rec.clips[i + "." + j] ? "" : "hidden"}>▶ Giọng tôi</button>
-        ${P.selfMode ? `<button class="btn sm" data-self="${i}.${j}" ${b >= PASS ? "disabled" : ""} ${Rec.clips[i + "." + j] || b >= PASS ? "" : "hidden"}>${b >= PASS ? "✓ Đã nói đúng" : "Đã nói đúng"}</button>` : ""}</div>
-      <div class="res" data-res="${i}.${j}" hidden></div></div>`; }).join("")}
-    ${g.note ? `<div class="note">💡 ${esc(g.note)}</div>` : ""}
-    ${P.selfMode ? `<div class="note">Máy này chưa chấm giọng nói được. Ghi âm, nghe lại giọng mình, thấy giống video rồi bấm <b>Đã nói đúng</b> ở từng câu. Dùng Chrome để được máy chấm điểm.</div>` : ""}
+function cardHTML(n){
+  const x = P.L[n], g = P.v.segs[x.i], l = x.l, b = best(x.key), key = x.key;
+  const before = P.L.filter((y, k) => y.i === x.i && k < n).map(y => `<div class="ctx"><span class="who ${y.l[0]}">${y.l[0] === "q" ? "Hỏi" : "Đáp"}</span><span class="han">${esc(y.l[1])}</span></div>`).join("");
+  const t = rawTime(n);
+  return `<article class="seg lv${P.lvAll}">
+    <div class="seg-h"><span class="no">Đoạn ${x.i + 1} · câu ${x.j + 1}/${g.lines.length}</span><span class="t">${fmt(lineTime(n).a + PAD_A)}</span>
+      <button class="btn sm" data-lv="1">${["Pinyin", "Nghĩa", "Ẩn bớt"][P.lvAll]}</button></div>
+    ${before}
+    <div class="one"><span class="who ${l[0]}">${l[0] === "q" ? "Hỏi" : "Đáp"}</span>
+      <div><div class="zh big">${esc(l[1])}</div><div class="pyl">${esc(l[2])}</div><div class="vi">${esc(l[3])}</div></div></div>
+    <div class="acts">
+      <button class="btn primary" data-play="${n}">▶ Nghe</button>
+      <button class="btn say" data-asr="${key}">${P.selfMode ? "🎤 Ghi âm" : "🗣 Nói &amp; chấm"}</button>
+      ${P.selfMode ? "" : `<button class="btn rec" data-rec="${key}">🎤 Ghi âm</button>`}
+      <button class="btn" data-me="${key}" ${Rec.clips[key] ? "" : "hidden"}>▶ Giọng tôi</button>
+      ${P.selfMode ? `<button class="btn" data-self="${key}" ${b >= PASS ? "disabled" : ""} ${Rec.clips[key] || b >= PASS ? "" : "hidden"}>${b >= PASS ? "✓ Đã nói đúng" : "Đã nói đúng"}</button>` : ""}
+    </div>
+    <div class="score"><div class="sbar"><i style="width:${b}%"></i><b style="left:${PASS}%"></b></div><span class="${b >= PASS ? "ok" : ""}">${b >= PASS ? "✓ Đạt " + b + "%" : b ? "Điểm cao nhất: " + b + "% · cần " + PASS + "%" : "Cần đạt " + PASS + "%"}</span></div>
+    <div class="res" data-res="${key}" hidden></div>
+    ${g.note && x.j === g.lines.length - 1 ? `<div class="note">💡 ${esc(g.note)}</div>` : ""}
+    ${P.selfMode ? `<div class="note">Máy này chưa chấm giọng nói được. Ghi âm, nghe lại giọng mình, thấy giống video rồi bấm <b>Đã nói đúng</b>. Dùng Chrome để được máy chấm điểm.</div>` : ""}
+    ${P.edit ? `<div class="tedit">Mốc (phần chữ Hán): bắt đầu <b>${t[0].toFixed(1)}</b> <button class="btn sm" data-ta="-">−</button><button class="btn sm" data-ta="+">+</button>
+      · kết thúc <b>${t[1].toFixed(1)}</b> <button class="btn sm" data-tb="-">−</button><button class="btn sm" data-tb="+">+</button>
+      ${P.adj[key] ? `<button class="btn sm" data-treset="1">Về ước tính</button>` : ""} <span class="muted">mỗi lần 0,2 giây</span></div>` : ""}
   </article>`;
 }
 
-function showSeg(i, scroll){
+function show(n, play){
   Rec.stopAll(); Asr.stop();
-  P.cur = i; store.set("at_" + P.v.key, i);
-  $("#segBox").innerHTML = segHTML(i); $("#steps").innerHTML = stepsHTML(); updNav();
-  if(P.ready){ try{ P.player.pauseVideo(); P.player.seekTo(segTimes(i).a, true); }catch(e){} }
-  if(scroll){ const off = innerWidth <= 860 ? $(".player").getBoundingClientRect().height + 8 : 12;
-    scrollTo({ top: $("#steps").getBoundingClientRect().top + scrollY - off, behavior: "smooth" }); }
+  P.cur = n; store.set("atl_" + P.v.key, n);
+  $("#segBox").innerHTML = cardHTML(n); $("#steps").innerHTML = stepsHTML(); updNav();
+  if(play) playLine(n);
+  else if(P.ready){ try{ P.player.pauseVideo(); P.player.seekTo(lineTime(n).a, true); }catch(e){} }
 }
+const showSeg = show;
 function updNav(){
-  const n = $("#nextBtn"), last = P.cur >= P.v.segs.length - 1, ok = segPassed(P.cur);
+  const n = $("#nextBtn"), last = P.cur >= P.L.length - 1, ok = passed(P.cur) || P.edit;
+  const done = P.L.filter((x, k) => passed(k)).length;
+  $("#pText").textContent = `Câu ${P.cur + 1} / ${P.L.length}`;
+  $("#pSeg").textContent = `Đã đạt ${done} câu`;
+  $("#pBar").style.width = (done / P.L.length * 100) + "%";
   $("#prevBtn").disabled = P.cur === 0;
-  n.disabled = !ok;
-  n.textContent = !ok ? `🔒 Đạt ${PASS}% để mở đoạn sau` : last ? "🎉 Hoàn thành bài!" : "Đoạn sau →";
+  n.disabled = !ok || (last && !P.edit && false);
+  n.textContent = !ok ? `🔒 Đạt ${PASS}% để mở câu sau` : last ? "🎉 Hoàn thành bài!" : "Câu sau →";
+  if(last && ok) n.disabled = true;
 }
-function refreshScore(){
-  const i = P.cur, box = $("#segBox .seg"), sc = segScore(i);
-  box.querySelector(".score").innerHTML = `<div class="sbar"><i style="width:${sc}%"></i><b style="left:${PASS}%"></b></div>
-    <span class="${sc >= PASS ? "ok" : ""}">${sc >= PASS ? "✓ Đạt " + sc + "%" : "Điểm đoạn: " + sc + "% · cần " + PASS + "%"}</span>`;
-  P.v.segs[i].lines.forEach((l, j) => { const b = lineBest(i, j), e = box.querySelector(`.ln[data-j="${j}"] .pct`);
-    e.className = "pct " + (b >= PASS ? "ok" : b ? "mid" : ""); e.textContent = b ? b + "%" : "–"; });
-  $("#steps").innerHTML = stepsHTML(); updNav();
-}
+function refreshScore(){ const keep = $("#segBox .res"), h = keep && !keep.hidden ? keep.innerHTML : null;
+  const lv = ($("#segBox .seg").className.match(/lv\d/) || ["lv0"])[0];
+  $("#segBox").innerHTML = cardHTML(P.cur); $("#segBox .seg").className = "seg " + lv;
+  $("#segBox [data-lv]").textContent = ["Pinyin", "Nghĩa", "Ẩn bớt"][+lv[2]];
+  if(h){ const r = $("#segBox .res"); r.hidden = false; r.innerHTML = h; }
+  $("#steps").innerHTML = stepsHTML(); updNav(); }
 function setScore(key, pct){
-  if(pct > (P.prog.best[key] || 0)){ const was = segPassed(P.cur); P.prog.best[key] = pct; saveProg(); refreshScore();
-    if(!was && segPassed(P.cur)) celebrate(); }
+  if(pct > best(key)){ const was = passed(P.cur); P.prog.best[key] = pct; saveProg(); refreshScore();
+    if(!was && passed(P.cur)) celebrate(); }
 }
 function celebrate(){
-  const last = P.cur >= P.v.segs.length - 1;
+  const last = P.cur >= P.L.length - 1;
   const d = document.createElement("div"); d.className = "toast";
-  d.innerHTML = last ? "🎉 太棒了！Bạn đã hoàn thành cả bài!" : `✓ Đạt rồi! Đoạn ${P.cur + 2} đã mở.`;
-  document.body.appendChild(d); setTimeout(() => d.remove(), 2600);
+  d.textContent = last ? "🎉 太棒了！Bạn đã hoàn thành cả bài!" : "✓ Đạt rồi! Bấm Câu sau để học tiếp.";
+  document.body.appendChild(d); setTimeout(() => d.remove(), 2400);
+}
+function nudge(which, dir){
+  const x = P.L[P.cur], r = rawTime(P.cur).slice(), k = which === "a" ? 0 : 1;
+  r[k] = +(r[k] + (dir === "+" ? 0.2 : -0.2)).toFixed(1); if(r[1] <= r[0] + 0.3) return;
+  P.adj[x.key] = r; store.set("times_" + P.v.key, P.adj); refreshScore(); playLine(P.cur);
 }
 
 function bindStudy(){
-  const S = $("#segBox");
-  S.addEventListener("click", e => {
+  $("#segBox").addEventListener("click", e => {
     const b = e.target.closest("button"); if(!b) return;
-    if(b.dataset.play != null) playSeg(+b.dataset.play);
+    if(b.dataset.play != null) playLine(+b.dataset.play);
     else if(b.dataset.lv != null){ const a = b.closest(".seg"); const lv = (+(a.className.match(/lv(\d)/) || [0, 0])[1] + 1) % 3;
       a.className = a.className.replace(/lv\d/, "lv" + lv); b.textContent = ["Pinyin", "Nghĩa", "Ẩn bớt"][lv]; }
     else if(b.dataset.asr != null){ if(P.selfMode) Rec.toggle(b.dataset.asr, b); else Asr.run(b.dataset.asr, b); }
     else if(b.dataset.rec != null) Rec.toggle(b.dataset.rec, b);
     else if(b.dataset.me != null) Rec.play(b.dataset.me);
-    else if(b.dataset.self != null){ setScore(b.dataset.self, 100); b.disabled = true; b.textContent = "✓ Đã nói đúng"; }
+    else if(b.dataset.self != null) setScore(b.dataset.self, 100);
+    else if(b.dataset.ta) nudge("a", b.dataset.ta);
+    else if(b.dataset.tb) nudge("b", b.dataset.tb);
+    else if(b.dataset.treset){ delete P.adj[P.L[P.cur].key]; store.set("times_" + P.v.key, P.adj); refreshScore(); }
   });
-  $("#steps").onclick = e => { const b = e.target.closest("button[data-go]"); if(b && !b.disabled) showSeg(+b.dataset.go, false); };
-  $("#prevBtn").onclick = () => { if(P.cur > 0) showSeg(P.cur - 1, true); };
-  $("#nextBtn").onclick = () => { if(segPassed(P.cur) && P.cur < P.v.segs.length - 1) showSeg(P.cur + 1, true); };
+  $("#steps").onclick = e => { const b = e.target.closest("button[data-go]"); if(b && !b.disabled) show(+b.dataset.go, false); };
+  $("#prevBtn").onclick = () => { if(P.cur > 0) show(P.cur - 1, true); };
+  $("#nextBtn").onclick = () => { if((passed(P.cur) || P.edit) && P.cur < P.L.length - 1) show(P.cur + 1, true); };
   $("#rateBtns").onclick = e => { const b = e.target.closest("button"); if(!b) return; P.rate = +b.dataset.r;
     $("#rateBtns").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); if(P.ready) P.player.setPlaybackRate(P.rate); };
   $("#modeBtns").onclick = e => { const b = e.target.closest("button"); if(!b) return; P.mode = b.dataset.m; store.set("mode_" + P.v.key, P.mode);
-    $("#modeBtns").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
-    const t = $("#segBox .seg-h .t"); if(t) t.textContent = fmt(P.v.segs[P.cur].s[P.mode]);
-    if(P.ready){ P.player.pauseVideo(); P.player.seekTo(segTimes(P.cur).a, true); } };
+    $("#modeBtns").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); refreshScore();
+    if(P.ready){ P.player.pauseVideo(); P.player.seekTo(lineTime(P.cur).a, true); } };
   $("#lvBtns").onclick = e => { const b = e.target.closest("button"); if(!b) return; P.lvAll = +b.dataset.l; store.set("lv", P.lvAll);
     $("#lvBtns").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
     const a = $("#segBox .seg"); a.className = a.className.replace(/lv\d/, "lv" + P.lvAll); a.querySelector("[data-lv]").textContent = ["Pinyin", "Nghĩa", "Ẩn bớt"][P.lvAll]; };
+  if(P.edit) $("#copyTimes").onclick = () => {
+    const rows = P.L.map((x, n) => { const r = rawTime(n); return `${x.key}\t${r[0].toFixed(1)}\t${r[1].toFixed(1)}\t${x.l[1]}${P.adj[x.key] ? "\t(đã chỉnh)" : ""}`; });
+    const txt = "Bảng thời gian " + P.v.key + "\n" + rows.join("\n");
+    const ok = () => { $("#copyMsg").textContent = "Đã sao chép."; };
+    if(navigator.clipboard) navigator.clipboard.writeText(txt).then(ok, () => prompt("Sao chép bảng này:", txt)); else prompt("Sao chép bảng này:", txt);
+  };
 }
 
-function playSeg(i){
+function playLine(n){
   if(!P.ready){ $("#pmsg").hidden = false; $("#pmsg").textContent = "Video chưa tải xong, đợi một chút rồi bấm lại nhé."; return; }
   Rec.stopAll(); Asr.stop();
-  const t = segTimes(i); P.stopAt = t.b; P.player.setPlaybackRate(P.rate); P.player.seekTo(t.a, true); P.player.playVideo();
+  const t = lineTime(n); P.stopAt = t.b; P.player.setPlaybackRate(P.rate); P.player.seekTo(t.a, true); P.player.playVideo();
 }
-/* dừng video ở cuối đoạn đang học */
+const playSeg = playLine;
+/* dừng video ở cuối câu đang học */
 function tick(){
   if(!P.ready || P.stopAt == null) return;
   let t = 0; try{ t = P.player.getCurrentTime(); }catch(e){ return; }
@@ -491,7 +547,7 @@ const Asr = {
     setScore(key, pct);
   },
   fallback(key){
-    P.selfMode = true; showSeg(P.cur, false);
+    P.selfMode = true; show(P.cur, false);
     Rec.msg(key, `<span class="mid">Máy này chưa chấm giọng nói được, nên bạn tự kiểm tra: ghi âm, nghe lại, rồi bấm <b>Đã nói đúng</b>.</span>`);
   },
   run(key, btn){
