@@ -23,7 +23,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--bg) radial-gradient(520px 360px at 100% 0,#FDEBE3 0,transparent 70%) no-repeat,var(--bg) radial-gradient(520px 420px at 0 100%,#EEEAFB 0,transparent 70%) fixed;color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;min-height:100vh}
+body{background:var(--bg) radial-gradient(520px 360px at 100% 0,#FDEBE3 0,transparent 70%) no-repeat,var(--bg) radial-gradient(520px 420px at 0 100%,#E4F3DC 0,transparent 70%) fixed;color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;min-height:100vh}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .han{font-family:var(--f-han)}
@@ -105,7 +105,15 @@ header.top{background:linear-gradient(100deg,#DDF0E3 0%,#E9F5EC 45%,var(--peach)
 .one .pyl{font-size:17px}.one .vi{font-size:15px}
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
 .editbox{font-size:13.5px;background:#FFF3EE;border:1px dashed var(--peach-line);border-radius:12px;padding:8px 12px}
-.tedit{font-size:13px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--peach-line);display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.tedit{font-size:13px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--peach-line);display:grid;gap:6px}
+.tedit label{display:grid;gap:2px;font-weight:600;color:var(--muted)}
+.tedit .inp,.editbox .inp{font:inherit;font-size:15px;padding:6px 9px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);min-width:0}
+.tedit [data-f="0"]{font-family:var(--f-han);font-size:18px}
+.trow{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.editbox .erow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.editbox .warn{color:var(--peach-ink);font-weight:700}.editbox .ok{color:var(--good);font-weight:700}.editbox .bad{color:var(--bad);font-weight:700}
+.emsg{margin-top:6px}
+.tlink{color:var(--muted);margin-left:6px}
 .tips{font-size:13px;color:var(--muted);margin:0;padding-left:18px}
 
 .segs{display:grid;gap:12px}
@@ -292,10 +300,33 @@ function renderList(){
 /* Học từng câu một. Bấm ▶ để nghe đúng câu đó (video tự dừng), rồi "Nói & chấm".
    Câu đạt PASS% thì mở câu sau. Tiến độ lưu trên máy (localStorage).
    Mốc giây từng câu: phụ đề chỉ có mốc theo cụm, nên mỗi câu được ước tính bằng cách chia
-   thời lượng cụm theo số chữ. Chỉnh tay bằng cách mở trang với ?chinh (chế độ giáo viên). */
+   thời lượng cụm theo số chữ.
+   Giáo viên sửa bài: mở trang với ?sua. Sửa chữ Hán / pinyin / nghĩa / mốc giây từng câu, rồi "Lưu cho cả lớp".
+   Bản sửa lưu vào Google Sheet qua Apps Script sẵn có của web (dùng chức năng lưu bài đọc, mã "sd_<video>",
+   cấp "sd" nên không hiện trong danh sách bài đọc). Mọi máy mở trang sẽ tải bản sửa này. */
+const API = "https://script.google.com/macros/s/AKfycbzKTOv7Vi0zpXuJhf3lJGDxlEaUaDoeySDbylBSFOjl0FHiu8oUaYMMW2txh9BV_SLm/exec";
 const PASS = 80, PAD_A = 0.3, PAD_B = 0.3;
 const P = { v: null, mode: "hz", player: null, ready: false, cur: 0, stopAt: null, rate: 1, lvAll: store.get("lv", 0),
-  prog: null, selfMode: !ASR, L: [], adj: {}, edit: params.has("chinh") };
+  prog: null, selfMode: !ASR, L: [], edit: params.has("sua") || params.has("chinh"),
+  ov: { lines: {}, times: {} }, draft: { lines: {}, times: {} }, base: null };
+const ovId = () => "sd_" + P.v.key;
+async function api(action, body, ms = 30000){
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms);
+  try{ const r = await fetch(API, { method: "POST", body: JSON.stringify({ action, ...body }), signal: ctl.signal, redirect: "follow" }); return await r.json(); }
+  catch(e){ return { ok: false, error: "network" }; } finally{ clearTimeout(tm); }
+}
+/* chữ của câu: bản nháp của giáo viên > bản đã lưu cho cả lớp > bản gốc trong file */
+function applyText(){
+  P.v.segs.forEach((g, i) => g.lines.forEach((l, j) => { const k = i + "." + j, t = P.draft.lines[k] || P.ov.lines[k] || P.base[k];
+    g.lines[j] = [l[0], t[0], t[1], t[2]]; }));
+}
+async function loadOv(){
+  const r = await api("readings", {});
+  if(!r.ok) return;
+  const rd = (r.readings || []).find(x => x && x.id === ovId()), sd = rd && rd.sd ? rd.sd : { lines: {}, times: {} };
+  const was = JSON.stringify(P.ov); P.ov = { lines: sd.lines || {}, times: sd.times || {} }; store.set("ov_" + P.v.key, P.ov);
+  if(JSON.stringify(P.ov) !== was){ applyText(); if(!document.activeElement || !document.activeElement.closest || !document.activeElement.closest(".tedit")) refreshScore(); }
+}
 
 function buildLines(v){
   const L = [];
@@ -303,12 +334,13 @@ function buildLines(v){
     const st = g.s.hz, en = v.segs[i + 1] ? v.segs[i + 1].s.hz : v.modes.hz.end;
     const w = g.lines.map(l => [...l[1]].filter(c => /[㐀-鿿]/.test(c)).length + 2), tot = w.reduce((a, b) => a + b, 0);
     let t = st;
-    g.lines.forEach((l, j) => { const d = (en - st) * w[j] / tot; L.push({ i, j, key: i + "." + j, l, est: [+t.toFixed(1), +(t + d).toFixed(1)] }); t += d; });
+    if(!P.base) P.base = {};
+    g.lines.forEach((l, j) => { const d = (en - st) * w[j] / tot; if(!P.base[i + "." + j]) P.base[i + "." + j] = [l[1], l[2], l[3]]; L.push({ i, j, key: i + "." + j, get l(){ return P.v.segs[i].lines[j]; }, est: [+t.toFixed(1), +(t + d).toFixed(1)] }); t += d; });
   });
   return L;
 }
 /* mốc của câu n (tính theo phần video chữ Hán), rồi đổi sang phần video đang chọn */
-function rawTime(n){ const x = P.L[n]; return P.adj[x.key] || (P.v.times && P.v.times[x.key]) || x.est; }
+function rawTime(n){ const x = P.L[n]; return P.draft.times[x.key] || P.ov.times[x.key] || (P.v.times && P.v.times[x.key]) || x.est; }
 function lineTime(n){
   const x = P.L[n], r = rawTime(n), g = P.v.segs[x.i], off = g.s[P.mode] - g.s.hz;
   return { a: Math.max(0, r[0] + off - PAD_A), b: r[1] + off + PAD_B };
@@ -323,8 +355,10 @@ const firstOfSeg = i => P.L.findIndex(x => x.i === i);
 
 function renderStudy(v){
   P.v = v; P.mode = store.get("mode_" + v.key, "hz"); P.L = buildLines(v);
+  P.ov = store.get("ov_" + v.key, null) || { lines: {}, times: {} };
+  P.draft = P.edit ? store.get("draft_" + v.key, null) || { lines: {}, times: {} } : { lines: {}, times: {} };
+  applyText();
   P.prog = store.get("prog_" + v.key, null) || { best: {} };
-  P.adj = P.edit ? store.get("times_" + v.key, {}) : {};
   P.cur = Math.min(store.get("atl_" + v.key, 0), unlockedUpTo());
   document.title = v.zh + " · Luyện nghe – nói · 薇薇中文";
   $("#main").innerHTML = `<div class="wrap study">
@@ -339,15 +373,16 @@ function renderStudy(v){
       </div>
     </div>
     <div class="segs">
+      ${P.edit ? `<div class="editbox" id="editBox"></div>` : ""}
       <div class="prog"><div class="pline"><span id="pText"></span><span id="pSeg" class="muted"></span></div><div class="pbar"><i id="pBar"></i></div></div>
       <div class="steps" id="steps"></div>
       <div id="segBox"></div>
       <div class="segnav"><button class="btn" id="prevBtn">← Câu trước</button><button class="btn primary" id="nextBtn">Câu sau →</button></div>
-      ${P.edit ? `<div class="editbox"><b>Chế độ chỉnh mốc giây (giáo viên).</b> Mọi câu đều mở. Chỉnh xong bấm <button class="btn sm" id="copyTimes">Sao chép bảng thời gian</button> rồi gửi cho Claude để cập nhật cho học sinh. <span id="copyMsg" class="muted"></span></div>` : ""}
-      <p class="muted" style="font-size:12.5px;margin:4px 2px">Video: ${esc(v.src)} trên YouTube. Tiến độ được lưu trên máy này.</p>
+      <p class="muted" style="font-size:12.5px;margin:4px 2px">Video: ${esc(v.src)} trên YouTube. Tiến độ được lưu trên máy này.
+        ${P.edit ? `<a href="shadowing.html">Thoát chế độ sửa</a>` : `<a href="shadowing.html?sua" class="tlink">✏️ Giáo viên sửa bài</a>`}</p>
     </div>
   </div>`;
-  bindStudy(); show(P.cur, false); loadYT();
+  bindStudy(); show(P.cur, false); if(P.edit) paintEditBox(); loadYT(); loadOv();
 }
 
 function stepsHTML(){
@@ -377,9 +412,14 @@ function cardHTML(n){
     <div class="res" data-res="${key}" hidden></div>
     ${g.note && x.j === g.lines.length - 1 ? `<div class="note">💡 ${esc(g.note)}</div>` : ""}
     ${P.selfMode ? `<div class="note">Máy này chưa chấm giọng nói được. Ghi âm, nghe lại giọng mình, thấy giống video rồi bấm <b>Đã nói đúng</b>. Dùng Chrome để được máy chấm điểm.</div>` : ""}
-    ${P.edit ? `<div class="tedit">Mốc (phần chữ Hán): bắt đầu <b>${t[0].toFixed(1)}</b> <button class="btn sm" data-ta="-">−</button><button class="btn sm" data-ta="+">+</button>
+    ${P.edit ? `<div class="tedit">
+      <label>Chữ Hán<input class="inp" data-f="0" value="${esc(l[1])}"></label>
+      <label>Pinyin<input class="inp" data-f="1" value="${esc(l[2])}"></label>
+      <label>Nghĩa<input class="inp" data-f="2" value="${esc(l[3])}"></label>
+      <div class="trow">Mốc giây (phần video chữ Hán): bắt đầu <b>${t[0].toFixed(1)}</b> <button class="btn sm" data-ta="-">−</button><button class="btn sm" data-ta="+">+</button>
       · kết thúc <b>${t[1].toFixed(1)}</b> <button class="btn sm" data-tb="-">−</button><button class="btn sm" data-tb="+">+</button>
-      ${P.adj[key] ? `<button class="btn sm" data-treset="1">Về ước tính</button>` : ""} <span class="muted">mỗi lần 0,2 giây</span></div>` : ""}
+      <span class="muted">mỗi lần 0,2 giây, bấm là nghe thử</span></div>
+      ${P.draft.lines[key] || P.draft.times[key] || P.ov.lines[key] || P.ov.times[key] ? `<button class="btn sm" data-treset="1">Về bản gốc câu này</button>` : ""}</div>` : ""}
   </article>`;
 }
 
@@ -418,10 +458,40 @@ function celebrate(){
   d.textContent = last ? "🎉 太棒了！Bạn đã hoàn thành cả bài!" : "✓ Đạt rồi! Bấm Câu sau để học tiếp.";
   document.body.appendChild(d); setTimeout(() => d.remove(), 2400);
 }
+function saveDraft(){ store.set("draft_" + P.v.key, P.draft); paintEditBox(); }
 function nudge(which, dir){
   const x = P.L[P.cur], r = rawTime(P.cur).slice(), k = which === "a" ? 0 : 1;
   r[k] = +(r[k] + (dir === "+" ? 0.2 : -0.2)).toFixed(1); if(r[1] <= r[0] + 0.3) return;
-  P.adj[x.key] = r; store.set("times_" + P.v.key, P.adj); refreshScore(); playLine(P.cur);
+  P.draft.times[x.key] = r; saveDraft(); refreshScore(); playLine(P.cur);
+}
+function draftCount(){ return new Set(Object.keys(P.draft.lines).concat(Object.keys(P.draft.times))).size; }
+function teacherKey(){ try{ return sessionStorage.getItem("ww_tkey") || ""; }catch(e){ return ""; } }
+function paintEditBox(msg){
+  const B = $("#editBox"); if(!B) return; const n = draftCount(), hasKey = !!teacherKey();
+  B.innerHTML = `<b>✏️ Chế độ sửa bài (giáo viên).</b> Mọi câu đều mở. Sửa chữ Hán, pinyin, nghĩa và mốc giây ngay dưới mỗi câu.
+    <div class="erow"><span class="${n ? "warn" : "muted"}">${n ? n + " câu đã sửa, chưa lưu cho cả lớp" : "Không có thay đổi chưa lưu"}</span>
+    ${hasKey ? "" : `<input class="inp" id="tPass" type="password" placeholder="Mật khẩu giáo viên" autocomplete="current-password">`}
+    <button class="btn primary sm" id="tSave" ${n ? "" : "disabled"}>💾 Lưu cho cả lớp</button>
+    ${n ? `<button class="btn sm" id="tDrop">Bỏ thay đổi chưa lưu</button>` : ""}</div>
+    ${msg ? `<div class="emsg">${msg}</div>` : ""}`;
+  const s = $("#tSave"); if(s) s.onclick = saveAll;
+  const d = $("#tDrop"); if(d) d.onclick = () => { if(!confirm("Bỏ các thay đổi chưa lưu?")) return; P.draft = { lines: {}, times: {} }; saveDraft(); applyText(); refreshScore(); };
+}
+async function saveAll(){
+  const pass = $("#tPass"), key = teacherKey() || (pass ? pass.value.trim() : "");
+  if(!key){ paintEditBox(`<span class="bad">Nhập mật khẩu giáo viên (giống mật khẩu vào Khu vực giáo viên) rồi bấm Lưu.</span>`); return; }
+  const btn = $("#tSave"); btn.disabled = true; btn.textContent = "Đang lưu…";
+  const merged = { lines: { ...P.ov.lines, ...P.draft.lines }, times: { ...P.ov.times, ...P.draft.times } };
+  /* bỏ những câu đã trả về đúng bản gốc */
+  Object.keys(merged.lines).forEach(k => { if(JSON.stringify(merged.lines[k]) === JSON.stringify(P.base[k])) delete merged.lines[k]; });
+  const reading = { id: ovId(), level: "sd", lesson: 0, title: "Nghe – nói theo video: " + P.v.zh + " (bản sửa của giáo viên)",
+    text: "Dữ liệu sửa bài của trang Nghe – nói theo video. Không xoá.", questions: [], vocab: [], sd: merged };
+  const r = await api("saveReading", { key, reading });
+  if(r.ok){ try{ sessionStorage.setItem("ww_tkey", key); }catch(e){}
+    P.ov = merged; store.set("ov_" + P.v.key, P.ov); P.draft = { lines: {}, times: {} }; saveDraft(); applyText(); refreshScore();
+    paintEditBox(`<span class="ok">✓ Đã lưu cho cả lớp. Học sinh mở lại trang là thấy bản mới.</span>`); }
+  else{ if(r.error === "unauthorized"){ try{ sessionStorage.removeItem("ww_tkey"); }catch(e){} }
+    paintEditBox(`<span class="bad">${r.error === "unauthorized" ? "Mật khẩu giáo viên chưa đúng." : r.error === "network" ? "Chưa kết nối được Google Sheet. Thay đổi vẫn giữ trên máy này, thử lưu lại sau nhé." : "Chưa lưu được (" + esc(r.error) + "). Thay đổi vẫn giữ trên máy này."}</span>`); }
 }
 
 function bindStudy(){
@@ -436,7 +506,15 @@ function bindStudy(){
     else if(b.dataset.self != null) setScore(b.dataset.self, 100);
     else if(b.dataset.ta) nudge("a", b.dataset.ta);
     else if(b.dataset.tb) nudge("b", b.dataset.tb);
-    else if(b.dataset.treset){ delete P.adj[P.L[P.cur].key]; store.set("times_" + P.v.key, P.adj); refreshScore(); }
+    else if(b.dataset.treset){ const k = P.L[P.cur].key; delete P.draft.times[k]; P.draft.lines[k] = P.base[k].slice();
+      if(P.ov.times[k]) P.draft.times[k] = P.L[P.cur].est.slice(); saveDraft(); applyText(); refreshScore(); }
+  });
+  $("#segBox").addEventListener("input", e => {
+    const f = e.target.dataset.f; if(f == null) return;
+    const x = P.L[P.cur], ins = [...$("#segBox").querySelectorAll(".tedit [data-f]")].map(i => i.value);
+    P.draft.lines[x.key] = ins; saveDraft();
+    const g = P.v.segs[x.i]; g.lines[x.j] = [g.lines[x.j][0], ins[0], ins[1], ins[2]];
+    const card = $("#segBox .one"); card.querySelector(".zh").textContent = ins[0]; card.querySelector(".pyl").textContent = ins[1]; card.querySelector(".vi").textContent = ins[2];
   });
   $("#steps").onclick = e => { const b = e.target.closest("button[data-go]"); if(b && !b.disabled) show(+b.dataset.go, false); };
   $("#prevBtn").onclick = () => { if(P.cur > 0) show(P.cur - 1, true); };
@@ -449,12 +527,6 @@ function bindStudy(){
   $("#lvBtns").onclick = e => { const b = e.target.closest("button"); if(!b) return; P.lvAll = +b.dataset.l; store.set("lv", P.lvAll);
     $("#lvBtns").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
     const a = $("#segBox .seg"); a.className = a.className.replace(/lv\d/, "lv" + P.lvAll); a.querySelector("[data-lv]").textContent = ["Pinyin", "Nghĩa", "Ẩn bớt"][P.lvAll]; };
-  if(P.edit) $("#copyTimes").onclick = () => {
-    const rows = P.L.map((x, n) => { const r = rawTime(n); return `${x.key}\t${r[0].toFixed(1)}\t${r[1].toFixed(1)}\t${x.l[1]}${P.adj[x.key] ? "\t(đã chỉnh)" : ""}`; });
-    const txt = "Bảng thời gian " + P.v.key + "\n" + rows.join("\n");
-    const ok = () => { $("#copyMsg").textContent = "Đã sao chép."; };
-    if(navigator.clipboard) navigator.clipboard.writeText(txt).then(ok, () => prompt("Sao chép bảng này:", txt)); else prompt("Sao chép bảng này:", txt);
-  };
 }
 
 function playLine(n){
