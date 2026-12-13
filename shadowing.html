@@ -114,6 +114,12 @@ header.top{background:linear-gradient(100deg,#DDF0E3 0%,#E9F5EC 45%,var(--peach)
 .editbox .warn{color:var(--peach-ink);font-weight:700}.editbox .ok{color:var(--good);font-weight:700}.editbox .bad{color:var(--bad);font-weight:700}
 .emsg{margin-top:6px}
 .tlink{color:var(--muted);margin-left:6px}
+.lockbox{max-width:460px;margin:40px auto;display:grid;gap:10px;padding:20px 22px}
+.lockbox h2{margin:0;color:var(--accent);font-size:26px}.lockbox p{margin:0}
+.lockbox label{display:grid;gap:4px;font-weight:600;color:var(--muted);font-size:14px}
+.lockbox .inp{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.lockbox .acts{display:flex;justify-content:space-between;gap:8px}.lockbox a.btn{text-decoration:none}
+.lockerr{color:var(--bad);font-weight:700}
 .tips{font-size:13px;color:var(--muted);margin:0;padding-left:18px}
 
 .segs{display:grid;gap:12px}
@@ -642,12 +648,35 @@ const Asr = {
 };
 
 /* ===================== KHỞI ĐỘNG ===================== */
-(function(){
+/* ===================== KHOÁ TẠM =====================
+   Đang sửa lời thoại nên tạm khoá: chỉ giáo viên vào được, bằng mật khẩu Khu vực giáo viên.
+   Mật khẩu được Apps Script kiểm tra (không ghi trong trang). Mở lại cho học sinh: đặt LOCKED = false. */
+const LOCKED = true;
+function tkey(){ try{ return sessionStorage.getItem("ww_tkey") || ""; }catch(e){ return ""; } }
+function renderLock(err){
+  $("#main").innerHTML = `<div class="wrap"><form class="seg lockbox" id="lockForm">
+    <h2 class="han">🔒 听说</h2>
+    <p><b>Bài nghe – nói theo video đang được cô chỉnh sửa.</b><br>Bài sẽ mở lại sớm nhé.</p>
+    <label>Giáo viên: nhập mật khẩu Khu vực giáo viên<input class="inp" id="lockPass" type="password" autocomplete="current-password"></label>
+    ${err ? `<p class="lockerr">${err}</p>` : ""}
+    <div class="acts"><a class="btn" href="./">← Về trang học</a><button class="btn primary" type="submit" id="lockGo">Mở bài</button></div>
+  </form></div>`;
+  $("#lockForm").onsubmit = async e => { e.preventDefault(); const k = $("#lockPass").value.trim(); if(!k) return;
+    const b = $("#lockGo"); b.disabled = true; b.textContent = "Đang kiểm tra…";
+    let r = await api("hwAdmin", { key: k }, 30000);
+    if(!r.ok && r.error !== "unauthorized" && r.error !== "network") r = await api("teacher", { key: k, days: 1 }, 45000);
+    if(r.ok){ try{ sessionStorage.setItem("ww_tkey", k); }catch(e){} start(); }
+    else renderLock(r.error === "unauthorized" ? "Mật khẩu chưa đúng." : r.error === "network" ? "Chưa kết nối được. Kiểm tra mạng rồi thử lại." : "Chưa kiểm tra được mật khẩu (" + esc(r.error || "lỗi") + ").");
+  };
+  $("#lockPass").focus();
+}
+function start(){
   const v = VIDEOS.find(x => x.key === params.get("v"));
   if(v){ $("#backBtn").textContent = "← Danh sách video"; $("#backBtn").href = "shadowing.html"; renderStudy(v); }
   else if(VIDEOS.length === 1 && !params.has("list")){ renderStudy(VIDEOS[0]); }
   else renderList();
-})();
+}
+if(LOCKED && !tkey()) renderLock(); else start();
 </script>
 </body>
 </html>
