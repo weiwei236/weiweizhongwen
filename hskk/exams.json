@@ -323,5 +323,53 @@
     }
    ]
   }
+ ],
+ "drills": [
+  {
+   "id": "fs4",
+   "title": "听后复述",
+   "sub": "Bậc 4 · HSKK trung cấp (HSK4)",
+   "level": "hsk4",
+   "base": "hskk/fs4/",
+   "sec": 40,
+   "items": [
+    {
+     "n": 1,
+     "audio": "1.mp3",
+     "text": "小王上个月搬到了公司附近。以前他每天要坐一个多小时的地铁，现在走路十分钟就到了。早上可以多睡一会儿，下班以后还有时间去锻炼身体，他觉得生活比以前轻松多了。",
+     "key": "Chuyển nhà gần công ty → đi bộ 10 phút → ngủ thêm, có thời gian tập thể dục → cuộc sống nhẹ nhàng hơn."
+    },
+    {
+     "n": 2,
+     "audio": "2.mp3",
+     "text": "很多人习惯在网上买东西，因为又方便又便宜。不过，网上的照片和实际的东西有时候不太一样。所以买之前最好先看看别人的评价，如果有什么不满意，也可以找卖家解决。",
+     "key": "Mua online tiện, rẻ → ảnh khác hàng thật → xem đánh giá trước; không hài lòng thì tìm người bán giải quyết."
+    },
+    {
+     "n": 3,
+     "audio": "3.mp3",
+     "text": "我妹妹从小就喜欢画画。上大学的时候，她没有选择父母希望的专业，而是学了画画儿。刚开始家里人都不太支持，可是现在她画的画儿可以卖出高价，父母也为她感到骄傲。",
+     "key": "Em gái thích vẽ → không chọn ngành bố mẹ muốn mà học vẽ → lúc đầu gia đình không ủng hộ → giờ tranh bán được giá cao, bố mẹ tự hào."
+    },
+    {
+     "n": 4,
+     "audio": "4.mp3",
+     "text": "周末的时候，我常常和朋友一起去爬山。山上空气新鲜，风景也很美。爬到山顶的时候虽然很累，但是看到下面的城市，心情马上就好了。下山以后，我们一般会找个饭馆好好吃饭。",
+     "key": "Cuối tuần leo núi với bạn → không khí trong lành, cảnh đẹp → lên đỉnh mệt nhưng vui → xuống núi đi ăn."
+    },
+    {
+     "n": 5,
+     "audio": "5.mp3",
+     "text": "学习一门外语，最重要的是多听多说。不要害怕说错，因为每个人都是从错误中进步的。我刚来中国的时候，连点菜都不会，后来我每天跟邻居聊天，半年以后，我的汉语水平提高了很多。",
+     "key": "Học ngoại ngữ: nghe nói nhiều, đừng sợ sai → mới đến TQ không biết gọi món → ngày nào cũng nói chuyện với hàng xóm → nửa năm tiến bộ nhiều."
+    },
+    {
+     "n": 6,
+     "audio": "6.mp3",
+     "text": "昨天晚上我本来打算早点儿睡觉，可是楼上的邻居一直在开生日晚会，声音特别大。我上去敲门，他们马上向我道歉，还请我吃了一块蛋糕。最后我们成了好朋友。",
+     "key": "Định ngủ sớm → hàng xóm tầng trên tổ chức sinh nhật rất ồn → lên gõ cửa → họ xin lỗi, mời bánh kem → thành bạn tốt."
+    }
+   ]
+  }
  ]
 }
