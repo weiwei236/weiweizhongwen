@@ -188,7 +188,7 @@ button:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px sol
 .ex{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:18px 20px;margin-bottom:12px}
 .ex h3{margin:0 0 4px;font-family:var(--f-han);font-size:20px}
 .ex p{margin:0;color:var(--muted);font-size:14px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 16px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:6px 0 16px}
 .tabs button{font:inherit;text-align:left;padding:12px 16px;border-radius:12px;border:2px solid var(--line,#d9e3dc);background:#fff;cursor:pointer;font-weight:700;font-size:16px;color:inherit}
 .tabs button small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
 .tabs button.on{border-color:var(--accent);background:var(--leaf,#E7F3EC);box-shadow:0 2px 0 var(--accent)}
@@ -198,6 +198,7 @@ button:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px sol
 .dacts{display:flex;gap:8px;flex-wrap:wrap}.dkey{background:var(--gold-soft,#FFF4D6);border-radius:10px;padding:10px 14px}
 .dtxt{background:#fff;border:1px solid var(--line,#d9e3dc);border-radius:10px;padding:12px 16px;font-size:calc(var(--fz,17px) * 1.25);line-height:1.8}
 @media (max-width:700px){.tabs,.dmodes{grid-template-columns:1fr}}
+.dq{font-family:var(--f-han);font-size:calc(var(--fz,17px) * 1.35);line-height:1.6;margin:4px 0 12px}
 .pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12.5px;font-weight:700;margin-left:6px;vertical-align:middle}
 .pill.wait{background:var(--gold-soft);color:#8A6200}.pill.ok{background:var(--leaf);color:var(--accent-deep)}.pill.go{background:#FBE6E3;color:var(--rec)}
 .empty{padding:22px;text-align:center;color:var(--muted)}
@@ -331,7 +332,7 @@ function renderRoom(){
         <dt>准考证号：</dt><dd>${ME.sbd}</dd><dt>性别：</dt><dd>${ME.gender}</dd><dt>国籍：</dt><dd>${ME.nation}</dd></dl></div>
       <div class="fn"><button class="btn" data-fn="rules">考场须知</button><button class="btn" data-fn="tips">考试提示</button><button class="btn" data-fn="sheet">答题卡</button><button class="btn" data-fn="font">字体大小</button></div>
       ${S.drill ? `<button class="submit" data-fn="exit" style="background:var(--accent)">← Danh sách bài</button>
-      <p class="side-note">${S.drill.mode === "test" ? "Thi thử: đề chỉ phát <b>1 lần</b>, nghe xong micro tự bật." : "Luyện tập: nghe lại bao nhiêu lần cũng được, sẵn sàng thì bấm kể lại."} Bài ghi âm chỉ lưu trên máy em, không gửi cho cô.</p>`
+      <p class="side-note">${ANS() ? (S.drill.mode === "test" ? `Thi thử: chuẩn bị ${fmtLong(EXAM.parts[0].prep)}, hết giờ micro tự bật.` : "Luyện tập: chuẩn bị thoải mái, sẵn sàng thì bấm trả lời.") : S.drill.mode === "test" ? "Thi thử: đề chỉ phát <b>1 lần</b>, nghe xong micro tự bật." : "Luyện tập: nghe lại bao nhiêu lần cũng được, sẵn sàng thì bấm kể lại."} Bài ghi âm chỉ lưu trên máy em, không gửi cho cô.</p>`
       : `<button class="submit" data-fn="submit">提交</button>
       <p class="side-note">Bài thi tự chạy. Bấm <span class="han">提交</span> chỉ khi muốn kết thúc sớm.</p>`}</aside>
   </div>`;
@@ -341,7 +342,7 @@ function paintTree(){
   const t = $("#tree"); if(!t) return; const cur = ALL[S.cur], curPi = cur ? cur.pi : -1;
   t.innerHTML = EXAM.parts.map((p, pi) => `<div class="tp ${pi === curPi ? "on" : "closed"}"><div class="tp-h"><span class="sq"></span>${p.zh}<small>${p.name}</small></div>
     ${p.items.map(it => { const done = !!(S.rec[it.n] || S.sent[it.n]), isCur = cur && cur.n === it.n, rec = isCur && S.clock.kind === "rec";
-      return `<div class="ti ${done ? "done" : ""} ${isCur ? "cur" : ""} ${rec ? "rec" : ""}" ${S.drill ? `data-dti="${ALL.indexOf(it)}" style="cursor:pointer"` : ""}><span class="sq"></span>${S.drill ? "Bài " : ""}${it.label || it.n}<span class="st">${rec ? "● REC" : isCur && S.phase === "prep" ? "准备" : done ? "✎" : ""}</span></div>`; }).join("")}</div>`).join("");
+      return `<div class="ti ${done ? "done" : ""} ${isCur ? "cur" : ""} ${rec ? "rec" : ""}" ${S.drill ? `data-dti="${ALL.indexOf(it)}" style="cursor:pointer"` : ""}><span class="sq"></span>${S.drill ? (ANS() ? "Câu " : "Bài ") : ""}${it.label || it.n}<span class="st">${rec ? "● REC" : isCur && S.phase === "prep" ? "准备" : done ? "✎" : ""}</span></div>`; }).join("")}</div>`).join("");
 }
 function setClock(label, left, total, kind){ S.clock = { label, left, total, kind };
   const lb = $("#ckLb"), bar = $("#ckBar"); if(!lb) return;
@@ -464,9 +465,9 @@ function renderHome(){
   const list = EXAMS.filter(x => OPEN[x.id] || ATT[x.id]);
   $("#app").innerHTML = `<div class="home"><div class="top"><div style="color:var(--accent);font-weight:700;letter-spacing:.08em;font-size:13px;text-transform:uppercase">薇薇中文</div><a href="./">← Về trang học</a></div>
     <h1>口语 · Phòng thi nói</h1>
-    <div class="tabs" role="tablist"><button role="tab" class="${S.tab !== "drill" ? "on" : ""}" data-tab="full">📝 Đề mô phỏng hoàn chỉnh<small>Thi đủ các phần như HSKK thật · gửi cô chấm</small></button>
-      <button role="tab" class="${S.tab === "drill" ? "on" : ""}" data-tab="drill">🎧 Luyện riêng 听后复述<small>Nghe và kể lại · Luyện tập / Thi thử</small></button></div>
-    ${S.tab === "drill" ? drillList() : `<p style="color:var(--muted);margin:0 0 18px">Chào ${esc(ME.name)}! Đây là các <b>đề mô phỏng hoàn chỉnh</b> của HSKK: làm từ đầu đến cuối như thi thật, mỗi đề làm một lần, bài ghi âm được gửi cho cô chấm.</p>
+    <div class="tabs" role="tablist"><button role="tab" class="${!TABD() ? "on" : ""}" data-tab="full">📝 Đề mô phỏng hoàn chỉnh<small>Thi đủ các phần như HSKK thật · gửi cô chấm</small></button>
+      ${DRILLS.map(d => `<button role="tab" class="${TABD() === d ? "on" : ""}" data-tab="${d.id}">${d.kind === "answer" ? "💬" : "🎧"} Luyện riêng ${esc(d.title)}<small>${d.kind === "answer" ? "Trả lời câu hỏi" : "Nghe và kể lại"} · Luyện tập / Thi thử</small></button>`).join("")}</div>
+    ${TABD() ? drillList(TABD()) : `<p style="color:var(--muted);margin:0 0 18px">Chào ${esc(ME.name)}! Đây là các <b>đề mô phỏng hoàn chỉnh</b> của HSKK: làm từ đầu đến cuối như thi thật, mỗi đề làm một lần, bài ghi âm được gửi cho cô chấm.</p>
     ${list.length ? list.map(x => { const a = ATT[x.id];
       const st = !a ? `<span class="pill go">Chưa thi</span>` : !a.submitted ? `<span class="pill go">Đang làm dở</span>` : a.released ? `<span class="pill ok">Đã có điểm</span>` : `<span class="pill wait">Đã nộp · chờ chấm</span>`;
       const btn = a && a.submitted ? (a.released ? `<button class="btn primary" data-res="${x.id}">Xem kết quả</button>` : "") : OPEN[x.id] ? `<button class="btn primary" data-go="${x.id}">${a ? "Thi tiếp" : "Vào phòng thi"}</button>` : `<span class="pill wait">Đề đang đóng</span>`;
@@ -479,19 +480,22 @@ function renderHome(){
 }
 /* ======================= LUYỆN RIÊNG 听后复述 (chỉ lưu trên máy) ======================= */
 const DONE = () => get("hskk_drill_done") || {};
-function drillList(){
-  const dn = DONE();
-  return DRILLS.map(d => `<p style="color:var(--muted);margin:0 0 6px">Luyện riêng phần <b class="han">${esc(d.title)}</b> · ${esc(d.sub || "")}. Nghe một đoạn văn rồi kể lại trong ${fmtLong(d.sec)}.</p>
-    <div class="dmodes"><div><b>📘 Luyện tập</b> nghe lại nhiều lần, ghi âm, nghe lại giọng mình, xem bài đọc.</div><div><b>⏱ Thi thử</b> giống thi thật: đề chỉ phát 1 lần, nghe xong micro tự bật.</div></div>
+const TABD = () => DRILLS.find(d => d.id === S.tab) || (S.tab === "drill" ? DRILLS.find(d => d.kind !== "answer") : null);
+const ANS = () => S.drill && S.drill.d.kind === "answer";
+function drillList(d){
+  const dn = DONE(), A = d.kind === "answer";
+  return `<p style="color:var(--muted);margin:0 0 6px">Luyện riêng phần <b class="han">${esc(d.title)}</b> · ${esc(d.sub || "")}. ${A ? `Đọc câu hỏi, chuẩn bị ${fmtLong(d.prep)} rồi trả lời trong ${fmtLong(d.sec)}.` : `Nghe một đoạn văn rồi kể lại trong ${fmtLong(d.sec)}.`}</p>
+    <div class="dmodes">${A ? `<div><b>📘 Luyện tập</b> chuẩn bị bao lâu cũng được, ghi âm nhiều lần, xem dàn ý gợi ý và bài mẫu.</div><div><b>⏱ Thi thử</b> giống thi thật: chuẩn bị ${fmtLong(d.prep)}, hết giờ micro tự bật, nói ${fmtLong(d.sec)}.</div>` : `<div><b>📘 Luyện tập</b> nghe lại nhiều lần, ghi âm, nghe lại giọng mình, xem bài đọc.</div><div><b>⏱ Thi thử</b> giống thi thật: đề chỉ phát 1 lần, nghe xong micro tự bật.</div>`}</div>
     ${d.items.map(it => { const k = d.id + "_" + it.n, st = dn[k] || {};
-      return `<div class="card ex"><div><h3>Bài ${it.n} ${st.t ? `<span class="pill ok">Đã thi thử</span>` : st.p ? `<span class="pill wait">Đã luyện</span>` : ""}</h3><p>${esc(d.title)} · ${esc(d.sub || "")} · kể lại ${fmtLong(d.sec)}</p></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-drill="${d.id}" data-n="${it.n}" data-mode="practice">📘 Luyện tập</button><button class="btn primary" data-drill="${d.id}" data-n="${it.n}" data-mode="test">⏱ Thi thử</button></div></div>`; }).join("")}`).join("")
-    || `<div class="card gcard empty">Chưa có bài luyện nào.</div>`;
+      return `<div class="card ex"><div><h3>${A ? "Câu" : "Bài"} ${it.n} ${st.t ? `<span class="pill ok">Đã thi thử</span>` : st.p ? `<span class="pill wait">Đã luyện</span>` : ""}</h3><p>${A ? `<span class="han">${esc(it.q)}</span>` : `${esc(d.title)} · ${esc(d.sub || "")} · kể lại ${fmtLong(d.sec)}`}</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-drill="${d.id}" data-n="${it.n}" data-mode="practice">📘 Luyện tập</button><button class="btn primary" data-drill="${d.id}" data-n="${it.n}" data-mode="test">⏱ Thi thử</button></div></div>`; }).join("")}`;
 }
 function openDrill(id, n, mode){
   const d = DRILLS.find(x => x.id === id);
-  useExam({ id: d.id, title: d.title, sub: d.sub, type: mode === "test" ? "听后复述 · 模拟" : "听后复述 · 练习", base: d.base,
-    parts: [{ zh: d.title, name: "听后复述", vi: "Nghe và kể lại", retell: true, ting: true, sec: d.sec, items: d.items.map(it => ({ ...it, label: it.n })) }] });
+  const A = d.kind === "answer";
+  useExam({ id: d.id, title: d.title, sub: d.sub, type: d.title + (mode === "test" ? " · 模拟" : " · 练习"), base: d.base,
+    parts: [A ? { zh: d.title, name: "回答问题", vi: "Trả lời câu hỏi", ask: true, prep: d.prep, sec: d.sec, items: d.items.map(it => ({ ...it, label: it.n })) }
+      : { zh: d.title, name: "听后复述", vi: "Nghe và kể lại", retell: true, ting: true, sec: d.sec, items: d.items.map(it => ({ ...it, label: it.n })) }] });
   S.drill = { mode, d }; S.rec = {}; S.sent = {}; renderRoom(); drillShow(ALL.findIndex(x => x.n === n));
   document.getElementById("tree").onclick = e => { const t = e.target.closest("[data-dti]"); if(t && !S.drill.busy) drillShow(+t.dataset.dti); };
 }
@@ -500,7 +504,14 @@ function ting(){ try{ if(!S.ctx) S.ctx = new (window.AudioContext || window.webk
   o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + .65); }catch(e){} return sleep(700); }
 function drillShow(i){
   const it = ALL[i], D = S.drill, test = D.mode === "test", p = EXAM.parts[0]; S.cur = i; D.i = i; D.listens = 0; D.res = null; D.busy = false;
-  $("#stTitle").textContent = `Bài ${it.n}`; setClock(`Bài ${it.n}`, 0, 1, "");
+  $("#stTitle").textContent = `${ANS() ? "Câu" : "Bài"} ${it.n}`; setClock(`${ANS() ? "Câu" : "Bài"} ${it.n}`, 0, 1, "");
+  if(ANS()){ $("#stBody").innerHTML = `<p class="ptitle">回答问题 <small style="font-family:var(--f-body);font-size:14px;color:var(--muted)">· Trả lời câu hỏi · ${test ? "⏱ Thi thử" : "📘 Luyện tập"}</small></p>
+    <div class="qbox"><span class="qnum">${it.n}</span><p class="dq">${esc(it.q)}</p>
+      <p id="dMsg" style="color:var(--muted);margin:0 0 8px">${test ? `Bấm <b>Bắt đầu</b>: có ${fmtLong(p.prep)} chuẩn bị (ghi ý vào ô nháp). Hết giờ có tiếng “ting”, micro tự bật, em nói trong ${fmtLong(p.sec)}.` : `Ghi ý vào ô nháp, chuẩn bị bao lâu cũng được. Sẵn sàng thì bấm <b>Trả lời</b>: sau tiếng “ting” em nói trong ${fmtLong(p.sec)}.`}</p>
+      ${draftBox(D.d.id + "_" + it.n)}
+      <div class="dctl" id="dCtl"></div><div id="dRes"></div>
+      <div class="state" id="stState"><span class="dot"></span><span id="dSt">${test ? "Sẵn sàng thi thử" : "Sẵn sàng luyện tập"}</span></div></div>`;
+    bindDraft(); paintTree(); drillCtl(); return; }
   $("#stBody").innerHTML = `<p class="ptitle">听后复述 <small style="font-family:var(--f-body);font-size:14px;color:var(--muted)">· Nghe và kể lại · ${test ? "⏱ Thi thử" : "📘 Luyện tập"}</small></p>
     <div class="qbox"><span class="qnum">${it.n}</span>
       <div class="listen"><div class="ear" id="dEar">${ICON_EAR}</div><p id="dMsg">${test ? "Đề chỉ phát <b>1 lần</b>. Nghe xong có tiếng “ting”, micro tự bật, em kể lại trong " + fmtLong(p.sec) + "." : "Bấm <b>Nghe</b> (nghe lại bao nhiêu lần cũng được). Khi sẵn sàng, bấm <b>Kể lại</b>: sau tiếng “ting” em nói trong " + fmtLong(p.sec) + "."}</p></div>
@@ -510,6 +521,19 @@ function drillShow(i){
 }
 function drillCtl(){
   const D = S.drill, test = D.mode === "test", c = $("#dCtl"); if(!c) return; const p = EXAM.parts[0];
+  if(ANS()){
+    if(D.phase === "prep") c.innerHTML = `<button class="btn primary" id="dStop">🎙 Đã sẵn sàng · nói ngay</button>`;
+    else if(D.phase === "rec") c.innerHTML = `<button class="btn" id="dStop">⏹ ${test ? "Nộp sớm" : "Dừng ghi âm"}</button>`;
+    else if(D.phase === "play") c.innerHTML = "";
+    else if(test) c.innerHTML = D.res ? "" : `<button class="btn primary big" id="dGo">⏱ Bắt đầu thi thử</button>`;
+    else c.innerHTML = `${ALL[D.i].audio ? `<button class="btn" id="dListen">▶ Nghe câu hỏi</button>` : ""}<button class="btn" id="dPrep">⏳ Bấm giờ chuẩn bị · ${fmtLong(p.prep)}</button><button class="btn primary" id="dRec">🎙 ${D.res ? "Trả lời lần nữa" : "Trả lời"} · ${fmtLong(p.sec)}</button>`;
+    const b = id => document.getElementById(id);
+    if(b("dStop")) b("dStop").onclick = () => S.skip && S.skip();
+    if(b("dListen")) b("dListen").onclick = () => drillListen();
+    if(b("dRec")) b("dRec").onclick = () => drillRecord();
+    if(b("dPrep")) b("dPrep").onclick = async () => { if(!await micOk()) return; if(await ansPrep()) await drillRecord(); };
+    if(b("dGo")) b("dGo").onclick = async () => { if(!await micOk()) return; if(ALL[D.i].audio) await drillListen(); if(await ansPrep()) await drillRecord(); };
+    return; }
   if(D.phase === "play") c.innerHTML = test ? "" : `<button class="btn" id="dStop">■ Dừng nghe</button>`;
   else if(D.phase === "rec") c.innerHTML = `<button class="btn" id="dStop">⏹ ${test ? "Nộp sớm" : "Dừng ghi âm"}</button>`;
   else if(test) c.innerHTML = D.res ? "" : `<button class="btn primary big" id="dGo">⏱ Bắt đầu thi thử</button>`;
@@ -521,25 +545,32 @@ function drillCtl(){
   if(b("dGo")) b("dGo").onclick = async () => { if(!await micOk()) return; await drillListen(); if(S.drill && S.drill.phase !== "stop") await drillRecord(); };
 }
 async function micOk(){ if(S.stream) return true; try{ await openMic(); return true; }catch(e){ $("#dSt").textContent = "Trình duyệt chưa cho dùng micro – bấm biểu tượng ổ khoá trên thanh địa chỉ → cho phép Micro."; return false; } }
+const EAR = (cls, html) => { const e = $("#dEar"); if(!e) return; if(cls != null) e.className = cls; if(html) e.innerHTML = html; };
 async function drillListen(){
-  const D = S.drill, it = ALL[D.i]; D.phase = "play"; D.busy = true; $("#dEar").className = "ear on"; $("#dSt").textContent = "Đang phát đoạn văn…"; $("#stState").className = "state play"; drillCtl();
-  await play(it.audio); D.listens++; D.phase = ""; D.busy = false; $("#dEar").className = "ear"; $("#stState").className = "state"; $("#dSt").textContent = D.mode === "test" ? "" : `Đã nghe ${D.listens} lần.`; drillCtl();
+  const D = S.drill, it = ALL[D.i]; D.phase = "play"; D.busy = true; EAR("ear on"); $("#dSt").textContent = ANS() ? "Đang đọc câu hỏi…" : "Đang phát đoạn văn…"; $("#stState").className = "state play"; drillCtl();
+  await play(it.audio); D.listens++; D.phase = ""; D.busy = false; EAR("ear"); $("#stState").className = "state"; $("#dSt").textContent = D.mode === "test" ? "" : `Đã nghe ${D.listens} lần.`; drillCtl();
+}
+async function ansPrep(){
+  const D = S.drill, it = ALL[D.i], p = EXAM.parts[0]; D.phase = "prep"; D.busy = true; S.phase = "prep";
+  $("#stState").className = "state prep"; $("#dSt").textContent = `Thời gian chuẩn bị – ghi ý chính vào ô nháp. Hết giờ micro tự bật.`; paintTree(); drillCtl();
+  await countdown(p.prep, `Câu ${it.n} · 准备`, "prep"); S.phase = ""; const ok = S.drill === D && D.i === ALL.indexOf(it); D.phase = ""; return ok;
 }
 async function drillRecord(){
   const D = S.drill, it = ALL[D.i], p = EXAM.parts[0]; if(!await micOk()) return;
-  D.busy = true; $("#dSt").textContent = "Nghe tiếng “ting” rồi nói…"; await ting();
+  const L = (ANS() ? "Câu " : "Bài ") + it.n;
+  D.busy = true; $("#stState").className = "state"; $("#dSt").textContent = "Nghe tiếng “ting” rồi nói…"; await ting();
   const r = recorder(), ch = []; r.ondataavailable = e => e.data.size && ch.push(e.data); r.start(250);
-  D.phase = "rec"; $("#dEar").className = "ear rec on"; $("#dEar").innerHTML = ICON_REC; $("#stState").className = "state rec"; $("#dSt").textContent = "Đang ghi âm – hãy kể lại nội dung vừa nghe"; setMic(true, "Đang ghi âm…"); S.clock.kind = "rec"; paintTree(); drillCtl();
-  await countdown(p.sec, `Bài ${it.n}`, "rec");
+  D.phase = "rec"; EAR("ear rec on", ICON_REC); $("#stState").className = "state rec"; $("#dSt").textContent = ANS() ? "Đang ghi âm – hãy trả lời câu hỏi" : "Đang ghi âm – hãy kể lại nội dung vừa nghe"; setMic(true, "Đang ghi âm…"); S.clock.kind = "rec"; paintTree(); drillCtl();
+  await countdown(p.sec, L, "rec");
   r.stop(); await new Promise(x => r.onstop = x); setMic(false, "Micro đang tắt");
-  D.phase = ""; D.busy = false; $("#dEar").className = "ear"; $("#dEar").innerHTML = ICON_EAR; $("#stState").className = "state"; setClock(`Bài ${it.n}`, 0, 1, "");
+  D.phase = ""; D.busy = false; EAR("ear", ICON_EAR); $("#stState").className = "state"; setClock(L, 0, 1, "");
   D.res = URL.createObjectURL(new Blob(ch, { type: r.mimeType || "audio/webm" })); S.rec[it.n] = true;
   const dn = DONE(), k = D.d.id + "_" + it.n; dn[k] = { ...(dn[k] || {}), [D.mode === "test" ? "t" : "p"]: 1 }; try{ localStorage.setItem("hskk_drill_done", JSON.stringify(dn)); }catch(e){}
-  $("#dSt").textContent = "Xong! Nghe lại bài của em và đối chiếu với bài đọc."; paintTree(); drillCtl();
+  $("#dSt").textContent = ANS() ? "Xong! Nghe lại bài của em, so với dàn ý và bài mẫu." : "Xong! Nghe lại bài của em và đối chiếu với bài đọc."; paintTree(); drillCtl();
   const nx = D.i + 1 < ALL.length;
   $("#dRes").innerHTML = `<div class="dres"><div class="dl">🎧 Bài nói của em</div><audio controls src="${D.res}"></audio>
-    <div class="dacts"><button class="btn" id="dKey">💡 Ý chính</button><button class="btn" id="dTxt">📄 Bài đọc</button>${D.mode === "test" ? `<button class="btn" id="dPlay">▶ Nghe lại đề</button><button class="btn" id="dAgain">↻ Thi thử lại</button>` : ""}${nx ? `<button class="btn primary" id="dNext">Bài ${it.n + 1} ▶</button>` : `<button class="btn primary" data-fn="exit">Về danh sách</button>`}</div>
-    <div class="dkey" id="dKeyBox" hidden><b>Ý chính cần kể:</b> ${esc(it.key || "")}</div><div class="dtxt han" id="dTxtBox" hidden>${esc(it.text || "")}</div></div>`;
+    <div class="dacts"><button class="btn" id="dKey">💡 ${ANS() ? "Dàn ý gợi ý" : "Ý chính"}</button><button class="btn" id="dTxt">📄 ${ANS() ? "Bài mẫu" : "Bài đọc"}</button>${D.mode === "test" ? `${ANS() ? "" : `<button class="btn" id="dPlay">▶ Nghe lại đề</button>`}<button class="btn" id="dAgain">↻ Thi thử lại</button>` : ""}${nx ? `<button class="btn primary" id="dNext">${ANS() ? "Câu" : "Bài"} ${it.n + 1} ▶</button>` : `<button class="btn primary" data-fn="exit">Về danh sách</button>`}</div>
+    <div class="dkey" id="dKeyBox" hidden><b>${ANS() ? "Dàn ý gợi ý:" : "Ý chính cần kể:"}</b> ${esc(it.key || "")}</div><div class="dtxt han" id="dTxtBox" hidden>${esc(it.text || "")}</div></div>`;
   const b = id => document.getElementById(id);
   b("dKey").onclick = () => { b("dKeyBox").hidden = !b("dKeyBox").hidden; };
   b("dTxt").onclick = () => { b("dTxtBox").hidden = !b("dTxtBox").hidden; };
@@ -568,7 +599,7 @@ $("#modal").addEventListener("click", e => {
   const fz = e.target.closest("[data-fz]"); if(fz){ S.fz = +fz.dataset.fz; const b = $("#stBody"); if(b) b.style.setProperty("--fz", S.fz + "px"); document.querySelectorAll("[data-fz]").forEach(x => x.classList.toggle("on", x === fz)); return; } if(e.target.id === "modal" || e.target.closest("[data-close]")) closeModal(); if(e.target.closest("[data-endnow]")) finish(true); });
 document.addEventListener("click", e => {
   const f = e.target.closest("[data-fn]"); if(!f) return; const k = f.dataset.fn;
-  if(k === "exit"){ if(S.skip) S.skip(); try{ $("#player").pause(); }catch(e){} S.drill = null; S.tab = "drill"; renderHome(); return; }
+  if(k === "exit"){ if(S.skip) S.skip(); try{ $("#player").pause(); }catch(e){} S.tab = S.drill ? S.drill.d.id : "full"; S.drill = null; renderHome(); return; }
   if(k === "rules") openModal(`<h3>考场须知 · Quy định phòng thi</h3><ul class="rules"><li>Giữ yên lặng, đeo tai nghe trong suốt bài thi.</li><li>Không tải lại trang, không mở tab khác.</li><li>Bài thi tự chạy theo thứ tự, không quay lại câu trước.</li><li>Gặp sự cố micro, báo giáo viên ngay.</li></ul><div class="acts"><button class="btn primary" data-close>Đã hiểu</button></div>`);
   if(k === "tips") openModal(`<h3>考试提示 · Mẹo làm bài</h3><ul class="rules">${EXAM.parts.filter(p => !p.info).map(p => `<li><b>${p.name}:</b> ${{
     "听后重复": "nghe hết câu, đợi tiếng “ting” rồi nhắc lại đúng và rõ.",
