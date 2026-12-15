@@ -264,7 +264,7 @@ function recorder(){
 /* ======================= MÀN HÌNH VÀO THI ======================= */
 function partRow(p){ const ns = p.items.map(it => it.n), rng = p.info ? `${ns.length} câu hỏi` : ns.length > 1 ? `${ns.length} câu (${ns[0]}–${ns[ns.length - 1]})` : `1 câu (${ns[0]})`;
   const t = p.info ? `Mỗi câu ${fmtLong(p.sec)}, ghi âm ngay khi hỏi xong (họ tên, quốc tịch, số báo danh)`
-    : p.prep ? (p.ask ? `Nghe đề → chuẩn bị ${fmtLong(p.prep)} → trả lời ${fmtLong(p.sec)}` : `Mỗi câu: chuẩn bị ${fmtLong(p.prep)}, nghe câu hỏi rồi trả lời ${fmtLong(p.sec)}`) + (ns.length > 1 ? `. Làm xong câu ${ns[0]} mới sang câu ${ns[1]}` : "")
+    : p.prep ? (p.ask ? (p.items.some(it => it.prep === 0) ? `Nghe đề → chuẩn bị chung ${fmtLong(p.prep)} cho cả ${p.items.length} câu → trả lời lần lượt, mỗi câu ${fmtLong(p.sec)}` : `Nghe đề → chuẩn bị ${fmtLong(p.prep)} → trả lời ${fmtLong(p.sec)}`) : `Mỗi câu: chuẩn bị ${fmtLong(p.prep)}, nghe câu hỏi rồi trả lời ${fmtLong(p.sec)}`) + (ns.length > 1 ? `. Làm xong câu ${ns[0]} mới sang câu ${ns[1]}` : "")
     : `Mỗi câu ${fmtLong(p.sec)}, ${p.ting ? "nói sau tiếng “ting”" : "ghi âm ngay khi đề đọc xong"}`;
   return `<tr><td>${p.name} · ${p.vi}</td><td>${rng}</td><td>${t}</td></tr>`; }
 function renderGate(){
@@ -399,8 +399,9 @@ async function start(){
     const p = EXAM.parts[pi], firstIdx = ALL.findIndex(x => x.pi === pi);
     if(p.prep && p.ask){                               /* HSK4: nghe đề → chuẩn bị → tín hiệu → trả lời */
       for(let k = 0; k < p.items.length && S.running; k++){ const i = firstIdx + k, it = ALL[i]; if(S.sent[it.n]) continue;
-        S.cur = i; S.phase = "run"; show(i, "play"); setClock(`第${it.n}题`, 0, 1, ""); await play(it.audio); if(!S.running) return;
-        S.phase = "prep"; show(i, "prep"); await countdown(p.prep, `第${it.n}题 准备`, "prep"); if(!S.running) return;
+        const pr = it.prep != null ? it.prep : p.prep;   /* đề có thể chuẩn bị chung: câu sau prep = 0 */
+        S.cur = i; S.phase = "run"; show(i, "play"); setClock(`第${it.n}题`, 0, 1, ""); if(it.audio) await play(it.audio); if(!S.running) return;
+        if(pr){ S.phase = "prep"; show(i, "prep"); await countdown(pr, `第${it.n}题 准备`, "prep"); if(!S.running) return; }
         if(it.go){ S.phase = "go"; show(i, "play"); setClock(`第${it.n}题`, 0, 1, ""); await play(it.go); if(!S.running) return; }
         S.phase = "run"; show(i, "rec"); await record(it.n, p.sec, `第${it.n}题`); }
       continue; }
